@@ -1,0 +1,36 @@
+{
+  "name": "ghmusic",
+  "version": "1.1.0",
+  "description": "Player de música open source e grátis",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "apk": "node build-apk.js"
+  },
+  "build": {
+    "appId": "io.github.ghmusic",
+    "productName": "GHMusic",
+    "files": [
+      "icon.png",
+      "index.html",
+      "main.js",
+      "package.json",
+      "preload.js"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "artifactName": "GHMusic.exe"
+    }
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capgo/capacitor-media-session": "^8.1.11",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "updateRepo": "Gustav4k/GHMusic"
+}

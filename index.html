@@ -1,0 +1,1907 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-anim="full" data-font="serif">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GHMusic</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --paper:#0b0b0b; --card:#171717; --ink:#ffffff; --dim:#9a9a9a; --line:#2a2a2a; --hot:#ff5a1f; --onhot:#fff;
+    --pbg:rgba(28,28,28,.52); --pfg:#ffffff; --pdim:#ffffffa6; --serif:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,sans-serif; --lt:.6s; color-scheme:dark; }
+  [data-theme=light] { --paper:#fafafa; --card:#ffffff; --ink:#0b0b0b; --dim:#6b6b6b; --line:#e3e3e3; --pbg:rgba(255,255,255,.55); --pfg:#0b0b0b; --pdim:#00000099; color-scheme:light; }
+  [data-font=sans] { --serif:var(--sans); }
+  [data-font=sans] h1, [data-font=sans] .t, [data-font=sans] .logo { font-weight:800; font-style:normal; letter-spacing:-.02em; }
+  [data-anim=reduced] { --lt:.25s; }
+  [data-anim=off] *, [data-anim=off] *::before, [data-anim=off] *::after { animation:none !important; transition:none !important; }
+  * { box-sizing:border-box; margin:0; }
+  html { -webkit-text-size-adjust:100%; }
+  /* clip (não hidden) para não quebrar o cabeçalho fixo; é só uma rede de segurança contra rolagem lateral */
+  body { font:15px/1.45 var(--sans); background:var(--paper); color:var(--ink); min-height:100vh; padding-bottom:140px; overflow-x:clip; -webkit-tap-highlight-color:transparent; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  img { max-width:100%; }
+  :focus-visible { outline:2px solid var(--hot); outline-offset:3px; }
+  [hidden] { display:none !important; }
+
+  /* Ícones: traço fino e arredondado, cor do texto. Os preenchidos usam .f */
+  .ic { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; display:block; }
+  .ic .f, .ic.f { fill:currentColor; stroke:none; }
+  .ib { position:relative; display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; color:var(--dim); }
+  .ib:hover { color:var(--ink); }
+  .ib[aria-pressed=true] { color:var(--hot); }
+  .ib[aria-pressed=true]::after { content:''; position:absolute; width:4px; height:4px; border-radius:50%; background:currentColor; transform:translateY(15px); }
+
+  header { position:sticky; top:0; z-index:2; background:color-mix(in srgb,var(--paper) 92%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:28px; padding:14px 40px; padding-top:max(14px, env(safe-area-inset-top)); }
+  .logo { font:italic 900 26px var(--serif); letter-spacing:-1px; white-space:nowrap; }
+  .logo span { color:var(--hot); }
+  nav { display:flex; gap:22px; min-width:0; }
+  nav button { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); padding:6px 0; border-bottom:2px solid transparent; white-space:nowrap; }
+  nav button:hover { color:var(--ink); }
+  nav button[aria-current=true] { color:var(--ink); border-color:var(--hot); }
+  #setbtn { margin-left:auto; }
+  /* App de PC (sem a barra de título do Windows): o cabeçalho arrasta a janela e deixa espaço para os botões dela. */
+  .desk header { -webkit-app-region:drag; padding-right:150px; min-height:56px; }
+  .desk header button, .desk header nav, .desk dialog, .desk footer { -webkit-app-region:no-drag; }
+  .desk #np { -webkit-app-region:no-drag; padding-top:0; }
+  .desk .npbar { -webkit-app-region:drag; padding-right:150px; min-height:40px; }
+  .desk .npbar button { -webkit-app-region:no-drag; }
+  /* barra de rolagem fina e sem setas (a de sistema ficava embaixo do X da janela) */
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-button { display:none; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:color-mix(in srgb,var(--ink) 22%,transparent); border-radius:10px; border:2px solid transparent; background-clip:padding-box; }
+  .desk ::-webkit-scrollbar-track { margin-top:40px; }
+  html.npopen { overflow:hidden; }
+
+  /* clip aqui (e não só no body): o que sai do lado, como a música sendo arrastada, não alarga a página no celular */
+  main { max-width:1280px; margin:0 auto; padding:40px; overflow-x:clip; }
+  .head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:32px; border-bottom:3px solid var(--ink); padding-bottom:14px; }
+  h1 { font:400 clamp(44px,8vw,104px)/.9 var(--serif); letter-spacing:-.04em; overflow-wrap:anywhere; }
+  h1 em { color:var(--hot); }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; min-width:0; max-width:100%; }
+  .bar input[type=search] { width:min(420px,100%); padding:12px 0; border:0; border-bottom:2px solid var(--ink); background:none; font:italic 22px var(--serif); color:var(--ink); }
+  .bar input::placeholder, .field::placeholder { color:var(--dim); }
+  .field { width:min(420px,100%); min-width:0; padding:10px 14px; border:2px solid var(--ink); border-radius:999px; background:none; font:inherit; color:var(--ink); }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:2px solid var(--ink); padding:9px 18px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.08em; border-radius:999px; white-space:nowrap; }
+  .btn .ic { width:18px; height:18px; }
+  .btn:hover { background:var(--ink); color:var(--paper); }
+  .btn.hot { background:var(--hot); border-color:var(--hot); color:var(--onhot); }
+
+  /* Grade de discos */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr)); gap:32px 24px; }
+  .card { position:relative; min-width:0; }
+  .art { position:relative; display:block; width:100%; aspect-ratio:1; border-radius:4px; overflow:hidden; background:var(--line); }
+  .art img, .ph { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
+  .ph { display:grid; place-items:center; font:italic 900 clamp(20px,6vw,48px) var(--serif); color:#fff; }
+  .card .art:hover img, .card .art:hover .ph { transform:scale(1.05); }
+  .go { position:absolute; right:10px; bottom:10px; width:48px; height:48px; border-radius:50%; background:var(--hot); color:var(--onhot); display:grid; place-items:center; opacity:0; transform:translateY(8px); transition:.2s; box-shadow:0 8px 18px #0006; }
+  .card .art:hover .go, .card .art:focus-visible .go, .card.on .go { opacity:1; transform:none; }
+  .num { font:12px ui-monospace,Consolas,monospace; color:var(--dim); margin-top:10px; display:flex; justify-content:space-between; gap:8px; white-space:nowrap; overflow:hidden; }
+  .t { font:700 16px/1.25 var(--serif); margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .on .t { color:var(--hot); }
+  .a { color:var(--dim); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fav, .qadd { position:absolute; top:8px; right:8px; width:36px; height:36px; border-radius:50%; background:#000b; color:#fff; display:grid; place-items:center; }
+  .fav .ic, .qadd .ic { width:19px; height:19px; }
+  .qadd { right:auto; left:8px; }
+  .fav:hover, .qadd:hover { color:var(--hot); }
+  .fav[aria-pressed=true] { color:var(--hot); }
+  .links { display:flex; gap:12px; flex-wrap:wrap; }
+  .addkey { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--hot); padding:0; margin-top:4px; text-decoration:none; }
+  .addkey .ic { width:16px; height:16px; }
+  .msg { grid-column:1/-1; font:italic 22px var(--serif); color:var(--dim); padding:40px 0; }
+
+  /* Página de playlist (estilo lista) */
+  .plhead { display:grid; grid-template-columns:220px minmax(0,1fr); gap:32px; align-items:end; margin-bottom:28px; }
+  .plhead .art { box-shadow:0 18px 50px #0008; border-radius:8px; }
+  .back { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--dim); padding:0; margin-bottom:12px; }
+  .back .ic { width:18px; height:18px; }
+  .back:hover { color:var(--ink); }
+  .kicker { font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .plhead h1 { font-size:clamp(40px,7vw,88px); margin:6px 0 10px; }
+  .meta { color:var(--dim); font-size:14px; }
+  .meta b { color:var(--ink); }
+  .dlok { display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:var(--hot); color:var(--onhot); margin-right:6px; vertical-align:-3px; }
+  .dlok .ic { width:11px; height:11px; stroke-width:3; }
+  .dling { display:inline-block; width:12px; height:12px; border-radius:50%; border:2px solid var(--hot); border-right-color:transparent; margin-right:6px; vertical-align:-1px; animation:spin2 .8s linear infinite; }
+  @keyframes spin2 { to { transform:rotate(1turn); } }
+  .dlmeta { margin-top:6px; font-size:13px; font-weight:700; color:var(--dim); }
+  .dlmeta.full { color:var(--hot); }
+  .plbtns { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:18px; }
+  .bigplay { width:56px; height:56px; border-radius:50%; background:var(--hot); color:var(--onhot); display:grid; place-items:center; box-shadow:0 8px 20px color-mix(in srgb,var(--hot) 40%,transparent); }
+  .bigplay .ic { width:26px; height:26px; }
+  .icon { width:44px; height:44px; border-radius:50%; color:var(--dim); display:grid; place-items:center; }
+  .icon .ic { width:26px; height:26px; }
+  .icon:hover { color:var(--ink); }
+  .icon.done { color:var(--hot); }
+  .addbox, .notice { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px; }
+  .notice { border-color:var(--hot); }
+  .help { color:var(--dim); font-size:13px; }
+  .rows { display:flex; flex-direction:column; }
+  .rhead, .row { display:grid; grid-template-columns:36px minmax(0,1fr) 64px 40px 40px; gap:12px; align-items:center; padding:6px 8px; border-radius:6px; }
+  .rhead { color:var(--dim); font-size:12px; letter-spacing:.1em; text-transform:uppercase; border-bottom:1px solid var(--line); border-radius:0; margin-bottom:6px; }
+  .rhead .ic { width:16px; height:16px; }
+  .row:hover { background:var(--card); }
+  /* Deslizar para a direita = fila (toque). pan-y deixa a rolagem vertical com o navegador. */
+  .row, .card { position:relative; touch-action:pan-y; }
+  .swiping { transition:none !important; z-index:1; }
+  .swiping::before { content:attr(data-swipe); position:absolute; right:calc(100% + 12px); top:50%; transform:translateY(-50%); font-size:12px; font-weight:800; letter-spacing:.12em; color:var(--dim); white-space:nowrap; text-transform:uppercase; }
+  .card.swiping::before { top:30%; }
+  .armed::before { color:var(--hot); }
+  .settle { transition:transform .2s ease-out; }
+  .row .n, .row .d { color:var(--dim); font:13px ui-monospace,Consolas,monospace; }
+  .row .n { text-align:right; }
+  .rplay { display:grid; grid-template-columns:44px minmax(0,1fr); gap:12px; align-items:center; text-align:left; min-width:0; }
+  .rplay .art { width:44px; border-radius:4px; }
+  .rplay .t { -webkit-line-clamp:1; margin:0; font-size:15px; }
+  .row .fav, .row .more { position:static; background:none; width:40px; height:40px; color:var(--dim); display:grid; place-items:center; border-radius:50%; }
+  .row .fav[aria-pressed=true] { color:var(--hot); }
+  .more:hover { color:var(--ink); }
+
+  /* Barra do player */
+  /* vidro: deixa ver o conteúdo atrás, desfocado */
+  footer { -webkit-backdrop-filter:blur(26px) saturate(1.8); backdrop-filter:blur(26px) saturate(1.8); }
+  footer { position:fixed; z-index:3; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); width:min(1040px,calc(100% - 32px)); background:var(--pbg); color:var(--pfg); border-radius:999px; padding:10px 22px 10px 10px; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:18px; align-items:center; box-shadow:0 18px 40px #0009, 0 0 0 1px color-mix(in srgb,var(--pfg) 12%,transparent); }
+  .disc { width:64px; height:64px; border-radius:50%; background:repeating-radial-gradient(#222 0 2px,#111 2px 4px); display:grid; place-items:center; animation:spin 3s linear infinite paused; }
+  .disc img { width:28px; height:28px; border-radius:50%; object-fit:cover; background:var(--hot); }
+  .playing .disc { animation-play-state:running; }
+  [data-anim=reduced] .disc { animation:none; }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  @media (prefers-reduced-motion:reduce) { .disc, .npbg img { animation:none !important; } }
+  .info { min-width:0; }
+  .trow { display:flex; align-items:center; gap:6px; min-width:0; }
+  .info .t { font-size:15px; -webkit-line-clamp:1; margin:0; text-align:left; }
+  #ntitle { display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .info .a { color:var(--pdim); }
+  footer .ib { color:var(--pdim); position:relative; }
+  footer .ib:hover { color:var(--pfg); }
+  footer .ib[aria-pressed=true] { color:var(--hot); }
+  #nfav { width:32px; height:32px; }
+  #nfav .ic { width:19px; height:19px; }
+  .prog { display:flex; gap:10px; align-items:center; margin-top:4px; font:11px ui-monospace,Consolas,monospace; color:var(--pdim); }
+  input[type=range] { flex:1; min-width:0; accent-color:var(--hot); }
+  .btns { display:flex; gap:4px; align-items:center; }
+  .playbtn { width:50px; height:50px; border-radius:50%; background:var(--pfg); color:var(--paper); display:grid; place-items:center; transition:transform .15s; }
+  .playbtn:hover { transform:scale(1.06); }
+  .playbtn .ic { width:24px; height:24px; }
+  .side { display:flex; align-items:center; gap:2px; }
+  .vol { display:flex; align-items:center; gap:4px; color:var(--pdim); width:140px; }
+
+  dialog { margin:auto; max-height:calc(100% - 32px); overflow:auto; border:0; border-radius:16px; padding:32px; width:min(560px,calc(100% - 32px)); background:var(--card); color:var(--ink); box-shadow:0 30px 80px #000a, 0 0 0 1px var(--line); }
+  dialog::backdrop { background:#000b; backdrop-filter:blur(4px); }
+  dialog .a { white-space:normal; }
+  dialog h2 { font:400 40px/1 var(--serif); letter-spacing:-.03em; margin-bottom:6px; padding-right:40px; }
+  dialog h2 em { color:var(--hot); }
+  dialog h3 { font-size:12px; text-transform:uppercase; letter-spacing:.12em; margin:24px 0 10px; color:var(--dim); }
+  dialog textarea { display:block; width:100%; margin:10px 0 6px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font:12px ui-monospace,Consolas,monospace; color:var(--ink); resize:vertical; }
+  dialog .x { position:absolute; top:14px; right:14px; }
+  dialog .x button { width:40px; height:40px; border-radius:50%; color:var(--dim); display:grid; place-items:center; }
+  #syncmsg { margin-top:10px; font-weight:600; color:var(--ink); }
+  #ytkey, #namein { display:block; width:100%; margin:10px 0; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font:inherit; color:var(--ink); }
+  .menu { display:flex; flex-direction:column; margin-top:14px; }
+  .menu button { text-align:left; padding:12px; border-radius:8px; font-weight:600; display:flex; gap:14px; align-items:center; }
+  .menu button:hover { background:var(--paper); }
+  .menu button span { color:var(--dim); font-weight:400; margin-left:auto; font-size:13px; }
+  .menu button .ic { color:var(--dim); }
+
+  /* Configurações */
+  .set { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .set > span { font-weight:600; }
+  .set small { display:block; color:var(--dim); font-weight:400; font-size:12px; }
+  .seg { display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:3px; flex-wrap:wrap; }
+  .seg button { padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; color:var(--dim); }
+  .seg button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  .sw { width:46px; height:28px; border-radius:999px; background:var(--line); position:relative; flex:none; transition:background .2s; }
+  .sw::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px #0005; }
+  .sw[aria-checked=true] { background:var(--hot); }
+  .sw[aria-checked=true]::after { transform:translateX(18px); }
+  .swatches { display:flex; gap:8px; flex-wrap:wrap; }
+  .swatches button { width:30px; height:30px; border-radius:50%; border:3px solid transparent; }
+  .swatches button[aria-pressed=true] { border-color:var(--ink); }
+  .set input[type=range] { max-width:220px; }
+
+  /* Player do YouTube: fica escondido por padrão (o botão de vídeo mostra). */
+  #ytbox { position:fixed; right:24px; bottom:120px; width:356px; height:200px; border-radius:12px; overflow:hidden; box-shadow:0 18px 40px #000, 0 0 0 1px var(--line); background:#000; z-index:4; }
+  #ytbox iframe { width:100%; height:100%; border:0; display:block; }
+  #ytbox.off { opacity:0; pointer-events:none; width:200px; height:200px; right:0; bottom:0; left:auto; z-index:-1; }
+
+  /* ---------- Tela "tocando agora" com letra ---------- */
+  #np { position:fixed; inset:0; z-index:5; color:#fff; background:#000; overflow:hidden; display:flex; flex-direction:column;
+    transform:translateY(100%); transition:transform .45s cubic-bezier(.22,1,.36,1); padding:max(12px, env(safe-area-inset-top)) 0 env(safe-area-inset-bottom); }
+  #np.open { transform:none; }
+  .npbg { position:absolute; inset:0; overflow:hidden; }
+  .npbg img { position:absolute; left:-25%; top:-25%; width:150%; height:150%; object-fit:cover; filter:blur(70px) saturate(1.9) brightness(.62); opacity:0; transition:opacity 1.2s;
+    animation:drift 26s ease-in-out infinite alternate; will-change:transform; }
+  .npbg img.vis { opacity:1; }
+  .npbg img:nth-child(2) { animation-duration:32s; animation-direction:alternate-reverse; }
+  .npbg::after { content:''; position:absolute; inset:0; background:radial-gradient(120% 90% at 20% 30%, transparent, #0009); }
+  [data-anim=reduced] .npbg img, [data-anim=off] .npbg img { animation:none; }
+  @keyframes drift { from { transform:scale(1.05) rotate(0deg) translate(0,0); } to { transform:scale(1.3) rotate(22deg) translate(5%,-4%); } }
+  .npbar, .npgrid { position:relative; }
+  .npbar { display:flex; align-items:center; gap:8px; padding:0 20px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .npbar .ib { color:#fffc; }
+  .npbar .ib:hover { color:#fff; }
+  .npbar .sp { flex:1; }
+  .offs { display:flex; align-items:center; gap:2px; color:#fffa; letter-spacing:0; text-transform:none; font-weight:600; }
+  .offs .ib { width:32px; height:32px; }
+  .npgrid { flex:1; min-height:0; display:grid; grid-template-columns:minmax(280px,420px) minmax(0,1fr); gap:56px; align-items:center; padding:12px 56px 32px; max-width:1400px; width:100%; margin:0 auto; }
+  .npleft { display:flex; flex-direction:column; gap:14px; }
+  .npcover { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; box-shadow:0 30px 60px #0008; background:#fff1; transition:transform .5s cubic-bezier(.22,1,.36,1); }
+  #np:not(.paused) .npcover { transform:scale(1); }
+  #np.paused .npcover { transform:scale(.92); }
+  .nptitle { font:800 22px/1.2 var(--sans); }
+  .npartist { color:#fffa; font-size:15px; }
+  .npleft .prog { color:#fffa; }
+  .npctl { display:flex; align-items:center; justify-content:space-between; }
+  .npctl .ib { color:#fffc; position:relative; width:46px; height:46px; }
+  .npctl .ib .ic { width:26px; height:26px; }
+  .npctl .ib[aria-pressed=true] { color:#fff; }
+  .npctl .playbtn { width:62px; height:62px; background:#fff; color:#000; }
+  .npctl .playbtn .ic { width:28px; height:28px; }
+  .ly { position:relative; align-self:stretch; height:100%; min-height:0; overflow:hidden; cursor:grab;
+    -webkit-mask-image:linear-gradient(transparent, #000 14%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 14%, #000 80%, transparent); }
+  .lyin { will-change:transform; transition:transform var(--lt) cubic-bezier(.22,1,.36,1); padding:0 8px; }
+  .lyin.drag { transition:none; }
+  .lyl { font:800 clamp(24px,3.2vw,44px)/1.18 var(--sans); letter-spacing:-.01em; color:#ffffff59; margin:0 0 .5em; transform-origin:0 50%;
+    transform:scale(.93); transition:transform var(--lt) cubic-bezier(.22,1,.36,1), color var(--lt), filter var(--lt); filter:blur(1.4px); cursor:pointer; }
+  .lyl.past { color:#ffffff80; filter:blur(.7px); }
+  .lyl.on { transform:scale(1); filter:none; color:#fff; }
+  /* linha atual "acende" da esquerda para a direita, acompanhando o tempo */
+  [data-anim=full] .lyl.on.fill { color:transparent; background:linear-gradient(90deg,#fff calc(var(--p,0) * 1%), #ffffff73 calc(var(--p,0) * 1% + 8%)); -webkit-background-clip:text; background-clip:text; }
+  [data-anim=reduced] .lyl, [data-anim=off] .lyl { filter:none; }
+  .ly.plain .lyl { color:#ffffffd9; filter:none; transform:none; font-size:clamp(20px,2.4vw,32px); cursor:default; }
+  .ly.plain { overflow-y:auto; cursor:auto; }
+  .ly.plain .lyin { transform:none !important; padding-top:30%; padding-bottom:40%; }
+  .lymsg { font:700 clamp(20px,2.4vw,30px)/1.3 var(--sans); color:#fffb; padding-top:30%; }
+  .lysrc { font-size:12px; color:#fff8; margin-top:24px; }
+  .lyad { position:absolute; z-index:1; top:12%; left:8px; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#0008; backdrop-filter:blur(8px); font-size:13px; font-weight:700; color:#fff; }
+  .lyad::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--hot); animation:blink 1s ease-in-out infinite alternate; }
+  @keyframes blink { to { opacity:.25; } }
+
+  @media (max-width:760px) {
+    body { padding-bottom:calc(200px + env(safe-area-inset-bottom)); }
+    header { padding:12px 16px 0; padding-top:max(12px, env(safe-area-inset-top)); flex-wrap:wrap; gap:8px 16px; }
+    .logo { font-size:22px; }
+    nav { order:3; width:calc(100% + 32px); margin:0 -16px; padding:0 16px 8px; overflow-x:auto; gap:18px; scrollbar-width:none; }
+    nav::-webkit-scrollbar { display:none; }
+    main { padding:20px 16px; }
+    .head { margin-bottom:20px; gap:14px; }
+    .bar { width:100%; }
+    .bar input[type=search], .field { width:100%; }
+    .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; }
+    .t { font-size:15px; }
+    .go { width:42px; height:42px; right:8px; bottom:8px; }
+    .plhead { grid-template-columns:1fr; gap:18px; }
+    .plhead .art { width:min(240px,70vw); justify-self:center; }
+    .rhead { display:none; }
+    .row { grid-template-columns:minmax(0,1fr) 40px 40px; gap:4px; padding:6px 0; }
+    .row .n, .row .d { display:none; }
+    footer { border-radius:22px; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:10px 12px; width:calc(100% - 20px); bottom:calc(10px + env(safe-area-inset-bottom)); }
+    .disc { width:52px; height:52px; }
+    .btns { grid-column:1/-1; justify-content:space-around; } .vol { display:none; }
+    .side { grid-row:1; grid-column:3; }
+    #ytbox { left:10px; right:10px; width:auto; bottom:calc(180px + env(safe-area-inset-bottom)); }
+    dialog { padding:24px 20px; }
+    dialog h2 { font-size:32px; }
+    .set { flex-wrap:wrap; }
+    .npgrid { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) auto; gap:14px; padding:6px 22px 18px; }
+    .npleft { display:contents; }
+    .nphead { display:grid; grid-template-columns:64px minmax(0,1fr); gap:14px; align-items:center; grid-row:1; }
+    .npcover { width:64px; border-radius:6px; }
+    .nptitle { font-size:17px; }
+    .npartist { font-size:13px; }
+    .ly { grid-row:2; }
+    .npfoot { grid-row:3; display:flex; flex-direction:column; gap:8px; }
+    .lyl { font-size:26px; }
+  }
+  @media (min-width:761px) { .nphead { display:flex; flex-direction:column; gap:14px; } .npfoot { display:flex; flex-direction:column; gap:10px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">GH<span>Music</span></div>
+  <nav aria-label="Menu">
+    <button data-view="home" data-i18n="navHome" aria-current="true"></button>
+    <button data-view="search" data-i18n="navSearch"></button>
+    <button data-view="playlists" data-i18n="navPlaylists"></button>
+    <button data-view="queue" data-i18n="navQueue"></button>
+    <button data-view="offline" data-i18n="navOffline"></button>
+    <button data-view="local" data-i18n="navLocal"></button>
+    <button data-view="favs" data-i18n="navFavs"></button>
+  </nav>
+  <button class="ib" id="setbtn" data-i18n-al="settings" data-icon="gear"></button>
+</header>
+
+<dialog id="settings" aria-labelledby="sett">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="sett"></h2>
+  <div id="setbody"></div>
+</dialog>
+
+<dialog id="sync" aria-labelledby="synct">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="synct" data-i18n-html="syncTitle"></h2>
+  <p class="a" data-i18n="syncIntro"></p>
+  <h3 data-i18n="sync1"></h3>
+  <button class="btn" id="copy" data-i18n="copyCode"></button>
+  <textarea id="mycode" readonly rows="2" data-i18n-al="yourCode"></textarea>
+  <p class="a" data-i18n="sendYourself"></p>
+  <h3 data-i18n="sync2"></h3>
+  <textarea id="incode" rows="2" data-i18n-ph="pasteCode" data-i18n-al="otherCode"></textarea>
+  <button class="btn hot" id="import" data-i18n="import"></button>
+  <p class="a" id="syncmsg" role="status"></p>
+  <h3 id="fullh" data-i18n="sync3"></h3>
+  <p class="a" data-i18n="ytIntro"></p>
+  <input type="password" id="ytkey" placeholder="AIza…" data-i18n-al="ytKey" autocomplete="off">
+  <button class="btn hot" id="ytsave" data-i18n="saveKey"></button>
+  <a class="addkey" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener" data-i18n="howKey"></a>
+</dialog>
+
+<dialog id="addto" aria-labelledby="addtot">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="addtot" data-i18n="add"></h2>
+  <p class="a" id="addtoname"></p>
+  <div class="menu" id="addtolist"></div>
+</dialog>
+
+<dialog id="namedlg" aria-labelledby="namet">
+  <form method="dialog">
+    <h2 id="namet"></h2>
+    <input id="namein" maxlength="80" data-i18n-ph="plName" data-i18n-al="plName" autocomplete="off">
+    <div style="display:flex;gap:10px"><button class="btn hot" value="ok" data-i18n="save"></button><button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button></div>
+  </form>
+</dialog>
+
+<dialog id="upd" aria-labelledby="updt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="updt"></h2>
+  <p class="a" id="updver"></p>
+  <h3 data-i18n="updNew"></h3>
+  <div id="updnotes" class="help" style="white-space:pre-line;font-size:14px;color:var(--ink)"></div>
+  <p class="a" id="updmsg" role="status" style="margin-top:12px"></p>
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn hot" id="updgo" data-i18n="updDownload"></button><button class="btn" id="updlater" data-i18n="updLater"></button></div>
+</dialog>
+<div id="ytbox" class="off" hidden><div id="yt"></div></div>
+
+<main>
+  <div class="head" id="head"><h1 id="title"></h1><div class="bar" id="bar"></div></div>
+  <div id="top"></div>
+  <div id="list" class="grid" role="list"></div>
+</main>
+
+<footer>
+  <button class="disc" id="npopen" data-i18n-al="openNp"><img id="ncover" alt=""></button>
+  <div class="info">
+    <div class="trow"><button class="t" id="ntitle"></button><button class="ib" id="nfav" hidden></button></div>
+    <div class="a" id="nartist"></div>
+    <div class="prog"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1" data-i18n-al="position"><span id="dur">0:00</span></div>
+  </div>
+  <div class="btns">
+    <button class="ib" data-ctl="shuffle" aria-pressed="false" data-i18n-al="shuffle" data-icon="shuffle"></button>
+    <button class="ib" data-ctl="prev" data-i18n-al="prev" data-icon="prev"></button>
+    <button class="playbtn" data-ctl="play" data-i18n-al="play" data-icon="play"></button>
+    <button class="ib" data-ctl="next" data-i18n-al="next" data-icon="next"></button>
+    <button class="ib" data-ctl="repeat" aria-pressed="false" data-i18n-al="repeat" data-icon="repeat"></button>
+  </div>
+  <div class="side">
+    <button class="ib" id="lybtn" data-i18n-al="lyrics" data-icon="mic"></button>
+    <button class="ib" id="vidbtn" aria-pressed="false" data-i18n-al="showVideo" data-icon="video" hidden></button>
+    <label class="vol"><span data-icon="vol"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" data-i18n-al="volume"></label>
+  </div>
+</footer>
+
+<section id="np" hidden aria-labelledby="nptitle">
+  <div class="npbg"><img alt=""><img alt=""></div>
+  <div class="npbar">
+    <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
+    <span data-i18n="nowPlaying"></span><span class="sp"></span>
+    <span class="offs" id="offs" hidden><button class="ib" id="lyminus" data-i18n-al="lyEarlier" data-icon="minus"></button><span id="lyoff">0.0s</span><button class="ib" id="lyplus" data-i18n-al="lyLater" data-icon="plus"></button></span>
+  </div>
+  <div class="npgrid">
+    <div class="npleft">
+      <div class="nphead"><img class="npcover" id="npcover" alt=""><div><div class="nptitle" id="nptitle"></div><div class="npartist" id="npartist"></div></div></div>
+      <div class="npfoot">
+        <div class="prog"><span id="npcur">0:00</span><input type="range" id="npseek" min="0" max="100" value="0" step="0.1" data-i18n-al="position"><span id="npdur">0:00</span></div>
+        <div class="npctl">
+          <button class="ib" data-ctl="shuffle" aria-pressed="false" data-i18n-al="shuffle" data-icon="shuffle"></button>
+          <button class="ib" data-ctl="prev" data-i18n-al="prev" data-icon="prev"></button>
+          <button class="playbtn" data-ctl="play" data-i18n-al="play" data-icon="play"></button>
+          <button class="ib" data-ctl="next" data-i18n-al="next" data-icon="next"></button>
+          <button class="ib" data-ctl="repeat" aria-pressed="false" data-i18n-al="repeat" data-icon="repeat"></button>
+        </div>
+      </div>
+    </div>
+    <div class="ly" id="ly" aria-live="off"><div class="lyad" id="lyad" role="status" hidden></div><div class="lyin" id="lyin"></div></div>
+  </div>
+</section>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+// ---------- Ícones (desenho próprio, traço fino no estilo dos players modernos) ----------
+const ICONS = {
+  play: '<path class="f" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10.2-6.8a1 1 0 0 0 0-1.6L9.6 4.4C8.9 3.9 8 4.4 8 5.2z"/>',
+  pause: '<rect class="f" x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect class="f" x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',
+  prev: '<path d="M6 5v14"/><path class="f" d="M19 5.9v12.2c0 .8-.9 1.3-1.6.8l-8.6-6.1a1 1 0 0 1 0-1.6l8.6-6.1c.7-.5 1.6 0 1.6.8z"/>',
+  next: '<path d="M18 5v14"/><path class="f" d="M5 5.9v12.2c0 .8.9 1.3 1.6.8l8.6-6.1a1 1 0 0 0 0-1.6L6.6 5.1C5.9 4.6 5 5.1 5 5.9z"/>',
+  shuffle: '<path d="M3 7h3.2c2 0 3.3.9 4.4 2.6l2.8 4.8c1.1 1.7 2.4 2.6 4.4 2.6H20"/><path d="M3 17h3.2c1.3 0 2.3-.4 3.1-1.1M14.7 8.1c.8-.7 1.8-1.1 3.1-1.1H20"/><path d="m17.5 4.5 2.5 2.5-2.5 2.5M17.5 14.5l2.5 2.5-2.5 2.5"/>',
+  repeat: '<path d="M4 11.5V9.8A3.8 3.8 0 0 1 7.8 6H20"/><path d="m17 3 3 3-3 3"/><path d="M20 12.5v1.7a3.8 3.8 0 0 1-3.8 3.8H4"/><path d="m7 21-3-3 3-3"/>',
+  heart: '<path d="M12 20.2s-7.6-4.6-9.3-9.4C1.6 7.6 3.6 4.6 6.8 4.6c2.2 0 3.6 1.4 5.2 3.3 1.6-1.9 3-3.3 5.2-3.3 3.2 0 5.2 3 4.1 6.2-1.7 4.8-9.3 9.4-9.3 9.4z"/>',
+  heartF: '<path class="f" d="M12 20.2s-7.6-4.6-9.3-9.4C1.6 7.6 3.6 4.6 6.8 4.6c2.2 0 3.6 1.4 5.2 3.3 1.6-1.9 3-3.3 5.2-3.3 3.2 0 5.2 3 4.1 6.2-1.7 4.8-9.3 9.4-9.3 9.4z"/>',
+  addc: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  more: '<circle class="f" cx="5" cy="12" r="1.8"/><circle class="f" cx="12" cy="12" r="1.8"/><circle class="f" cx="19" cy="12" r="1.8"/>',
+  dl: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v8.5M8.5 12.5 12 16l3.5-3.5"/>',
+  dlDone: '<circle class="f" cx="12" cy="12" r="10"/><path d="M12 7.5v8.5M8.5 12.5 12 16l3.5-3.5" style="stroke:var(--paper);stroke-width:2.2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  queue: '<path d="M4 6h13M4 11h13M4 16h8"/><path class="f" d="M15.5 14.2v6.1c0 .5.6.8 1 .5l4.3-3a.6.6 0 0 0 0-1l-4.3-3c-.4-.3-1 0-1 .4z"/>',
+  mic: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  video: '<rect x="2.8" y="6" width="13.2" height="12" rx="2.2"/><path d="m16 10.4 5.2-3v9.2l-5.2-3"/>',
+  vol: '<path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+  gear: '<path d="M19.19 10.24 L21.49 10.57 L21.49 13.43 L19.19 13.76 L18.33 15.84 L19.73 17.70 L17.70 19.73 L15.84 18.33 L13.76 19.19 L13.43 21.49 L10.57 21.49 L10.24 19.19 L8.16 18.33 L6.30 19.73 L4.27 17.70 L5.67 15.84 L4.81 13.76 L2.51 13.43 L2.51 10.57 L4.81 10.24 L5.67 8.16 L4.27 6.30 L6.30 4.27 L8.16 5.67 L10.24 4.81 L10.57 2.51 L13.43 2.51 L13.76 4.81 L15.84 5.67 L17.70 4.27 L19.73 6.30 L18.33 8.16Z"/><circle cx="12" cy="12" r="3.2"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l.9 12.2c.1 1 .9 1.8 1.9 1.8h5.4c1 0 1.8-.8 1.9-1.8L17.5 7M10 11v6M14 11v6"/>',
+  edit: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.7-4.3L4 8.5M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.7 4.3l1.3-1.8M20 20v-4.5h-4.5"/>',
+  sync: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/>',
+  phone: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 18h3"/>',
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+// ---------- Idiomas ----------
+const I18N = {
+  pt: {
+    openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
+    updNew: 'O que há de novo', updDownload: 'Baixar e instalar', updLater: 'Agora não', updTitle: 'Atualização disponível', updVer: 'Versão {0} (você tem a {1})', updDl: 'Baixando… {0}%', updOpen: 'Abrindo o instalador… confirme a instalação na tela do Android.', updErr: 'Não deu para baixar. Tente de novo.', updNone: 'Você já tem a versão mais nova ({0}).', updCheck: 'Procurar atualizações', sAbout: 'Sobre', sVersion: 'Versão {0}', addToPl: 'Adicionar à playlist',
+    navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
+    tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
+    settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
+    nothing: 'Nada tocando', pickOne: 'Escolha um disco', position: 'Posição', shuffle: 'Aleatório', prev: 'Anterior', play: 'Tocar', pause: 'Pausar', next: 'Próxima', repeat: 'Repetir',
+    lyrics: 'Letra', showVideo: 'Mostrar vídeo do YouTube', volume: 'Volume', openNp: 'Abrir a tela da música', nowPlaying: 'Tocando agora', lyEarlier: 'Letra mais cedo', lyLater: 'Letra mais tarde',
+    syncTitle: 'Sincronizar <em>aparelhos</em>', syncIntro: 'Leve suas favoritas e playlists do PC para o celular (ou ao contrário).', sync1: '1. No aparelho que já tem tudo', copyCode: 'Copiar meu código', yourCode: 'Seu código',
+    sendYourself: 'Mande o código para você mesmo (WhatsApp, e-mail…).', sync2: '2. No outro aparelho', pasteCode: 'Cole o código aqui', otherCode: 'Código do outro aparelho', import: 'Importar',
+    sync3: '3. Músicas completas no app', ytIntro: 'Músicas comerciais tocam inteiras pelo player oficial do YouTube, dentro do GHMusic. Para isso, cole uma chave gratuita da YouTube Data API (100 buscas por dia; cada música fica salva e não gasta de novo). Ela vai junto no código acima.',
+    ytKey: 'Chave da API do YouTube', saveKey: 'Salvar chave', howKey: 'Como criar a chave ↗',
+    loading: 'Colocando a agulha no disco…', offlineNet: 'Sem conexão. Verifique a internet e tente de novo.', noTrend: 'Nada em alta agora.', searching: 'Procurando nos dois catálogos…', noResults: 'Nenhum resultado.',
+    searchPh: 'músicas, artistas…', searchHint: 'Digite para buscar no catálogo gratuito.', queueEmpty: 'A fila está vazia. Use o ＋ de um disco, ou no celular deslize a música para a direita.',
+    files: 'Arquivos', folder: 'Pasta', localEmpty: 'Adicione músicas do seu aparelho. Elas ficam guardadas no app e tocam sem internet. Nada é enviado.', localArtist: 'Arquivo local', noSpace: 'Sem espaço para guardar ({0})',
+    offSummary: '{0} música(s) · {1} MB no aparelho', dlFavs: 'Baixar favoritas', offEmpty: 'Nada baixado ainda. Toque em “Baixar” num disco do Audius (Em alta / Buscar) para ouvir sem internet.',
+    favsEmpty: 'Toque no coração de um disco para guardar aqui.', badgeOff: 'OFFLINE', badgeFull: 'COMPLETA', badgePrev: 'PRÉVIA 30s', badgeNoPrev: 'SEM PRÉVIA',
+    enableFull: 'Ativar música completa', download: 'Baixar', downloading: 'Baixando…', offlineOk: 'Offline', saveFile: 'Salvar arquivo', addTo: 'Adicionar à fila ou playlist', fav: 'Favoritar',
+    playX: 'Tocar {0} de {1}', moreOpts: 'Mais opções', titleCol: 'Título', noPreview: 'sem prévia', swipeQueue: '＋ Fila',
+    playNext: 'Tocar em seguida', queueSub: 'fila', newPl: 'Nova playlist…', newPlT: 'Nova playlist', addedTo: 'Adicionada a “{0}”', alreadyIn: 'Já está em “{0}”',
+    rmDl: 'Apagar download', freeSpace: 'libera espaço', dlOffline: 'Baixar para ouvir offline', rmLocal: 'Apagar do app', rmFromPl: 'Remover desta playlist', inQueue: 'Na fila: {0}',
+    pastePl: 'Cole o link da playlist do Spotify', pasteTracks: 'Cole músicas copiadas do Spotify', paste: 'Colar', importBtn: 'Importar', addBtn: 'Adicionar', spotifyLink: 'Link do Spotify',
+    needApp: 'Importar do Spotify funciona no app de PC (GHMusic.exe) e no celular, não no navegador.', fetchingTracks: 'Trazendo músicas… {0}/{1}', imported: 'Músicas importadas', nAdded: '{0} música(s) adicionadas',
+    fetchingPl: 'Trazendo sua playlist…', badLink: 'Não reconheci esse link. No Spotify: ⋯ da playlist → Compartilhar → Copiar link.', spErr: 'Não deu para ler isso no Spotify. A playlist é pública? Verifique a internet.',
+    clipErr: 'Não consegui ler a área de transferência. Segure o dedo no campo e toque em Colar.', newPlBtn: 'Nova playlist', libEmpty: 'Cole o link de uma playlist pública do Spotify acima, ou crie a sua.',
+    openPl: 'Abrir playlist {0}', playlistN: 'Playlist · {0}', dlDoneShort: 'Baixada', dlSome: '{0} de {1} baixadas', backPl: 'Playlists', fromSpotify: 'Playlist · importada do Spotify', fromGh: 'Playlist · GHMusic',
+    playPl: 'Tocar playlist', shufflePl: 'Tocar aleatório', dlPl: 'Baixar para ouvir offline', dlAll: 'Tudo baixado', rename: 'Renomear', refresh: 'Atualizar do Spotify', delPl: 'Excluir playlist', renameT: 'Renomear playlist',
+    addHelp: 'Cole aqui músicas do Spotify. No Spotify do PC: abra a playlist, clique numa música, aperte Ctrl+A e depois Ctrl+C. No celular: ⋯ da música → Compartilhar → Copiar link.',
+    refreshApp: 'Atualizar funciona no app de PC e no celular', refreshed: 'Playlist atualizada', refreshErr: 'Não deu para atualizar agora', confirmDel: 'Toque de novo para excluir',
+    capped: 'Faltou música? ', cappedHelp: 'Só vieram as 100 primeiras. Toque em atualizar para buscar o resto. Se ainda faltar: no Spotify do PC, abra a playlist, clique numa música, Ctrl+A, Ctrl+C, e cole em “Adicionar”.',
+    plEmpty: 'Playlist vazia. Use “Adicionar” ou o ＋ de qualquer disco.', dlPlDone: 'Baixada: toca sem internet', dlPlCan: '{0} podem ser baixadas', dlOffOf: '{0} de {1} tocam sem internet', dlPlNone: 'Nenhuma música desta playlist pode ser baixada (só as do Audius e arquivos do aparelho)', dlBusy: ' · baixando…',
+    allDone: 'Já está tudo baixado', noneDl: 'Músicas comerciais não podem ser baixadas. Se você tem os arquivos (comprados), adicione em “No aparelho”: elas tocam offline aqui na playlist.', dlProg: 'Baixando {0}/{1}…', dlRes: '{0} baixadas, {1} falharam (tente de novo)', dlOk: '{0} música(s) prontas para ouvir offline',
+    dlStart: 'Baixando {0}…', dlReady: 'Pronto para ouvir offline: {0}', dlErr: 'Não deu para baixar agora', fromDevice: 'do aparelho',
+    noPrevMsg: 'sem prévia. Ative a música completa nas configurações', noFull: 'Sem versão completa; tocando prévia', ytDown: 'YouTube indisponível (chave ou limite diário); tocando prévia', skipping: 'Indisponível, pulando…',
+    badCode: 'Código inválido. Ele começa com GHM2: (ou GHM1:)', importing: 'Importando…', favsProg: 'Favoritas… {0}/{1}', plProg: '“{0}”: {1}/{2} músicas…', importOk: 'Pronto! {0} favorita(s) e {1} playlist(s).', importErr: 'Não deu para importar. Verifique a internet e tente de novo.',
+    copied: 'Código copiado ({0} favoritas, {1} playlists).', badKey: 'Essa chave não parece válida (começa com AIza…).', keySaved: 'Chave salva! Agora as músicas tocam completas.',
+    lyLoading: 'Buscando a letra…', lyNone: 'Não achamos a letra desta música.', lyInstr: 'Instrumental ♪', lyPreview: 'Prévia de 30s: a letra aparece sem acompanhar o tempo.', lySource: 'Letra: LRCLIB', lyOffline: 'Sem internet para buscar a letra.', lyAd: 'Anúncio do YouTube: a letra começa junto com a música', adShort: 'anúncio do YouTube',
+    sAppearance: 'Aparência', sTheme: 'Tema', thDark: 'Escuro', thLight: 'Claro', thAuto: 'Automático', sAccent: 'Cor de destaque', sFont: 'Fonte dos títulos', fSerif: 'Serifada', fSans: 'Moderna', sSize: 'Tamanho do texto', szS: 'P', szM: 'M', szL: 'G',
+    sMotion: 'Animações', anFull: 'Completas', anRed: 'Reduzidas', anOff: 'Desligadas', sMotionHint: 'Disco girando, fundo da letra e transições',
+    sPlayback: 'Reprodução', sAutoLy: 'Abrir a letra ao tocar', sAutoLyHint: 'Quando você escolhe uma música', sVideo: 'Mostrar vídeo do YouTube', sVolume: 'Volume', sFull: 'Músicas completas (chave do YouTube)', sFullOn: 'Ativado', sFullOff: 'Desativado', configure: 'Configurar',
+    sLang: 'Idioma', sData: 'Dados', sSync: 'Sincronizar aparelhos', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
+  },
+  en: {
+    openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
+    updNew: 'What’s new', updDownload: 'Download and install', updLater: 'Not now', updTitle: 'Update available', updVer: 'Version {0} (you have {1})', updDl: 'Downloading… {0}%', updOpen: 'Opening the installer… confirm the install on Android.', updErr: 'Couldn’t download. Try again.', updNone: 'You already have the newest version ({0}).', updCheck: 'Check for updates', sAbout: 'About', sVersion: 'Version {0}', addToPl: 'Add to playlist',
+    navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
+    tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
+    settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
+    nothing: 'Nothing playing', pickOne: 'Pick a record', position: 'Position', shuffle: 'Shuffle', prev: 'Previous', play: 'Play', pause: 'Pause', next: 'Next', repeat: 'Repeat',
+    lyrics: 'Lyrics', showVideo: 'Show YouTube video', volume: 'Volume', openNp: 'Open the song screen', nowPlaying: 'Now playing', lyEarlier: 'Lyrics earlier', lyLater: 'Lyrics later',
+    syncTitle: 'Sync <em>devices</em>', syncIntro: 'Take your liked songs and playlists from the PC to the phone (or the other way).', sync1: '1. On the device that has everything', copyCode: 'Copy my code', yourCode: 'Your code',
+    sendYourself: 'Send the code to yourself (WhatsApp, email…).', sync2: '2. On the other device', pasteCode: 'Paste the code here', otherCode: 'Code from the other device', import: 'Import',
+    sync3: '3. Full songs in the app', ytIntro: 'Commercial songs play in full through the official YouTube player, inside GHMusic. Paste a free YouTube Data API key (100 searches a day; each song is saved and never searched again). It goes along in the code above.',
+    ytKey: 'YouTube API key', saveKey: 'Save key', howKey: 'How to create the key ↗',
+    loading: 'Dropping the needle…', offlineNet: 'No connection. Check the internet and try again.', noTrend: 'Nothing trending right now.', searching: 'Searching both catalogs…', noResults: 'No results.',
+    searchPh: 'songs, artists…', searchHint: 'Type to search the free catalog.', queueEmpty: 'The queue is empty. Use a record’s ＋, or on the phone swipe a song to the right.',
+    files: 'Files', folder: 'Folder', localEmpty: 'Add songs from your device. They stay in the app and play offline. Nothing is uploaded.', localArtist: 'Local file', noSpace: 'No space to keep ({0})',
+    offSummary: '{0} song(s) · {1} MB on device', dlFavs: 'Download liked', offEmpty: 'Nothing downloaded yet. Tap “Download” on an Audius record (Trending / Search) to listen offline.',
+    favsEmpty: 'Tap a record’s heart to keep it here.', badgeOff: 'OFFLINE', badgeFull: 'FULL', badgePrev: '30s PREVIEW', badgeNoPrev: 'NO PREVIEW',
+    enableFull: 'Enable full song', download: 'Download', downloading: 'Downloading…', offlineOk: 'Offline', saveFile: 'Save file', addTo: 'Add to queue or playlist', fav: 'Like',
+    playX: 'Play {0} by {1}', moreOpts: 'More options', titleCol: 'Title', noPreview: 'no preview', swipeQueue: '＋ Queue',
+    playNext: 'Play next', queueSub: 'queue', newPl: 'New playlist…', newPlT: 'New playlist', addedTo: 'Added to “{0}”', alreadyIn: 'Already in “{0}”',
+    rmDl: 'Remove download', freeSpace: 'frees space', dlOffline: 'Download for offline', rmLocal: 'Remove from app', rmFromPl: 'Remove from this playlist', inQueue: 'Queued: {0}',
+    pastePl: 'Paste the Spotify playlist link', pasteTracks: 'Paste songs copied from Spotify', paste: 'Paste', importBtn: 'Import', addBtn: 'Add', spotifyLink: 'Spotify link',
+    needApp: 'Spotify import works in the PC app (GHMusic.exe) and on the phone, not in the browser.', fetchingTracks: 'Getting songs… {0}/{1}', imported: 'Imported songs', nAdded: '{0} song(s) added',
+    fetchingPl: 'Getting your playlist…', badLink: 'I don’t recognize that link. In Spotify: playlist ⋯ → Share → Copy link.', spErr: 'Couldn’t read that from Spotify. Is the playlist public? Check the internet.',
+    clipErr: 'Couldn’t read the clipboard. Long-press the field and tap Paste.', newPlBtn: 'New playlist', libEmpty: 'Paste a public Spotify playlist link above, or create your own.',
+    openPl: 'Open playlist {0}', playlistN: 'Playlist · {0}', dlDoneShort: 'Downloaded', dlSome: '{0} of {1} downloaded', backPl: 'Playlists', fromSpotify: 'Playlist · imported from Spotify', fromGh: 'Playlist · GHMusic',
+    playPl: 'Play playlist', shufflePl: 'Shuffle play', dlPl: 'Download for offline', dlAll: 'All downloaded', rename: 'Rename', refresh: 'Refresh from Spotify', delPl: 'Delete playlist', renameT: 'Rename playlist',
+    addHelp: 'Paste Spotify songs here. In Spotify on the PC: open the playlist, click a song, press Ctrl+A then Ctrl+C. On the phone: song ⋯ → Share → Copy link.',
+    refreshApp: 'Refresh works in the PC app and on the phone', refreshed: 'Playlist updated', refreshErr: 'Couldn’t refresh right now', confirmDel: 'Tap again to delete',
+    capped: 'Songs missing? ', cappedHelp: 'Only the first 100 came. Tap refresh to get the rest. If some are still missing: in Spotify on the PC open the playlist, click a song, Ctrl+A, Ctrl+C, and paste in “Add”.',
+    plEmpty: 'Empty playlist. Use “Add” or any record’s ＋.', dlPlDone: 'Downloaded: plays offline', dlPlCan: '{0} can be downloaded', dlOffOf: '{0} of {1} play offline', dlPlNone: 'No song in this playlist can be downloaded (only Audius songs and device files)', dlBusy: ' · downloading…',
+    allDone: 'Everything is already downloaded', noneDl: 'Commercial songs can’t be downloaded. If you own the files (bought), add them in “On device”: they’ll play offline right here in the playlist.', dlProg: 'Downloading {0}/{1}…', dlRes: '{0} downloaded, {1} failed (try again)', dlOk: '{0} song(s) ready for offline',
+    dlStart: 'Downloading {0}…', dlReady: 'Ready offline: {0}', dlErr: 'Couldn’t download right now', fromDevice: 'from device',
+    noPrevMsg: 'no preview. Enable full songs in settings', noFull: 'No full version; playing preview', ytDown: 'YouTube unavailable (key or daily limit); playing preview', skipping: 'Unavailable, skipping…',
+    badCode: 'Invalid code. It starts with GHM2: (or GHM1:)', importing: 'Importing…', favsProg: 'Liked… {0}/{1}', plProg: '“{0}”: {1}/{2} songs…', importOk: 'Done! {0} liked song(s) and {1} playlist(s).', importErr: 'Couldn’t import. Check the internet and try again.',
+    copied: 'Code copied ({0} liked, {1} playlists).', badKey: 'That key doesn’t look valid (it starts with AIza…).', keySaved: 'Key saved! Songs now play in full.',
+    lyLoading: 'Looking for the lyrics…', lyNone: 'We couldn’t find lyrics for this song.', lyInstr: 'Instrumental ♪', lyPreview: '30s preview: lyrics are shown without timing.', lySource: 'Lyrics: LRCLIB', lyOffline: 'No internet to fetch the lyrics.', lyAd: 'YouTube ad: the lyrics start with the song', adShort: 'YouTube ad',
+    sAppearance: 'Appearance', sTheme: 'Theme', thDark: 'Dark', thLight: 'Light', thAuto: 'Auto', sAccent: 'Accent color', sFont: 'Title font', fSerif: 'Serif', fSans: 'Modern', sSize: 'Text size', szS: 'S', szM: 'M', szL: 'L',
+    sMotion: 'Animations', anFull: 'Full', anRed: 'Reduced', anOff: 'Off', sMotionHint: 'Spinning record, lyrics background and transitions',
+    sPlayback: 'Playback', sAutoLy: 'Open lyrics when playing', sAutoLyHint: 'When you pick a song', sVideo: 'Show YouTube video', sVolume: 'Volume', sFull: 'Full songs (YouTube key)', sFullOn: 'On', sFullOff: 'Off', configure: 'Set up',
+    sLang: 'Language', sData: 'Data', sSync: 'Sync devices', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
+  },
+  es: {
+    openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
+    updNew: 'Novedades', updDownload: 'Descargar e instalar', updLater: 'Ahora no', updTitle: 'Actualización disponible', updVer: 'Versión {0} (tienes la {1})', updDl: 'Descargando… {0}%', updOpen: 'Abriendo el instalador… confirma la instalación en Android.', updErr: 'No se pudo descargar. Inténtalo de nuevo.', updNone: 'Ya tienes la versión más nueva ({0}).', updCheck: 'Buscar actualizaciones', sAbout: 'Acerca de', sVersion: 'Versión {0}', addToPl: 'Añadir a playlist',
+    navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
+    tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
+    settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
+    nothing: 'Nada sonando', pickOne: 'Elige un disco', position: 'Posición', shuffle: 'Aleatorio', prev: 'Anterior', play: 'Reproducir', pause: 'Pausar', next: 'Siguiente', repeat: 'Repetir',
+    lyrics: 'Letra', showVideo: 'Mostrar video de YouTube', volume: 'Volumen', openNp: 'Abrir la pantalla de la canción', nowPlaying: 'Sonando ahora', lyEarlier: 'Letra antes', lyLater: 'Letra después',
+    syncTitle: 'Sincronizar <em>equipos</em>', syncIntro: 'Lleva tus favoritas y playlists del PC al móvil (o al revés).', sync1: '1. En el equipo que ya tiene todo', copyCode: 'Copiar mi código', yourCode: 'Tu código',
+    sendYourself: 'Envíate el código (WhatsApp, correo…).', sync2: '2. En el otro equipo', pasteCode: 'Pega el código aquí', otherCode: 'Código del otro equipo', import: 'Importar',
+    sync3: '3. Canciones completas en la app', ytIntro: 'Las canciones comerciales suenan completas con el reproductor oficial de YouTube, dentro de GHMusic. Pega una clave gratuita de la YouTube Data API (100 búsquedas al día; cada canción se guarda y no se vuelve a buscar). Va incluida en el código de arriba.',
+    ytKey: 'Clave de la API de YouTube', saveKey: 'Guardar clave', howKey: 'Cómo crear la clave ↗',
+    loading: 'Poniendo la aguja en el disco…', offlineNet: 'Sin conexión. Revisa internet e inténtalo de nuevo.', noTrend: 'Nada en tendencia ahora.', searching: 'Buscando en los dos catálogos…', noResults: 'Sin resultados.',
+    searchPh: 'canciones, artistas…', searchHint: 'Escribe para buscar en el catálogo gratuito.', queueEmpty: 'La cola está vacía. Usa el ＋ de un disco, o en el móvil desliza la canción a la derecha.',
+    files: 'Archivos', folder: 'Carpeta', localEmpty: 'Añade canciones de tu equipo. Se guardan en la app y suenan sin internet. No se envía nada.', localArtist: 'Archivo local', noSpace: 'Sin espacio para guardar ({0})',
+    offSummary: '{0} canción(es) · {1} MB en el equipo', dlFavs: 'Descargar favoritas', offEmpty: 'Nada descargado aún. Toca “Descargar” en un disco de Audius (Tendencias / Buscar) para escuchar sin internet.',
+    favsEmpty: 'Toca el corazón de un disco para guardarlo aquí.', badgeOff: 'OFFLINE', badgeFull: 'COMPLETA', badgePrev: 'AVANCE 30s', badgeNoPrev: 'SIN AVANCE',
+    enableFull: 'Activar canción completa', download: 'Descargar', downloading: 'Descargando…', offlineOk: 'Offline', saveFile: 'Guardar archivo', addTo: 'Añadir a la cola o playlist', fav: 'Favorita',
+    playX: 'Reproducir {0} de {1}', moreOpts: 'Más opciones', titleCol: 'Título', noPreview: 'sin avance', swipeQueue: '＋ Cola',
+    playNext: 'Reproducir después', queueSub: 'cola', newPl: 'Nueva playlist…', newPlT: 'Nueva playlist', addedTo: 'Añadida a “{0}”', alreadyIn: 'Ya está en “{0}”',
+    rmDl: 'Borrar descarga', freeSpace: 'libera espacio', dlOffline: 'Descargar para escuchar offline', rmLocal: 'Borrar de la app', rmFromPl: 'Quitar de esta playlist', inQueue: 'En cola: {0}',
+    pastePl: 'Pega el enlace de la playlist de Spotify', pasteTracks: 'Pega canciones copiadas de Spotify', paste: 'Pegar', importBtn: 'Importar', addBtn: 'Añadir', spotifyLink: 'Enlace de Spotify',
+    needApp: 'Importar de Spotify funciona en la app de PC (GHMusic.exe) y en el móvil, no en el navegador.', fetchingTracks: 'Trayendo canciones… {0}/{1}', imported: 'Canciones importadas', nAdded: '{0} canción(es) añadidas',
+    fetchingPl: 'Trayendo tu playlist…', badLink: 'No reconozco ese enlace. En Spotify: ⋯ de la playlist → Compartir → Copiar enlace.', spErr: 'No se pudo leer eso de Spotify. ¿La playlist es pública? Revisa internet.',
+    clipErr: 'No pude leer el portapapeles. Mantén pulsado el campo y toca Pegar.', newPlBtn: 'Nueva playlist', libEmpty: 'Pega arriba el enlace de una playlist pública de Spotify, o crea la tuya.',
+    openPl: 'Abrir playlist {0}', playlistN: 'Playlist · {0}', dlDoneShort: 'Descargada', dlSome: '{0} de {1} descargadas', backPl: 'Playlists', fromSpotify: 'Playlist · importada de Spotify', fromGh: 'Playlist · GHMusic',
+    playPl: 'Reproducir playlist', shufflePl: 'Aleatorio', dlPl: 'Descargar para escuchar offline', dlAll: 'Todo descargado', rename: 'Renombrar', refresh: 'Actualizar desde Spotify', delPl: 'Eliminar playlist', renameT: 'Renombrar playlist',
+    addHelp: 'Pega aquí canciones de Spotify. En Spotify del PC: abre la playlist, haz clic en una canción, pulsa Ctrl+A y luego Ctrl+C. En el móvil: ⋯ de la canción → Compartir → Copiar enlace.',
+    refreshApp: 'Actualizar funciona en la app de PC y en el móvil', refreshed: 'Playlist actualizada', refreshErr: 'No se pudo actualizar ahora', confirmDel: 'Toca de nuevo para eliminar',
+    capped: '¿Faltan canciones? ', cappedHelp: 'Solo llegaron las 100 primeras. Toca actualizar para traer el resto. Si aún faltan: en Spotify del PC abre la playlist, haz clic en una canción, Ctrl+A, Ctrl+C, y pega en “Añadir”.',
+    plEmpty: 'Playlist vacía. Usa “Añadir” o el ＋ de cualquier disco.', dlPlDone: 'Descargada: suena sin internet', dlPlCan: '{0} se pueden descargar', dlOffOf: '{0} de {1} suenan sin internet', dlPlNone: 'Ninguna canción de esta playlist se puede descargar (solo las de Audius y archivos del equipo)', dlBusy: ' · descargando…',
+    allDone: 'Ya está todo descargado', noneDl: 'Las canciones comerciales no se pueden descargar. Si tienes los archivos (comprados), añádelos en “En el equipo”: sonarán offline aquí en la playlist.', dlProg: 'Descargando {0}/{1}…', dlRes: '{0} descargadas, {1} fallaron (inténtalo de nuevo)', dlOk: '{0} canción(es) listas para escuchar offline',
+    dlStart: 'Descargando {0}…', dlReady: 'Lista para escuchar offline: {0}', dlErr: 'No se pudo descargar ahora', fromDevice: 'del equipo',
+    noPrevMsg: 'sin avance. Activa las canciones completas en ajustes', noFull: 'Sin versión completa; sonando el avance', ytDown: 'YouTube no disponible (clave o límite diario); sonando el avance', skipping: 'No disponible, saltando…',
+    badCode: 'Código inválido. Empieza con GHM2: (o GHM1:)', importing: 'Importando…', favsProg: 'Favoritas… {0}/{1}', plProg: '“{0}”: {1}/{2} canciones…', importOk: '¡Listo! {0} favorita(s) y {1} playlist(s).', importErr: 'No se pudo importar. Revisa internet e inténtalo de nuevo.',
+    copied: 'Código copiado ({0} favoritas, {1} playlists).', badKey: 'Esa clave no parece válida (empieza con AIza…).', keySaved: '¡Clave guardada! Ahora las canciones suenan completas.',
+    lyLoading: 'Buscando la letra…', lyNone: 'No encontramos la letra de esta canción.', lyInstr: 'Instrumental ♪', lyPreview: 'Avance de 30s: la letra se muestra sin seguir el tiempo.', lySource: 'Letra: LRCLIB', lyOffline: 'Sin internet para buscar la letra.', lyAd: 'Anuncio de YouTube: la letra empieza con la canción', adShort: 'anuncio de YouTube',
+    sAppearance: 'Apariencia', sTheme: 'Tema', thDark: 'Oscuro', thLight: 'Claro', thAuto: 'Automático', sAccent: 'Color de acento', sFont: 'Fuente de los títulos', fSerif: 'Serif', fSans: 'Moderna', sSize: 'Tamaño del texto', szS: 'P', szM: 'M', szL: 'G',
+    sMotion: 'Animaciones', anFull: 'Completas', anRed: 'Reducidas', anOff: 'Desactivadas', sMotionHint: 'Disco girando, fondo de la letra y transiciones',
+    sPlayback: 'Reproducción', sAutoLy: 'Abrir la letra al reproducir', sAutoLyHint: 'Cuando eliges una canción', sVideo: 'Mostrar video de YouTube', sVolume: 'Volumen', sFull: 'Canciones completas (clave de YouTube)', sFullOn: 'Activado', sFullOff: 'Desactivado', configure: 'Configurar',
+    sLang: 'Idioma', sData: 'Datos', sSync: 'Sincronizar equipos', sSyncHint: 'Favoritas, playlists y clave', open: 'Abrir', sStorage: 'Descargas en el equipo', sClear: 'Borrar todo', sClearConfirm: 'Toca de nuevo para borrar', cleared: 'Descargas borradas',
+  },
+};
+console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Object.keys(I18N.es).length === Object.keys(I18N.pt).length, 'i18n: faltam traduções');
+
+// ---------- Configurações ----------
+const ACCENTS = [['#ff5a1f', '#fff'], ['#1ed760', '#000'], ['#3d8bff', '#fff'], ['#ff4f9a', '#fff'], ['#9b6bff', '#fff'], ['#ffc21a', '#000'], ['#ff3b3b', '#fff'], ['#ffffff', '#000']];
+const SET_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', size: 'm', anim: 'full', autoLy: true, lang: 'pt' };
+let set = { ...SET_DEF, ...JSON.parse(localStorage.getItem('ghm-set') || '{}') };
+if (!localStorage.getItem('ghm-set')) set.lang = /^es/.test(navigator.language) ? 'es' : /^en/.test(navigator.language) ? 'en' : 'pt';
+const T = (k, ...a) => { let s = (I18N[set.lang] || I18N.pt)[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+function applySettings() {
+  const h = document.documentElement;
+  h.dataset.theme = set.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : set.theme;
+  h.dataset.font = set.font; h.dataset.anim = set.anim;
+  h.style.setProperty('--hot', set.accent);
+  h.style.setProperty('--onhot', (ACCENTS.find(a => a[0] === set.accent) || ACCENTS[0])[1]);
+  h.style.zoom = { s: .9, m: 1, l: 1.12 }[set.size] || 1;
+  h.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[set.lang];
+  if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(h.dataset.theme === 'light' && !h.classList.contains('npopen')); }
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = T(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = T(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-al]').forEach(e => { e.setAttribute('aria-label', T(e.dataset.i18nAl)); e.title = T(e.dataset.i18nAl); });
+}
+const saveSet = () => { localStorage.setItem('ghm-set', JSON.stringify(set)); applySettings(); };
+darkMQ.addEventListener?.('change', () => set.theme === 'auto' && applySettings());
+document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = ic(e.dataset.icon));
+applySettings();
+
+// Música grátis e legal: catálogo aberto do Audius (artistas publicam por conta própria) + arquivos locais.
+const API = 'https://api.audius.co/v1', APP = 'app_name=GHMusic';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const audio = $('audio');
+let shown = [], queue = [], idx = -1, view = 'home', upNext = [];
+let favs = JSON.parse(localStorage.getItem('ghm-favs') || '[]');
+const canFetch = () => !!(window.ghm || window.Capacitor); // ler o Spotify precisa do app (PC ou celular)
+
+const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+const fmtLong = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
+console.assert(fmt(0) === '0:00' && fmt(65) === '1:05' && fmt(NaN) === '0:00' && fmtLong(58260) === '16 h 11 min' && fmtLong(600) === '10 min', 'fmt');
+const nMus = n => set.lang === 'en' ? `${n} song${n === 1 ? '' : 's'}` : set.lang === 'es' ? `${n} canci${n === 1 ? 'ón' : 'ones'}` : `${n} música${n === 1 ? '' : 's'}`;
+const hue = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); })); };
+
+const fromAudius = t => ({
+  id: t.id, title: t.title, artist: t.user.name, duration: t.duration,
+  cover: t.artwork?.['480x480'] || '', src: `${API}/tracks/${t.id}/stream?${APP}`,
+  // Só baixa quando o artista liberou o download (sem exigir seguir/pagar).
+  download: t.is_downloadable && !t.download_conditions ? `${API}/tracks/${t.id}/download?${APP}` : '',
+});
+async function audius(path) {
+  const r = await fetch(`${API}${path}${path.includes('?') ? '&' : '?'}${APP}&limit=50`);
+  if (!r.ok) throw new Error(r.status);
+  // Faixas pagas/restritas não tocam sem login: fora da lista.
+  return (await r.json()).data.filter(t => t.is_streamable !== false && !t.stream_conditions).map(fromAudius);
+}
+
+// Catálogo comercial (iTunes): prévias oficiais de 30 s; completas via YouTube quando há chave.
+const fromItunes = t => ({
+  id: 'it_' + t.trackId, title: t.trackName, artist: t.artistName, duration: (t.trackTimeMillis || 30000) / 1000, preview: true,
+  cover: (t.artworkUrl100 || '').replace('100x100', '480x480'), src: t.previewUrl,
+});
+async function itunes(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).results.filter(t => t.previewUrl).map(fromItunes);
+}
+
+// ---------- Spotify (páginas públicas, sem login) ----------
+// O navegador bloqueia por CORS; no app de PC (window.ghm) e no Android (CapacitorHttp) funciona.
+const getText = async (url, token) => {
+  if (window.ghm) return window.ghm.getText(url, token);
+  const headers = token ? { Authorization: 'Bearer ' + token, Accept: 'application/json' } : {};
+  const http = window.Capacitor?.Plugins?.CapacitorHttp; // Android: requisição nativa, sem CORS
+  if (http) { const r = await http.get({ url, headers, responseType: 'text' }); if (r.status >= 400) throw new Error(r.status); return (r.url || '') + '\n' + (typeof r.data === 'string' ? r.data : JSON.stringify(r.data)); }
+  const r = await fetch(url, { headers }); if (!r.ok) throw new Error(r.status); return r.text();
+};
+const spotifyId = (s, kind) => s.match(new RegExp(`${kind}[/:]([A-Za-z0-9]{22})`))?.[1];
+const spotifyTrackIds = s => [...new Set([...s.matchAll(/track[/:]([A-Za-z0-9]{22})/g)].map(m => m[1]))];
+console.assert(spotifyId('https://open.spotify.com/intl-pt/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x', 'playlist') === '37i9dQZF1DXcBWIGoYBM5M' && !spotifyId('oi', 'playlist')
+  && spotifyTrackIds('https://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO\nhttps://open.spotify.com/track/4HCOHRCSQelz2GPX8iTamO\nspotify:track:3h5T5JypYU7huFiVYhv1dr').length === 2, 'spotifyId');
+// Links curtos do app de celular (spotify.link/…) são abertos para descobrir a playlist de verdade.
+async function resolvePlaylistId(s) {
+  const id = spotifyId(s, 'playlist');
+  if (id) return id;
+  const short = s.match(/https:\/\/(spotify\.link\/[A-Za-z0-9]+|spotify\.app\.link\/[A-Za-z0-9?=&_-]+)/)?.[0];
+  if (!short) return null;
+  // Só a URL final (1ª linha) ou o og:url: o resto da página tem outras playlists que não são a sua.
+  const text = await getText(short), finalUrl = text.split('\n')[0];
+  return spotifyId(finalUrl, 'playlist') || spotifyId(text.match(/property="og:url" content="([^"]+)"/)?.[1] || '', 'playlist');
+}
+async function spotifyState(kind, id) {
+  const html = await getText(`https://open.spotify.com/embed/${kind}/${id}`);
+  const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s);
+  if (!m) throw new Error('sem dados');
+  return JSON.parse(m[1]).props.pageProps.state;
+}
+const spotifyEntity = async (kind, id) => (await spotifyState(kind, id)).data.entity;
+// Token anônimo que o próprio embed do Spotify entrega; vale ~1 h, guardado por 30 min.
+let spTok = null;
+async function spotifyToken(trackId, state) {
+  if (spTok && Date.now() - spTok.at < 30 * 60e3) return spTok.v;
+  const v = (state || await spotifyState('track', trackId)).settings?.session?.accessToken;
+  if (!v) throw new Error('sem token');
+  spTok = { v, at: Date.now() };
+  return v;
+}
+// Dados de uma música (nome, artistas, duração, capa) num pedido leve; serve para playlists com centenas de músicas.
+const b62hex = s => { let n = 0n; for (const c of s) n = n * 62n + BigInt('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(c)); return n.toString(16).padStart(32, '0'); };
+console.assert(b62hex('4HCOHRCSQelz2GPX8iTamO') === '9a8c0ad3bcf94cef96823827ca3c4e56', 'b62hex');
+async function spotifyMeta(id, token) {
+  const text = await getText(`https://spclient.wg.spotify.com/metadata/4/track/${b62hex(id)}?market=from_token`, token);
+  const d = JSON.parse(text.slice(text.indexOf('{')));
+  const img = d.album?.cover_group?.image || [];
+  const file = (img.find(i => i.size === 'DEFAULT') || img[0])?.file_id;
+  return { id: 'sp_' + id, title: d.name, artist: (d.artist || []).map(a => a.name).join(', '), duration: (d.duration || 0) / 1000,
+    preview: true, cover: file ? 'https://i.scdn.co/image/' + file : '', src: '' };
+}
+// Ordem completa das músicas (o embed só mostra 100). Lê em blocos se o Spotify cortar a lista.
+async function spotifyAllIds(spId, token) {
+  const ids = [];
+  for (let from = 0, guard = 0; guard < 50; guard++) {
+    const url = `https://spclient.wg.spotify.com/playlist/v2/playlist/${spId}` + (from ? `?from=${from}&length=100` : '');
+    const text = await getText(url, token);
+    const d = JSON.parse(text.slice(text.indexOf('{')));
+    const items = d.contents?.items || [];
+    ids.push(...items.map(i => i.uri?.match(/^spotify:track:([A-Za-z0-9]{22})$/)?.[1]).filter(Boolean));
+    from += items.length;
+    if (!d.contents?.truncated || !items.length || from >= (d.length || 0)) break;
+  }
+  return [...new Set(ids)];
+}
+const fromSpotify = t => {
+  const id = t.uri.split(':').pop();
+  return { id: 'sp_' + id, title: t.title || t.name, artist: (t.subtitle || t.artists?.map(a => a.name).join(', ') || '').replace(/ /g, ' '),
+    duration: (t.duration || 30000) / 1000, preview: true, cover: t.visualIdentity?.image?.at(-1)?.url || '', src: t.audioPreview?.url || '' };
+};
+// Capa de cada música: oEmbed do Spotify (aceita CORS em qualquer lugar), buscada só quando a capa aparece na tela.
+async function spotifyCover(t) {
+  const r = await fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/track/${t.id.slice(3)}`);
+  if (!r.ok) throw new Error(r.status);
+  return (await r.json()).thumbnail_url || '';
+}
+
+// Busca músicas pelos IDs (sincronização e "Adicionar músicas copiadas"), na ordem pedida.
+const ID_RE = /^(it_\d{1,15}|sp_[A-Za-z0-9]{22}|[A-Za-z0-9]{1,20})$/;
+async function tracksByIds(ids, progress) {
+  const got = new Map();
+  const it = ids.filter(id => id.startsWith('it_')).map(id => id.slice(3));
+  for (let i = 0; i < it.length; i += 100) (await itunes(`https://itunes.apple.com/lookup?id=${it.slice(i, i + 100).join(',')}&country=BR`)).forEach(t => got.set(t.id, t));
+  const au = ids.filter(id => !/^(it|sp)_/.test(id));
+  for (let i = 0; i < au.length; i += 50) {
+    const r = await fetch(`${API}/tracks?${au.slice(i, i + 50).map(id => 'id=' + id).join('&')}&${APP}`);
+    if (r.ok) (await r.json()).data.filter(t => t.is_streamable !== false && !t.stream_conditions).map(fromAudius).forEach(t => got.set(t.id, t));
+  }
+  const sp = ids.filter(id => id.startsWith('sp_'));
+  let done = 0;
+  if (sp.length) {
+    const token = await spotifyToken(sp[0].slice(3));
+    // Tenta de novo esperando mais a cada vez, se o Spotify recusar por excesso de pedidos.
+    const fetchOne = async id => {
+      for (let a = 0; a < 4; a++) {
+        try { return await spotifyMeta(id.slice(3), token); }
+        catch { await new Promise(r => setTimeout(r, 800 * 2 ** a)); }
+      }
+    };
+    await pool(sp, 6, async id => { const t = await fetchOne(id); if (t) got.set(id, t); progress?.(++done, sp.length); });
+  }
+  return ids.map(id => got.get(id)).filter(Boolean);
+}
+
+// ---------- Armazenamento (IndexedDB) ----------
+// Músicas baixadas, arquivos do aparelho, letras e uma cópia do estado ficam no IndexedDB do app.
+const idb = (() => {
+  let dbp;
+  const db = () => dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('ghmusic', 2);
+    r.onupgradeneeded = () => { for (const n of ['songs', 'kv']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); }); };
+  return { get: k => tx('songs', 'readonly', s => s.get(k)), put: (k, v) => tx('songs', 'readwrite', s => s.put(v, k)), del: k => tx('songs', 'readwrite', s => s.delete(k)), all: () => tx('songs', 'readonly', s => s.getAll()),
+    kvGet: k => tx('kv', 'readonly', s => s.get(k)), kvPut: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)) };
+})();
+
+// ---------- Playlists ----------
+let playlists = JSON.parse(localStorage.getItem('ghm-pls') || '[]'), openPl = null;
+for (const p of playlists) { // versões antigas: todas as faixas com a capa da playlist e sem duração real
+  if (!('spotify' in p)) { p.spotify = /^[A-Za-z0-9]{22}$/.test(p.id) ? p.id : ''; p.stale = !!p.spotify; p.tracks.forEach(t => { if (t.cover === p.cover) t.cover = ''; }); }
+  if (p.capped) p.stale = true;
+}
+let saveTimer;
+// Playlists e favoritas vão para o localStorage E para o IndexedDB: se o sistema matar o app (comum no Android),
+// o localStorage pode não ter sido gravado ainda; o IndexedDB grava na hora. Ao abrir, vale o mais novo.
+function saveState() {
+  const at = Date.now();
+  const noBlob = (k, v) => k === 'cover' && typeof v === 'string' && v.startsWith('blob:') ? '' : v; // capa de arquivo local é recriada ao abrir
+  const pls = JSON.parse(JSON.stringify(playlists, noBlob));
+  localStorage.setItem('ghm-pls', JSON.stringify(pls)); localStorage.setItem('ghm-favs', JSON.stringify(favs, noBlob)); localStorage.setItem('ghm-at', at);
+  idb.kvPut('state', { pls, favs: JSON.parse(JSON.stringify(favs, noBlob)), at }).catch(() => {});
+}
+const savePls = saveState, saveFavs = saveState;
+const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 800); };
+const localCover = new Map(); // id do arquivo -> capa (tirada das tags do arquivo)
+const coverOf = t => (t.local ? localCover.get(t.id) : t.cover) || '';
+const plCover = p => p.cover || coverOf(p.tracks.find(t => coverOf(t)) || {});
+function newPlaylist(name) {
+  const p = { id: 'gh_' + Date.now().toString(36), name, cover: '', spotify: '', tracks: [] };
+  playlists.unshift(p); savePls(); return p;
+}
+function addTracks(p, tracks) {
+  const have = new Set(p.tracks.map(t => t.id));
+  const add = tracks.filter(t => !have.has(t.id) && have.add(t.id));
+  p.tracks.push(...add.map(t => ({ ...t }))); savePls();
+  return add.length;
+}
+async function importPlaylist(spId, progress) {
+  const st = await spotifyState('playlist', spId), e = st.data.entity;
+  let fresh = e.trackList.map(fromSpotify), full = false;
+  try { // completa além das 100: pega a lista inteira e busca só as que faltam
+    // shortcut: no máximo 1000 músicas por playlist (cada uma é uma busca e ocupa o armazenamento local); subir se precisar.
+    const token = st.settings?.session?.accessToken;
+    if (token) spTok = { v: token, at: Date.now() };
+    const all = (await spotifyAllIds(spId, token)).slice(0, 1000);
+    if (all.length) {
+      const known = new Map([...fresh, ...(playlists.find(x => x.spotify === spId)?.tracks || [])].map(t => [t.id, t]));
+      const missing = all.map(id => 'sp_' + id).filter(id => !known.has(id));
+      (await tracksByIds(missing, (d, n) => progress?.(T('fetchingTracks', d, n)))).forEach(t => known.set(t.id, t));
+      fresh = all.map(id => known.get('sp_' + id)).filter(Boolean);
+      full = true;
+    }
+  } catch {} // sem a lista completa, fica com as 100 do embed
+  let p = playlists.find(x => x.spotify === spId);
+  if (p) { // atualiza mantendo capas já buscadas e músicas que você adicionou além das 100
+    const old = new Map(p.tracks.map(t => [t.id, t]));
+    fresh.forEach(t => { if (!t.cover) t.cover = old.get(t.id)?.cover || ''; });
+    const ids = new Set(fresh.map(t => t.id));
+    p.tracks = [...fresh, ...p.tracks.filter(t => !ids.has(t.id))];
+  } else { p = { id: spId, spotify: spId, tracks: fresh }; playlists.unshift(p); }
+  Object.assign(p, { name: e.name, owner: e.subtitle || '', cover: e.coverArt?.sources?.[0]?.url || p.cover || '', capped: !full && fresh.length >= 100, stale: false });
+  savePls();
+  return p;
+}
+
+// ---------- Offline ----------
+// Só dá para baixar o que é livre: faixas completas do Audius (os artistas publicam para isso) e seus próprios arquivos.
+// Músicas comerciais (Spotify/iTunes/YouTube) não: os serviços não permitem e seria cópia sem licença.
+const offline = new Map(); // id -> dados da música (o áudio fica no IndexedDB)
+const offSize = new Map();
+let offUrl = null;
+const offlineBytes = () => [...offSize.values()].reduce((a, b) => a + b, 0);
+const canOffline = t => !t.preview && !t.local && /^https:\/\/api\.audius\.co\//.test(t.src || '');
+// Seus arquivos de música (aba "No aparelho") são ligados às músicas de mesmo nome das playlists:
+// a música passa a tocar do arquivo, sem internet. Nome do arquivo tipo "Artista - Título.mp3".
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+function localFor(t) {
+  if (t.local) return t;
+  const title = norm(cleanTitle(t.title || '')), artist = norm(firstArtist(t.artist));
+  if (title.length < 3) return null;
+  for (const l of offline.values()) {
+    if (!l.local) continue;
+    const name = ` ${norm(l.artist + ' ' + l.title)} `;
+    if (name.includes(` ${title} `) && (title.length >= 8 || (artist && name.includes(artist)))) return l;
+  }
+  return null;
+}
+const isOff = t => offline.has(t.id) || !!localFor(t);
+const webFetch = window.CapacitorWebFetch || fetch; // no Android, o fetch nativo do WebView baixa o áudio direto
+const downloading = new Set();
+async function saveOffline(t, quiet) {
+  if (offline.has(t.id) || !canOffline(t)) return;
+  if (!quiet) toast(T('dlStart', t.title));
+  downloading.add(t.id); markTrack(t.id);
+  try {
+    const r = await webFetch(t.src);
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    // Confere que veio áudio de verdade e inteiro, antes de marcar como baixada.
+    const expected = +r.headers.get('content-length') || 0;
+    if (!/^audio\//.test(blob.type) || blob.size < 20000 || (expected && blob.size !== expected)) throw new Error('download incompleto');
+    const track = { ...t };
+    await idb.put(t.id, { track, blob, size: blob.size, at: Date.now() });
+    const back = await idb.get(t.id); // relê do armazenamento: só conta se ficou gravado
+    if (back?.blob?.size !== blob.size) throw new Error('não gravou');
+    offline.set(t.id, track); offSize.set(t.id, blob.size);
+    getLyrics(t).catch(() => {}); // guarda a letra junto, para ver offline
+  } finally { downloading.delete(t.id); markTrack(t.id); }
+  if (!quiet) { toast(T('dlReady', t.title)); refreshView(); }
+}
+// Atualiza só as linhas/discos dessa música e o resumo da playlist, sem redesenhar a tela.
+function markTrack(id) {
+  const items = $('list').querySelectorAll(':scope > .card, :scope > .row');
+  shown.forEach((t, i) => { if (t.id === id && items[i]) paintDl(items[i], t); });
+  if (view === 'pl') paintPlDl(playlists.find(p => p.id === openPl));
+}
+function paintDl(item, t) {
+  const a = item.querySelector('.a'); if (!a) return;
+  a.querySelector('.dlok, .dling')?.remove();
+  if (isOff(t)) { const s = el('span', 'dlok'); s.innerHTML = ic('check'); s.title = T('dlPlDone'); s.setAttribute('aria-label', T('dlDoneShort')); a.prepend(s); }
+  else if (downloading.has(t.id)) a.prepend(el('span', 'dling'));
+  const b = item.querySelector('.offbtn'); if (b) b.innerHTML = offline.has(t.id) ? ic('dlDone') + T('offlineOk') : ic('dl') + (downloading.has(t.id) ? T('downloading') : T('download'));
+  const n = item.querySelector('.num span:last-child'); if (n) n.textContent = badge(t);
+}
+const dlCount = list => { const can = list.filter(t => canOffline(t) || isOff(t)); return { can: can.length, done: can.filter(isOff).length }; };
+function paintPlDl(p) {
+  const m = document.querySelector('.dlmeta'), b = document.querySelector('[data-a=dl]');
+  if (!p || !m) return;
+  const { can, done } = dlCount(p.tracks), all = can > 0 && done === can;
+  const total = p.tracks.length;
+  // conta sobre a playlist inteira: "Baixada" só quando todas tocam sem internet
+  m.textContent = !can ? T('dlPlNone') : (done === total ? '✓ ' + T('dlPlDone') : done ? '↓ ' + T('dlOffOf', done, total) : T('dlPlCan', can)) + (downloading.size ? T('dlBusy') : '');
+  m.classList.toggle('full', all);
+  if (b) { b.classList.toggle('done', all); b.innerHTML = ic(all ? 'dlDone' : 'dl'); b.title = all ? T('dlAll') : T('dlPl'); }
+}
+async function saveMany(list) {
+  const todo = list.filter(t => canOffline(t) && !offline.has(t.id));
+  if (!todo.length) return toast(list.some(canOffline) ? T('allDone') : T('noneDl'));
+  let done = 0, fail = 0;
+  await pool(todo, 3, async t => { try { await saveOffline(t, true); } catch { fail++; } toast(T('dlProg', ++done, todo.length)); });
+  toast(fail ? T('dlRes', done - fail, fail) : T('dlOk', done));
+  if (view === 'pl') paintPlDl(playlists.find(p => p.id === openPl)); else if (['offline', 'playlists'].includes(view)) show(view);
+}
+async function removeOffline(t) {
+  await idb.del(t.id).catch(() => {});
+  offline.delete(t.id); offSize.delete(t.id);
+  if (t.local) { localCover.delete(t.id); for (const p of playlists) p.tracks = p.tracks.filter(x => x.id !== t.id); savePls(); }
+  refreshView();
+}
+function refreshView() { if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['offline', 'local', 'playlists'].includes(view)) show(view); else render(shown, ''); }
+function offlineBtn(t) {
+  const b = el('button', 'addkey offbtn');
+  b.onclick = () => offline.has(t.id) ? openAddTo(t) : (b.innerHTML = ic('dl') + T('downloading'), saveOffline(t).catch(() => { paintDl(b.closest('.card'), t); toast(T('dlErr')); }));
+  return b;
+}
+
+
+// ---------- Arquivos do aparelho ----------
+// Lê título, artista, álbum e capa das tags ID3 (MP3). Sem tags, usa o nome do arquivo, sem sufixos de site.
+function cleanFileName(name) {
+  return name.replace(/\.[^.]+$/, '').replace(/[\s_-]*(?:www\.)?[a-z0-9-]+\.(?:org|com|net|io|cc|to|me|ru|xyz|app|site)$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+}
+console.assert(cleanFileName('Beat It_spotdown.org.mp3') === 'Beat It' && cleanFileName('C\'est La Vie_spotdown.org.mp3') === 'C\'est La Vie' && cleanFileName('Cheb Mami - Halili.mp3') === 'Cheb Mami - Halili', 'cleanFileName');
+async function readTags(blob) {
+  const out = {};
+  try {
+    const h = new Uint8Array(await blob.slice(0, 10).arrayBuffer());
+    if (h[0] !== 0x49 || h[1] !== 0x44 || h[2] !== 0x33) return out; // "ID3"
+    const ver = h[3], ss = (b, i) => (b[i] & 127) << 21 | (b[i + 1] & 127) << 14 | (b[i + 2] & 127) << 7 | (b[i + 3] & 127);
+    const buf = new Uint8Array(await blob.slice(10, 10 + ss(h, 6)).arrayBuffer());
+    const dec = (enc, b) => {
+      if (enc === 1 && b[0] === 0xfe) return new TextDecoder('utf-16be').decode(b.subarray(2));
+      return new TextDecoder(['latin1', 'utf-16le', 'utf-16be', 'utf-8'][enc] || 'utf-8').decode(enc === 1 && b[0] === 0xff ? b.subarray(2) : b);
+    };
+    const text = d => dec(d[0], d.subarray(1)).replace(/\0.*$/s, '').trim();
+    for (let i = 0; i + 10 <= buf.length;) {
+      const id = String.fromCharCode(buf[i], buf[i + 1], buf[i + 2], buf[i + 3]);
+      if (!/^[A-Z0-9]{4}$/.test(id)) break;
+      const size = ver === 4 ? ss(buf, i + 4) : (buf[i + 4] << 24 | buf[i + 5] << 16 | buf[i + 6] << 8 | buf[i + 7]) >>> 0;
+      const d = buf.subarray(i + 10, i + 10 + size); i += 10 + size;
+      if (id === 'TIT2') out.title = text(d);
+      if (id === 'TPE1') out.artist = text(d).replace(/\//g, ', ');
+      if (id === 'TALB') out.album = text(d);
+      if (id === 'APIC' && !out.cover) {
+        const enc = d[0]; let p = 1; const mz = d.indexOf(0, p); const mime = new TextDecoder('latin1').decode(d.subarray(p, mz)); p = mz + 2; // tipo de imagem: 1 byte
+        if (enc === 1 || enc === 2) { while (p + 1 < d.length && (d[p] || d[p + 1])) p += 2; p += 2; } else { while (p < d.length && d[p]) p++; p++; }
+        out.cover = new Blob([d.slice(p)], { type: /image\//.test(mime) ? mime : 'image/jpeg' });
+      }
+    }
+  } catch {}
+  return out;
+}
+const audioDuration = blob => new Promise(res => {
+  const a = new Audio(), u = URL.createObjectURL(blob), done = v => { URL.revokeObjectURL(u); res(isFinite(v) ? Math.round(v) : 0); };
+  a.preload = 'metadata'; a.onloadedmetadata = () => done(a.duration); a.onerror = () => done(0); setTimeout(() => done(0), 5000); a.src = u;
+});
+async function describeFile(blob, id, name) {
+  const tags = await readTags(blob);
+  return { id, title: tags.title || cleanFileName(name), artist: tags.artist || T('localArtist'), album: tags.album || '', duration: await audioDuration(blob), local: true, tagged: true, _cover: tags.cover };
+}
+// A playlist "Músicas baixadas": tudo que você importa do aparelho, com as mesmas funções das outras, tocando sem internet.
+function localPlaylist() {
+  let p = playlists.find(x => x.localPl);
+  if (!p) { p = { id: 'gh_local', name: T('localPlName'), cover: '', spotify: '', localPl: true, tracks: [] }; playlists.unshift(p); savePls(); }
+  return p;
+}
+async function importFiles(fileList) {
+  const files = [...fileList].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|ogg|wav|opus|aac)$/i.test(f.name));
+  if (!files.length) return;
+  const p = localPlaylist(), got = [];
+  let n = 0, fail = 0;
+  await pool(files, 3, async f => {
+    const id = 'local:' + f.name + f.size;
+    let t = offline.get(id);
+    if (!t) {
+      const d = await describeFile(f, id, f.name), cover = d._cover; delete d._cover;
+      try { await idb.put(id, { track: d, blob: f, size: f.size, cover: cover || null, at: Date.now() }); } catch { fail++; return; }
+      offline.set(id, d); offSize.set(id, f.size); if (cover) localCover.set(id, URL.createObjectURL(cover));
+      t = d;
+    }
+    got.push(t); toast(T('importingFiles', ++n, files.length));
+  });
+  // mantém a ordem da pasta
+  const order = new Map(files.map((f, i) => ['local:' + f.name + f.size, i]));
+  got.sort((a, b) => order.get(a.id) - order.get(b.id));
+  const added = addTracks(p, got);
+  toast(fail ? T('noSpace', fail) : T('filesAdded', added, p.name));
+  showPlaylist(p);
+}
+function filePickers() {
+  const w = el('div', 'bar');
+  w.innerHTML = `<label class="btn">${ic('plus')}${T('files')}<input type="file" accept="audio/*" multiple hidden></label>
+    <label class="btn" ${window.Capacitor ? 'hidden' : ''}>${ic('plus')}${T('folder')}<input type="file" webkitdirectory hidden></label>`;
+  w.querySelectorAll('input').forEach(i => i.onchange = () => { importFiles(i.files); i.value = ''; });
+  return w;
+}
+
+// ---------- Desenho ----------
+function setTitle(k) { $('title').innerHTML = T(k); }
+const coverIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { coverIO.unobserve(e.target); e.target._load?.(); } }), { rootMargin: '400px' });
+let coverBusy = 0; const coverWait = [];
+const coverSlot = () => coverBusy < 6 ? (coverBusy++, Promise.resolve()) : new Promise(r => coverWait.push(r));
+const coverDone = () => { const n = coverWait.shift(); n ? n() : coverBusy--; };
+function fillArt(box, t) {
+  const ph = () => { const p = el('span', 'ph', (t.title || t.name || '♪')[0]?.toUpperCase()); p.style.background = `hsl(${hue(t.title || t.name || '')} 55% 45%)`; return p; };
+  const img = src => { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.src = src; i.onerror = () => i.replaceWith(ph()); return i; };
+  const cover = t.tracks ? plCover(t) : coverOf(t);
+  box.prepend(cover ? img(cover) : ph());
+  if (!cover && t.id?.startsWith?.('sp_')) {
+    box._load = async () => {
+      await coverSlot();
+      try { t.cover = await spotifyCover(t); if (t.cover) { box.firstChild.replaceWith(img(t.cover)); syncCover(t); saveSoon(); if (queue[idx]?.id === t.id) paintNow(); } } catch {}
+      coverDone();
+    };
+    coverIO.observe(box);
+  }
+}
+// A mesma música pode estar em várias listas: espalha a capa encontrada.
+function syncCover(t) { for (const p of playlists) for (const x of p.tracks) if (x.id === t.id && !x.cover) x.cover = t.cover; for (const x of favs) if (x.id === t.id && !x.cover) x.cover = t.cover; }
+
+const badge = t => isOff(t) ? T('badgeOff') + ' ✓' : !t.preview ? fmt(t.duration) : ytKey ? T('badgeFull') : t.src ? T('badgePrev') : T('badgeNoPrev');
+const isFav = t => favs.some(f => f.id === t.id);
+function favBtn(b, t, after) {
+  const paint = () => { b.innerHTML = ic(isFav(t) ? 'heartF' : 'heart'); b.setAttribute('aria-pressed', isFav(t)); b.setAttribute('aria-label', T('fav')); };
+  b.onclick = () => { favs = isFav(t) ? favs.filter(f => f.id !== t.id) : [...favs, t]; saveFavs(); view === 'favs' ? show('favs') : paint(); after?.(); syncFavViews(t); };
+  b.hidden = !!t.local; // arquivos do aparelho não entram nas favoritas
+  b._paint = paint; paint();
+}
+// Coração da barra do player e da lista mostram o mesmo estado.
+function syncFavViews(t) { document.querySelectorAll('.fav, #nfav').forEach(b => b._t?.id === t.id && b._paint?.()); }
+function playFrom(list, i) { queue = list.slice(); start(i, true); }
+
+function render(tracks, empty) {
+  shown = tracks;
+  const list = $('list'); list.className = 'grid';
+  if (!tracks.length) { list.innerHTML = `<p class="msg">${empty}</p>`; return; }
+  list.replaceChildren(...tracks.map((t, i) => {
+    const card = el('div', 'card' + (queue[idx]?.id === t.id ? ' on' : ''));
+    card.setAttribute('role', 'listitem');
+    card.dataset.swipe = T('swipeQueue');
+    card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><button class="fav"></button>
+      <button class="qadd">${ic('addc')}</button>
+      <div class="num"><span>${String(i + 1).padStart(2, '0')}</span><span></span></div><div class="t"></div><div class="a"></div><div class="links"></div>`;
+    const qadd = card.querySelector('.qadd'); qadd.setAttribute('aria-label', T('addTo')); qadd.title = T('addTo');
+    const links = card.querySelector('.links');
+    if (t.preview && !ytKey) { const b = el('button', 'addkey', T('enableFull')); b.onclick = openFull; links.append(b); }
+    if (canOffline(t)) links.append(offlineBtn(t));
+    if (t.local) { const b = el('button', 'addkey'); b.innerHTML = ic('addc') + T('addToPl'); b.onclick = () => openAddTo(t); links.append(b); }
+    if (t.download) { const a = el('a', 'addkey', T('saveFile')); a.href = t.download; a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
+    const art = card.querySelector('.art');
+    fillArt(art, t);
+    art.setAttribute('aria-label', T('playX', t.title, t.artist));
+    art.onclick = () => playFrom(shown, i);
+    qadd.onclick = () => openAddTo(t);
+    card.querySelector('.t').textContent = t.title;
+    card.querySelector('.a').textContent = t.artist;
+    paintDl(card, t);
+    const fb = card.querySelector('.fav'); fb._t = t; favBtn(fb, t);
+    swipeToQueue(card, t);
+    return card;
+  }));
+}
+
+function renderRows(tracks, p) {
+  shown = tracks;
+  const list = $('list'); list.className = 'rows';
+  if (!tracks.length) { list.innerHTML = `<p class="msg">${T('plEmpty')}</p>`; return; }
+  const head = el('div', 'rhead'); head.innerHTML = `<span style="text-align:right">#</span><span>${T('titleCol')}</span><span>${ic('clock')}</span><span></span><span></span>`;
+  list.replaceChildren(head, ...tracks.map((t, i) => {
+    const row = el('div', 'row' + (queue[idx]?.id === t.id ? ' on' : ''));
+    row.setAttribute('role', 'listitem');
+    row.dataset.swipe = T('swipeQueue');
+    row.innerHTML = `<span class="n">${i + 1}</span><button class="rplay"><span class="art"></span><span style="min-width:0"><div class="t"></div><div class="a"></div></span></button><span class="d"></span><button class="fav"></button><button class="more">${ic('more')}</button>`;
+    row.querySelector('.t').textContent = t.title;
+    row.querySelector('.a').textContent = t.artist + (t.preview && !ytKey && !t.src ? ' · ' + T('noPreview') : '');
+    paintDl(row, t);
+    row.querySelector('.d').textContent = fmt(t.duration);
+    fillArt(row.querySelector('.art'), t);
+    const play = row.querySelector('.rplay');
+    play.setAttribute('aria-label', T('playX', t.title, t.artist));
+    play.onclick = () => playFrom(shown, i);
+    const fb = row.querySelector('.fav'); fb._t = t; favBtn(fb, t);
+    const more = row.querySelector('.more'); more.setAttribute('aria-label', T('moreOpts')); more.onclick = () => openAddTo(t, p);
+    swipeToQueue(row, t);
+    return row;
+  }));
+}
+
+// ---------- Diálogos ----------
+function askName(title, value = '') {
+  return new Promise(res => {
+    const d = $('namedlg'); $('namet').textContent = title; $('namein').value = value; d.returnValue = '';
+    d.onclose = () => res(d.returnValue === 'ok' && $('namein').value.trim() ? $('namein').value.trim() : null);
+    d.showModal(); $('namein').select();
+  });
+}
+function openAddTo(t, inPl) {
+  $('addtoname').textContent = `${t.title} · ${t.artist}`;
+  const item = (icon, label, sub, fn) => { const b = el('button'); b.innerHTML = ic(icon); b.append(label); if (sub) b.append(el('span', null, sub)); b.onclick = () => { $('addto').close(); fn(); }; return b; };
+  const items = [item('queue', T('playNext'), T('queueSub'), () => addToQueue(t))];
+  {
+    items.push(item('plus', T('newPl'), '', async () => { const n = await askName(T('newPlT')); if (n) { addTracks(newPlaylist(n), [t]); toast(T('addedTo', n)); } }));
+    for (const p of playlists) if (p !== inPl) items.push(item('addc', p.name, nMus(p.tracks.length), () => toast(addTracks(p, [t]) ? T('addedTo', p.name) : T('alreadyIn', p.name))));
+  }
+  if (canOffline(t)) items.push(offline.has(t.id) ? item('trash', T('rmDl'), T('freeSpace'), () => removeOffline(t)) : item('dl', T('dlOffline'), '', () => saveOffline(t).catch(() => toast(T('dlErr')))));
+  if (t.local) items.push(item('trash', T('rmLocal'), '', () => removeOffline(t)));
+  if (inPl) items.push(item('close', T('rmFromPl'), '', () => { inPl.tracks = inPl.tracks.filter(x => x.id !== t.id); savePls(); showPlaylist(inPl); }));
+  $('addtolist').replaceChildren(...items);
+  $('addto').showModal();
+}
+function toast(msg) { const a = $('nartist'), old = a.textContent; a.textContent = '✓ ' + msg; setTimeout(() => { if (a.textContent === '✓ ' + msg) a.textContent = queue[idx]?.artist || old; }, 2200); }
+
+// ---------- Telas ----------
+async function load(path, emptyKey) {
+  $('list').className = 'grid';
+  $('list').innerHTML = `<p class="msg">${T('loading')}</p>`;
+  try { render(await audius(path), T(emptyKey)); }
+  catch { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
+}
+let searchSeq = 0;
+async function search(q) {
+  const seq = ++searchSeq; // ignora respostas de buscas antigas que chegam atrasadas
+  $('list').className = 'grid';
+  $('list').innerHTML = `<p class="msg">${T('searching')}</p>`;
+  const enc = encodeURIComponent(q);
+  const [it, au] = await Promise.allSettled([
+    itunes(`https://itunes.apple.com/search?term=${enc}&media=music&entity=song&limit=25&country=BR`),
+    audius(`/tracks/search?query=${enc}`),
+  ]);
+  if (seq !== searchSeq) return;
+  if (it.status === 'rejected' && au.status === 'rejected') { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; return; }
+  render([...(it.value || []), ...(au.value || [])], T('noResults'));
+}
+
+function show(v) {
+  view = v;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === (v === 'pl' ? 'playlists' : v)));
+  $('head').hidden = v === 'pl'; $('top').replaceChildren();
+  const bar = $('bar'); bar.innerHTML = '';
+  window.scrollTo(0, 0);
+  if (v === 'home') { setTitle('tHome'); load('/tracks/trending', 'noTrend'); }
+  if (v === 'search') {
+    setTitle('tSearch');
+    bar.innerHTML = `<input type="search" id="q" placeholder="${T('searchPh')}" aria-label="${T('navSearch')}">`;
+    let timer;
+    $('q').oninput = e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => q && search(q), 350); };
+    $('q').focus();
+    render([], T('searchHint'));
+  }
+  if (v === 'playlists') showLibrary();
+  if (v === 'queue') { setTitle('tQueue'); render([...upNext, ...queue.slice(idx + 1)], T('queueEmpty')); }
+  if (v === 'local') {
+    setTitle('tLocal');
+    bar.append(filePickers());
+    const lp = playlists.find(p => p.localPl);
+    if (lp) { const o = el('button', 'btn hot'); o.innerHTML = ic('play') + T('openLocalPl'); o.onclick = () => showPlaylist(lp); bar.append(o); }
+    render([...offline.values()].filter(t => t.local), T('localEmpty'));
+  }
+  if (v === 'offline') {
+    setTitle('tOffline');
+    const list = [...offline.values()].filter(t => !t.local);
+    bar.append(el('span', 'help', T('offSummary', list.length, (offlineBytes() / 1048576).toFixed(0))));
+    const all = el('button', 'btn'); all.innerHTML = ic('dl') + T('dlFavs'); all.onclick = () => saveMany(favs); bar.append(all);
+    render(list, T('offEmpty'));
+  }
+  if (v === 'favs') { setTitle('tFavs'); render(favs, T('favsEmpty')); }
+}
+
+// Campo de colar: link de playlist do Spotify, ou várias músicas copiadas (Ctrl+A, Ctrl+C no Spotify do PC).
+function pasteBox(target) {
+  const wrap = el('div', 'bar');
+  wrap.innerHTML = `<input class="field" type="text" inputmode="url" id="plurl" placeholder="${target ? T('pasteTracks') : T('pastePl')}" aria-label="${T('spotifyLink')}">
+    <button class="btn" id="plpaste">${T('paste')}</button><button class="btn hot" id="plgo">${target ? T('addBtn') : T('importBtn')}</button>`;
+  const say = m => { const s = $('plstatus') || el('p', 'help'); s.id = 'plstatus'; s.textContent = m; wrap.after(s); };
+  const go = async () => {
+    const text = $('plurl').value;
+    if (!canFetch()) return say(T('needApp'));
+    try {
+      const tids = spotifyTrackIds(text);
+      if (tids.length) {
+        const p = target || newPlaylist(T('imported'));
+        const fresh = tids.filter(id => !p.tracks.some(t => t.id === 'sp_' + id));
+        const got = await tracksByIds(fresh.map(id => 'sp_' + id), (d, n) => say(T('fetchingTracks', d, n)));
+        const n = addTracks(p, got);
+        $('plurl').value = ''; showPlaylist(p); toast(T('nAdded', n));
+        return;
+      }
+      say(T('fetchingPl'));
+      const id = await resolvePlaylistId(text);
+      if (!id) return say(T('badLink'));
+      $('plurl').value = ''; showPlaylist(await importPlaylist(id, say));
+    } catch { say(T('spErr')); }
+  };
+  wrap.querySelector('#plgo').onclick = go;
+  wrap.querySelector('#plurl').onkeydown = e => e.key === 'Enter' && go();
+  // Botão Colar: lê a área de transferência direto (no PC pelo app; no celular pelo navegador interno, se permitido).
+  wrap.querySelector('#plpaste').onclick = async () => {
+    try { $('plurl').value = window.ghm ? await window.ghm.readClipboard() : await navigator.clipboard.readText(); go(); }
+    catch { $('plurl').focus(); say(T('clipErr')); }
+  };
+  return wrap;
+}
+
+function showLibrary() {
+  setTitle('tPlaylists');
+  const bar = $('bar'); bar.replaceChildren(pasteBox());
+  const nb = el('button', 'btn'); nb.innerHTML = ic('plus') + T('newPlBtn');
+  nb.onclick = async () => { const n = await askName(T('newPlT')); if (n) showPlaylist(newPlaylist(n)); };
+  bar.firstChild.append(nb);
+  shown = [];
+  const list = $('list'); list.className = 'grid';
+  if (!playlists.length) { list.innerHTML = `<p class="msg">${T('libEmpty')}</p>`; return; }
+  list.replaceChildren(...playlists.map(p => {
+    const card = el('div', 'card'); card.setAttribute('role', 'listitem');
+    card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><div class="num"><span></span></div><div class="t"></div><div class="a"></div>`;
+    const art = card.querySelector('.art');
+    fillArt(art, p);
+    art.setAttribute('aria-label', T('openPl', p.name));
+    art.onclick = () => showPlaylist(p);
+    card.querySelector('.num span').textContent = p.spotify ? 'SPOTIFY' : 'GHMUSIC';
+    card.querySelector('.t').textContent = p.name;
+    card.querySelector('.a').textContent = T('playlistN', nMus(p.tracks.length));
+    const { can, done } = dlCount(p.tracks);
+    if (done) card.append(el('div', 'dlmeta' + (done === p.tracks.length ? ' full' : ''), done === p.tracks.length ? '✓ ' + T('dlDoneShort') : '↓ ' + T('dlOffOf', done, p.tracks.length)));
+    return card;
+  }));
+}
+
+function showPlaylist(p) {
+  if (view !== 'pl') show('pl');
+  openPl = p.id;
+  const h = el('div', 'plhead');
+  const b = (a, icon, label) => `<button class="icon" data-a="${a}" aria-label="${label}" title="${label}">${ic(icon)}</button>`;
+  h.innerHTML = `<span class="art"></span><div style="min-width:0"><button class="back">${ic('back')}${T('backPl')}</button><div class="kicker"></div><h1></h1><div class="meta"></div><div class="dlmeta"></div>
+    <div class="plbtns"><button class="bigplay" aria-label="${T('playPl')}">${ic('play')}</button>${b('shuffle', 'shuffle', T('shufflePl'))}${b('dl', 'dl', T('dlPl'))}
+    <button class="btn" data-a="add">${ic('plus')}${T('addBtn')}</button>${b('rename', 'edit', T('rename'))}
+    ${p.spotify ? b('refresh', 'refresh', T('refresh')) : ''}${b('del', 'trash', T('delPl'))}</div></div>`;
+  fillArt(h.querySelector('.art'), p);
+  h.querySelector('.kicker').textContent = p.localPl ? T('fromDevicePl') : p.spotify ? T('fromSpotify') : T('fromGh');
+  if (p.localPl) h.querySelector('[data-a=dl]').remove(); // tudo aqui já está no aparelho
+  h.querySelector('h1').textContent = p.name;
+  const total = p.tracks.reduce((s, t) => s + (t.duration || 0), 0);
+  h.querySelector('.meta').innerHTML = `${p.owner ? '<b></b> · ' : ''}${nMus(p.tracks.length)}${total ? ', ' + fmtLong(total) : ''}`;
+  if (p.owner) h.querySelector('.meta b').textContent = p.owner;
+  h.querySelector('.back').onclick = () => show('playlists');
+  h.querySelector('.bigplay').onclick = () => { if (p.tracks.length) { setShuffle(false); playFrom(p.tracks, 0); } };
+  h.querySelector('[data-a=shuffle]').onclick = () => { if (p.tracks.length) { setShuffle(true); playFrom(p.tracks, Math.floor(Math.random() * p.tracks.length)); } };
+  const box = el('div', 'addbox'); box.hidden = true;
+  if (p.localPl) box.append(el('div', 'help', T('addLocalHelp')), filePickers());
+  else box.append(el('div', 'help', T('addHelp')), pasteBox(p));
+  h.querySelector('[data-a=dl]')?.addEventListener('click', () => saveMany(p.tracks));
+  h.querySelector('[data-a=add]').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) box.querySelector('input:not([type=file])')?.focus(); };
+  h.querySelector('[data-a=rename]').onclick = async () => { const n = await askName(T('renameT'), p.name); if (n) { p.name = n; savePls(); showPlaylist(p); } };
+  h.querySelector('[data-a=refresh]')?.addEventListener('click', async e => {
+    if (!canFetch()) return toast(T('refreshApp'));
+    const btn = e.currentTarget; btn.style.opacity = .4;
+    try { showPlaylist(await importPlaylist(p.spotify)); toast(T('refreshed')); } catch { btn.style.opacity = ''; toast(T('refreshErr')); }
+  });
+  const del = h.querySelector('[data-a=del]');
+  del.onclick = () => {
+    if (del.dataset.sure) { playlists = playlists.filter(x => x !== p); savePls(); show('playlists'); return; }
+    del.dataset.sure = 1; del.className = 'btn hot'; del.textContent = T('confirmDel');
+    setTimeout(() => { delete del.dataset.sure; del.className = 'icon'; del.innerHTML = ic('trash'); }, 4000);
+  };
+  const parts = [h, box];
+  if (p.capped) { const n = el('div', 'notice'); n.append(el('b', null, T('capped')), el('span', 'help', T('cappedHelp'))); parts.push(n); }
+  $('top').replaceChildren(...parts);
+  renderRows(p.tracks, p);
+  paintPlDl(p);
+  if (p.stale && canFetch()) importPlaylist(p.spotify).then(np => openPl === np.id && view === 'pl' && showPlaylist(np)).catch(() => {});
+}
+
+// Como no Spotify: arrastar uma música para a direita com o dedo põe ela na fila.
+function swipeToQueue(elm, t) {
+  const LIMIT = 80;
+  let id = null, x0 = 0, y0 = 0, dx = 0, active = false;
+  elm.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; id = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = 0; active = false; });
+  elm.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!active) {
+      if (mx > 12 && mx > Math.abs(my) * 1.5) { active = true; try { elm.setPointerCapture(id); } catch {} elm.classList.remove('settle'); elm.classList.add('swiping'); }
+      else if (Math.abs(my) > 12 || mx < -12) { id = null; return; } // é rolagem, não gesto
+    }
+    if (active) { dx = Math.max(0, Math.min(mx, 140)); elm.style.transform = `translateX(${dx}px)`; elm.classList.toggle('armed', dx > LIMIT); }
+  });
+  const end = e => {
+    if (e.pointerId !== id) return;
+    id = null;
+    if (!active) return;
+    elm.classList.remove('swiping', 'armed'); elm.classList.add('settle'); elm.style.transform = '';
+    if (dx > LIMIT) { addToQueue(t); navigator.vibrate?.(15); }
+    elm._swiped = true; setTimeout(() => elm._swiped = false, 80); // o toque que termina o gesto não é um "tocar música"
+  };
+  elm.addEventListener('pointerup', end); elm.addEventListener('pointercancel', end);
+  elm.addEventListener('click', e => { if (elm._swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+function addToQueue(t) {
+  if (idx < 0) { queue = [t]; start(0); return; }
+  upNext.push(t); toast(T('inQueue', t.title));
+  if (view === 'queue') show('queue');
+}
+
+// ---------- Tocar ----------
+// Música completa: o player oficial do YouTube toca a faixa comercial dentro do app.
+let ytKey = localStorage.getItem('ghm-ytkey') || '', yt = null, ytApiP = null, mode = 'audio', playSeq = 0;
+const ytCache = JSON.parse(localStorage.getItem('ghm-yt') || '{}'); // trackId -> videoIds: busca só uma vez por música
+const openFull = () => { $('sync').showModal(); $('ytkey').value = ytKey; $('fullh').scrollIntoView(); $('ytkey').focus(); };
+const ytApi = () => ytApiP ||= new Promise((res, rej) => {
+  window.onYouTubeIframeAPIReady = () => { yt = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { playsinline: 1, autoplay: 1, rel: 0 }, events: { onReady: res, onStateChange: ytState, onError: ytError } }); };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytApiP = null; rej(); }; document.head.append(s);
+});
+const ytSorted = new Set(JSON.parse(localStorage.getItem('ghm-yts') || '[]'));
+const isoSecs = s => { const m = (s || '').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+console.assert(isoSecs('PT4M2S') === 242 && isoSecs('PT1H1S') === 3601, 'isoSecs');
+async function ytIds(t) {
+  let ids = ytCache[t.id];
+  if (!ids) {
+    // "audio" puxa a versão de estúdio, que bate com o tempo da letra (clipes costumam ter introdução)
+    const q = encodeURIComponent(`${t.artist} ${t.title} audio`);
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=5&q=${q}&key=${encodeURIComponent(ytKey)}`);
+    if (!r.ok) throw new Error(r.status);
+    ids = (await r.json()).items.map(i => i.id.videoId);
+  }
+  if (!ytSorted.has(t.id) && ids.length > 1 && t.duration > 40) { // ordena pela duração mais próxima da música (pedido barato: 1 unidade)
+    try {
+      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${ids.join(',')}&key=${encodeURIComponent(ytKey)}`);
+      if (r.ok) { const d = new Map((await r.json()).items.map(v => [v.id, isoSecs(v.contentDetails.duration)])); ids = [...ids].sort((a, b) => Math.abs((d.get(a) ?? 1e9) - t.duration) - Math.abs((d.get(b) ?? 1e9) - t.duration)); }
+    } catch {}
+    ytSorted.add(t.id); localStorage.setItem('ghm-yts', JSON.stringify([...ytSorted]));
+  }
+  ytCache[t.id] = ids;
+  localStorage.setItem('ghm-yt', JSON.stringify(ytCache));
+  return ids;
+}
+function ytState(e) {
+  if (mode !== 'yt') return;
+  if (e.data === 1) playingUI(true);
+  if (e.data === 2) playingUI(false);
+  if (e.data === 0) ended();
+}
+function ytError() { // vídeo bloqueado para players embutidos: tenta o próximo resultado, senão toca a prévia
+  const t = queue[idx], ids = ytCache[t.id] || [];
+  t.ytTry = (t.ytTry || 0) + 1;
+  if (ids[t.ytTry]) { ytVid = ids[t.ytTry]; yt.loadVideoById(ytVid); } else playAudio(t, T('noFull'));
+}
+async function playAudio(t, note) {
+  mode = 'audio'; $('ytbox').hidden = true; $('vidbtn').hidden = true; yt?.stopVideo?.();
+  const off = offline.has(t.id) ? t : localFor(t);
+  if (off) { // baixada ou arquivo seu: toca do aparelho, sem internet
+    const seq = playSeq, rec = await idb.get(off.id).catch(() => null);
+    if (seq !== playSeq) return;
+    if (rec?.blob) { if (offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(rec.blob); audio.src = offUrl; audio.play().catch(() => {}); $('nartist').textContent = `${t.artist} · ↓ ${T('fromDevice')}`; lySynced(); return; }
+  }
+  if (!t.src && t.id.startsWith('sp_') && canFetch() && !t.noPreview) { // músicas vindas em lote não trazem a prévia: busca na hora
+    const seq = playSeq;
+    try { t.src = (await spotifyEntity('track', t.id.slice(3))).audioPreview?.url || ''; } catch {}
+    if (!t.src) t.noPreview = true;
+    if (seq !== playSeq) return;
+  }
+  if (!t.src) { // música do Spotify sem prévia e sem chave do YouTube
+    $('nartist').textContent = `${t.artist} · ${T('noPrevMsg')}`;
+    audio.removeAttribute('src'); playingUI(false);
+    const seq = playSeq; if (queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
+    return;
+  }
+  if (note) $('nartist').textContent = `${t.artist} · ${note}`;
+  audio.src = t.src; audio.play().catch(() => {});
+  lySynced();
+}
+
+function paintNow() {
+  const t = queue[idx]; if (!t) return;
+  $('ntitle').textContent = t.title;
+  const cv = coverOf(t);
+  $('ncover').src = cv; $('ncover').style.visibility = cv ? '' : 'hidden';
+  $('nptitle').textContent = t.title; $('npartist').textContent = t.artist;
+  if (cv) { $('npcover').src = cv; setNpBg(cv); } else $('npcover').removeAttribute('src');
+  const nf = $('nfav'); nf._t = t; favBtn(nf, t);
+}
+async function start(i, byUser) {
+  if (!queue.length) return;
+  idx = (i + queue.length) % queue.length;
+  const t = queue[idx], seq = ++playSeq;
+  audio.pause(); yt?.stopVideo?.();
+  wantPlay = true; kickTries = 0;
+  $('nartist').textContent = t.artist;
+  paintNow();
+  document.title = `${t.title} · GHMusic`;
+  document.querySelectorAll('#list > .card, #list > .row').forEach(c => c.classList.remove('on'));
+  const j = shown.findIndex(x => x.id === t.id);
+  if (j >= 0) $('list').querySelectorAll(':scope > .card, :scope > .row')[j]?.classList.add('on');
+  mediaMeta(t);
+  loadLyrics(t);
+  if (byUser && set.autoLy) openNp();
+  if (t.preview && ytKey && !isOff(t)) {
+    try {
+      const ids = await ytIds(t);
+      await ytApi();
+      if (seq !== playSeq) return; // o usuário já trocou de música
+      if (ids.length) { mode = 'yt'; t.ytTry = 0; $('ytbox').hidden = false; $('vidbtn').hidden = false; yt.setVolume(audio.volume * 100); ytVid = ids[0]; yt.loadVideoById(ytVid); lySynced(); }
+      else playAudio(t, T('noFull'));
+    } catch { if (seq === playSeq) playAudio(t, T('ytDown')); }
+  } else playAudio(t);
+  if (t.duration == null) audio.onloadedmetadata = () => { t.duration = audio.duration; };
+}
+
+let shuffle = false, repeat = false;
+const setShuffle = on => { shuffle = on; document.querySelectorAll('[data-ctl=shuffle]').forEach(b => b.setAttribute('aria-pressed', on)); };
+const setRepeat = on => { repeat = on; document.querySelectorAll('[data-ctl=repeat]').forEach(b => b.setAttribute('aria-pressed', on)); };
+const next = () => {
+  if (upNext.length) { queue.splice(idx + 1, 0, upNext.shift()); start(idx + 1); }
+  else start(shuffle ? Math.floor(Math.random() * queue.length) : idx + 1);
+  if (view === 'queue') show('queue');
+};
+// Anúncio do YouTube: o player informa o tempo e a duração do anúncio, não da música.
+// É anúncio se o vídeo tocando não é o que pedimos, ou se dura bem menos que a música.
+let ytVid = '';
+function ytInAd() {
+  if (mode !== 'yt' || !yt?.getDuration) return false;
+  const id = yt.getVideoData?.()?.video_id, d = yt.getDuration(), want = queue[idx]?.duration || 0;
+  if (id && ytVid && id !== ytVid) return true;
+  if (!d) return yt.getPlayerState?.() === 1; // tocando sem duração ainda: não é a música
+  return want > 60 ? d < want * .6 : d < 45;
+}
+console.assert(typeof ytInAd() === 'boolean', 'ytInAd');
+const curTime = () => mode === 'yt' ? (ytInAd() ? 0 : yt?.getCurrentTime?.() || 0) : audio.currentTime;
+const curDur = () => mode === 'yt' ? (ytInAd() ? queue[idx]?.duration || 0 : yt?.getDuration?.() || 0) : audio.duration;
+const seekTo = s => mode === 'yt' ? (!ytInAd() && yt.seekTo(s, true)) : (audio.currentTime = s);
+const isPaused = () => mode === 'yt' ? yt?.getPlayerState?.() !== 1 : audio.paused;
+const prev = () => curTime() > 3 ? seekTo(0) : start(idx - 1);
+// wantPlay: o app deve estar tocando. Só o usuário (pausar) desliga. Se o player parar sozinho
+// (troca de música na fila, Android bloqueando o play sem toque, tela apagada), o app dá play de novo.
+let wantPlay = false, kickTries = 0;
+const resume = () => mode === 'yt' ? yt?.playVideo?.() : audio.play().catch(() => {});
+const toggle = () => {
+  if (idx < 0) return shown.length && playFrom(shown, 0);
+  if (isPaused()) { wantPlay = true; kickTries = 0; resume(); } else { wantPlay = false; mode === 'yt' ? yt.pauseVideo() : audio.pause(); }
+};
+setInterval(() => {
+  if (!wantPlay || idx < 0 || !isPaused() || kickTries > 8) return;
+  if (mode === 'audio' && (!audio.getAttribute('src') || audio.ended)) return;
+  if (mode === 'yt' && [0, 3].includes(yt?.getPlayerState?.())) return; // terminou ou ainda carregando
+  kickTries++; resume();
+}, 1200);
+function playingUI(on) {
+  mediaState(on);
+  document.querySelectorAll('[data-ctl=play]').forEach(b => { b.innerHTML = ic(on ? 'pause' : 'play'); b.setAttribute('aria-label', T(on ? 'pause' : 'play')); });
+  document.querySelector('footer').classList.toggle('playing', on);
+  $('np').classList.toggle('paused', !on);
+}
+const ended = () => repeat ? start(idx) : next();
+let adShown = false;
+const tick = () => {
+  const ad = ytInAd();
+  if (ad !== adShown) { adShown = ad; const t = queue[idx]; if (t) $('nartist').textContent = ad ? `${t.artist} · ${T('adShort')}` : t.artist; }
+  const c = curTime(), d = curDur(); $('cur').textContent = fmt(c); $('dur').textContent = fmt(d); if (d) $('seek').value = c / d * 100; };
+
+// Vídeo escondido por padrão; o botão de vídeo mostra/esconde e a escolha fica salva.
+const setVid = on => { $('ytbox').classList.toggle('off', !on); $('vidbtn').setAttribute('aria-pressed', on); localStorage.setItem('ghm-vid', on ? '1' : ''); };
+$('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
+setVid(!!localStorage.getItem('ghm-vid'));
+const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
+document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => CTL[b.dataset.ctl]());
+audio.onplay = () => playingUI(true);
+audio.onpause = () => playingUI(false);
+audio.onended = ended;
+audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
+audio.ontimeupdate = tick;
+setInterval(() => mode === 'yt' && yt?.getCurrentTime && tick(), 500);
+$('seek').oninput = e => { const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
+const setVol = v => { audio.volume = v; yt?.setVolume?.(v * 100); localStorage.setItem('ghm-vol', v); $('vol').value = v; const s = $('svol'); if (s) s.value = v; };
+$('vol').oninput = e => setVol(+e.target.value);
+setVol(+(localStorage.getItem('ghm-vol') ?? 0.8));
+document.onkeydown = e => { if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); toggle(); } if (e.key === 'Escape' && $('np').classList.contains('open')) closeNp(); };
+// ---------- Controles do sistema: tela de bloqueio, notificação, widget e fones ----------
+// No Android o plugin MediaSession cria um serviço em primeiro plano (a música continua com a tela apagada ou fora do app),
+// a notificação/widget de mídia e recebe os botões de fones Bluetooth e com fio (toque, 2 toques = próxima, 3 = anterior).
+const MSP = window.Capacitor?.Plugins?.MediaSession;
+// nunca deixa um erro do plugin parar o app (algumas funções dele não devolvem Promise)
+const msp = (fn, ...a) => { try { const r = MSP?.[fn]?.(...a); r?.catch?.(() => {}); } catch {} };
+const nativeArt = new Map();
+async function artFor(t) { // o Android não lê endereços blob: (capas de arquivos locais): converte para imagem embutida
+  const c = coverOf(t);
+  if (!c.startsWith('blob:')) return c;
+  if (nativeArt.has(c)) return nativeArt.get(c);
+  const img = new Image(); img.src = c; await img.decode().catch(() => {});
+  const cv = document.createElement('canvas'), k = Math.min(1, 400 / Math.max(img.width || 1, img.height || 1));
+  cv.width = Math.max(1, img.width * k); cv.height = Math.max(1, img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const d = cv.toDataURL('image/jpeg', .85); nativeArt.set(c, d); return d;
+}
+async function mediaMeta(t) {
+  const art = await artFor(t).catch(() => '');
+  const m = { title: t.title, artist: t.artist, album: t.album || 'GHMusic', artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : [] };
+  if (MSP) msp('setMetadata', m);
+  else if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata(m);
+}
+function mediaState(on) {
+  const st = idx < 0 ? 'none' : on ? 'playing' : 'paused';
+  if (MSP) msp('setPlaybackState', { playbackState: st });
+  else if ('mediaSession' in navigator) navigator.mediaSession.playbackState = st;
+}
+setInterval(() => {
+  if (idx < 0) return;
+  const d = curDur(), p = curTime();
+  if (!(d > 0) || !(p >= 0) || p > d) return;
+  const pos = { duration: d, position: p, playbackRate: 1 };
+  if (MSP) msp('setPositionState', pos);
+  else try { navigator.mediaSession?.setPositionState?.(pos); } catch {}
+}, 1000);
+const MEDIA_ACTIONS = {
+  play: () => { if (isPaused()) toggle(); }, pause: () => { if (!isPaused()) toggle(); },
+  nexttrack: next, previoustrack: prev, stop: () => { if (!isPaused()) toggle(); },
+  seekto: d => d?.seekTime != null && seekTo(d.seekTime),
+  seekforward: () => seekTo(Math.min(curDur(), curTime() + 10)), seekbackward: () => seekTo(Math.max(0, curTime() - 10)),
+};
+for (const [a, f] of Object.entries(MEDIA_ACTIONS)) {
+  if (MSP) msp('setActionHandler', { action: a }, f);
+  else try { navigator.mediaSession?.setActionHandler(a, f); } catch {}
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+
+// ---------- Letras (LRCLIB: base aberta de letras sincronizadas) ----------
+const lyMem = new Map();
+const cleanTitle = s => s.replace(/\s*[\(\[](feat|ft|with|prod|from)[^\)\]]*[\)\]]/ig, '').replace(/\s+-\s+.*$/, '').trim();
+const firstArtist = s => (s || '').split(/,|&| feat\.? | x | e /i)[0].trim();
+console.assert(cleanTitle('Halili (feat. Zaho)') === 'Halili' && cleanTitle('Song - Remastered 2011') === 'Song' && firstArtist('Justice, Tame Impala') === 'Justice', 'cleanTitle');
+function parseLrc(txt) {
+  const out = [];
+  for (const line of txt.split('\n')) {
+    const stamps = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const text = line.replace(/\[[^\]]*\]/g, '').trim();
+    for (const m of stamps) out.push({ t: +m[1] * 60 + +m[2], text });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+console.assert(parseLrc('[00:01.50] a\n[00:03.00][01:00.00] b').map(l => l.t + l.text).join() === '1.5a,3b,60b', 'parseLrc');
+// Procura em várias tentativas, da mais certeira para a mais ampla:
+// LRCLIB (artista + título, só título, título + artista), NetEase (catálogo enorme, letras com tempo) e lyrics.ovh (texto).
+const simTitle = s => norm(cleanTitle(s || '')).replace(/\b(remaster(ed)?|version|edit|mix|live|ao vivo|\d{4})\b/g, '').replace(/\s+/g, ' ').trim();
+const artistLike = (a, b) => { const x = norm(a), y = norm(b); return !!x && !!y && (x.includes(y) || y.includes(x) || x.split(' ')[0] === y.split(' ')[0]); };
+async function findLyrics(t) {
+  const enc = encodeURIComponent, title = cleanTitle(t.title), artist = firstArtist(t.artist);
+  const dur = t.duration && !(t.preview && t.duration === 30) ? t.duration : 0;
+  const ask = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const okTitle = x => simTitle(x.trackName || x.name) === simTitle(title) || simTitle(x.trackName || x.name).includes(simTitle(title));
+  const fit = x => (dur ? Math.abs((x.duration || 0) - dur) : 0);
+  const score = x => (x.syncedLyrics ? 0 : 1000) + fit(x) + (x.instrumental ? 500 : 0) + (artistLike(x.artistName, artist) ? 0 : 300);
+  const pick = list => list.filter(x => (x.syncedLyrics || x.plainLyrics || x.instrumental) && okTitle(x) && (artistLike(x.artistName, artist) || (dur && fit(x) <= 3)))
+    .sort((a, b) => score(a) - score(b))[0];
+  let best = null, net = false;
+  for (const url of [
+    `https://lrclib.net/api/search?track_name=${enc(title)}&artist_name=${enc(artist)}`,
+    `https://lrclib.net/api/search?track_name=${enc(title)}`,
+    `https://lrclib.net/api/search?q=${enc(title + ' ' + artist)}`,
+  ]) {
+    try { best = pick(await ask(url)); net = true; } catch {}
+    if (best?.syncedLyrics || best?.instrumental) break;
+  }
+  if (best?.instrumental) return { instrumental: true, v: 2 };
+  if (best?.syncedLyrics) return { synced: parseLrc(best.syncedLyrics), plain: best.plainLyrics || '', v: 2 };
+  // NetEase: só pelo app (PC/celular), que fala com o site sem bloqueio do navegador
+  if (canFetch()) try {
+    const s1 = JSON.parse((await getText(`https://music.163.com/api/search/get?s=${enc(title + ' ' + artist)}&type=1&limit=8`)).replace(/^[^\n{]*\n/, ''));
+    const songs = (s1.result?.songs || []).filter(x => simTitle(x.name) === simTitle(title) && (artistLike(x.artists?.map(a => a.name).join(' '), artist) || (dur && Math.abs(x.duration / 1000 - dur) <= 3)))
+      .sort((a, b) => Math.abs(a.duration / 1000 - dur) - Math.abs(b.duration / 1000 - dur));
+    for (const sg of songs.slice(0, 3)) {
+      const l = JSON.parse((await getText(`https://music.163.com/api/song/lyric?id=${sg.id}&lv=1`)).replace(/^[^\n{]*\n/, ''));
+      const lines = parseLrc(l.lrc?.lyric || '').filter(x => x.text && !/^(作词|作曲|编曲|制作人|词|曲)\s*[:：]/.test(x.text));
+      if (lines.length > 4) return { synced: lines, plain: '', v: 2, src: 'NetEase' };
+    }
+    net = true;
+  } catch {}
+  if (best?.plainLyrics) return { synced: null, plain: best.plainLyrics, v: 2 };
+  try {
+    const o = await ask(`https://api.lyrics.ovh/v1/${enc(artist)}/${enc(title)}`); net = true;
+    if (o.lyrics?.trim()) return { synced: null, plain: o.lyrics.replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim(), v: 2, src: 'lyrics.ovh' };
+  } catch (e) { if (String(e.message) === '404') net = true; }
+  if (!net) throw new Error('sem internet');
+  return { none: true, v: 2 };
+}
+async function getLyrics(t) {
+  if (lyMem.has(t.id)) return lyMem.get(t.id);
+  const saved = await idb.kvGet('ly:' + t.id).catch(() => null);
+  if (saved && !(saved.none && saved.v !== 2)) { lyMem.set(t.id, saved); return saved; } // "não achou" antigo: tenta de novo com as fontes novas
+  const res = await findLyrics(t);
+  lyMem.set(t.id, res);
+  idb.kvPut('ly:' + t.id, res).catch(() => {});
+  return res;
+}
+
+let ly = null, lyFor = null, lyIdx = -1, lyOff = 0, lyRaf = 0, lyManual = 0, lyHold = 0, lyLines = [];
+const lyOffs = JSON.parse(localStorage.getItem('ghm-lyoff') || '{}'); // ajuste fino por música
+// A letra só acompanha o tempo quando a música toca inteira (YouTube, Audius ou baixada); prévia de 30 s não bate.
+const lyCanSync = () => { const t = queue[idx]; return !!t && (!t.preview || mode === 'yt' || isOff(t)); };
+function lyMsg(text, small) { $('ly').className = 'ly plain'; $('lyin').style.transform = ''; $('lyin').replaceChildren(el('div', 'lymsg', text), ...(small ? [el('div', 'lysrc', small)] : [])); $('offs').hidden = true; lyLines = []; }
+async function loadLyrics(t) {
+  lyFor = t.id; ly = null; lyIdx = -1; lyManual = 0;
+  lyOff = lyOffs[t.id] || 0; $('lyoff').textContent = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's';
+  lyMsg(T('lyLoading'));
+  let res;
+  try { res = await getLyrics(t); } catch { if (lyFor === t.id) lyMsg(navigator.onLine ? T('lyNone') : T('lyOffline')); return; }
+  if (lyFor !== t.id) return;
+  ly = res;
+  if (res.none) return lyMsg(T('lyNone'));
+  if (res.instrumental) return lyMsg(T('lyInstr'), T('lySource'));
+  lySynced();
+}
+// (Re)desenha as linhas: sincronizada quando dá, senão o texto corrido.
+function lySynced() {
+  const t = queue[idx];
+  if (!ly || lyFor !== t?.id || ly.none || ly.instrumental) return;
+  const sync = ly.synced && lyCanSync();
+  const box = $('ly'), inner = $('lyin');
+  lyIdx = -1; lyManual = 0;
+  $('offs').hidden = !sync;
+  if (!sync) {
+    box.className = 'ly plain'; inner.style.transform = '';
+    const lines = (ly.plain || (ly.synced || []).map(l => l.text).join('\n')).split('\n');
+    inner.replaceChildren(...(t.preview && ly.synced ? [el('div', 'lysrc', T('lyPreview'))] : []), ...lines.map(s => el('p', 'lyl', s || ' ')), el('div', 'lysrc', T('lySource')));
+    lyLines = []; return;
+  }
+  box.className = 'ly';
+  lyLines = ly.synced.filter(l => l.text).map(l => { const p = el('p', 'lyl', l.text); p.onclick = () => { seekTo(Math.max(0, l.t - lyOff)); lyManual = 0; }; return { ...l, el: p }; });
+  inner.replaceChildren(...lyLines.map(l => l.el), el('div', 'lysrc', ly.src ? 'Letra: ' + ly.src : T('lySource')));
+  inner.style.transform = `translateY(${box.clientHeight * .38}px)`;
+}
+function setLyActive(i) {
+  if (i === lyIdx) return;
+  lyLines[lyIdx]?.el.classList.remove('on', 'fill');
+  lyLines.forEach((l, j) => l.el.classList.toggle('past', j < i));
+  lyIdx = i;
+  const cur = lyLines[i];
+  if (cur) cur.el.classList.add('on', 'fill');
+  lyPlace();
+}
+// Centraliza a linha atual com transform (animado pela GPU, 60 fps+).
+function lyPlace() {
+  const box = $('ly'), cur = lyLines[Math.max(lyIdx, 0)];
+  if (!cur) return;
+  const y = box.clientHeight * .38 - (cur.el.offsetTop + cur.el.offsetHeight / 2) + (lyIdx < 0 ? cur.el.offsetHeight : 0) + lyManual;
+  $('lyin').style.transform = `translate3d(0,${y}px,0)`;
+}
+// Tempo suave: entre as leituras do player, avança pelo relógio da tela.
+let stBase = 0, stAt = 0;
+// A linha acende um pouco antes de ser cantada (o olho lê antes; a animação leva ~0,3 s).
+const LY_LEAD = 0.45;
+function smoothTime(now) {
+  const real = curTime(), playing = !isPaused();
+  const est = stBase + (playing ? (now - stAt) / 1000 : 0);
+  if (!playing || Math.abs(real - est) > .3) { stBase = real; stAt = now; return real; }
+  return est;
+}
+function lyFrame(now) {
+  if (!$('np').classList.contains('open')) { lyRaf = 0; return; }
+  lyRaf = requestAnimationFrame(lyFrame);
+  if (idx < 0) return;
+  const ad = ytInAd();
+  $('lyad').hidden = !ad || !lyLines.length; $('lyad').textContent = T('lyAd');
+  if (ad) { stBase = 0; stAt = now; if (lyIdx !== -1) { lyLines.forEach(l => l.el.classList.remove('on', 'fill', 'past')); lyIdx = -1; lyPlace(); } } // segura a letra no começo
+  const tm = ad ? 0 : smoothTime(now), d = curDur();
+  $('npcur').textContent = fmt(tm); $('npdur').textContent = fmt(d);
+  if (d && !npSeeking) $('npseek').value = tm / d * 100;
+  if (ad || !lyLines.length) return;
+  const at = tm + lyOff + LY_LEAD;
+  let i = lyIdx;
+  if (i < 0 || lyLines[i].t > at) i = -1;
+  while (i + 1 < lyLines.length && lyLines[i + 1].t <= at) i++;
+  if (i !== lyIdx) setLyActive(i);
+  if (lyManual && now > lyHold) { lyManual = 0; lyPlace(); } // volta a seguir a música depois de 3 s
+  const cur = lyLines[i];
+  if (cur && set.anim === 'full') {
+    const end = lyLines[i + 1]?.t ?? cur.t + 4;
+    cur.el.style.setProperty('--p', Math.min(100, Math.max(0, (at - cur.t) / Math.max(.4, end - cur.t) * 100)).toFixed(1));
+  }
+}
+// Arrastar/rolar a letra com o dedo ou a roda do mouse; ela volta sozinha depois.
+{
+  const box = $('ly'); let y0 = null;
+  box.addEventListener('wheel', e => { if (!lyLines.length) return; e.preventDefault(); lyManual -= e.deltaY; lyHold = performance.now() + 3000; $('lyin').classList.add('drag'); lyPlace(); clearTimeout(box._t); box._t = setTimeout(() => $('lyin').classList.remove('drag'), 120); }, { passive: false });
+  box.addEventListener('touchstart', e => { if (lyLines.length) { y0 = e.touches[0].clientY; $('lyin').classList.add('drag'); } }, { passive: true });
+  box.addEventListener('touchmove', e => { if (y0 == null) return; const y = e.touches[0].clientY; lyManual += y - y0; y0 = y; lyHold = performance.now() + 3000; lyPlace(); }, { passive: true });
+  box.addEventListener('touchend', () => { y0 = null; $('lyin').classList.remove('drag'); });
+}
+const setLyOff = d => { const t = queue[idx]; if (!t) return; lyOff = Math.round((lyOff + d) * 10) / 10; lyOffs[t.id] = lyOff; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs)); $('lyoff').textContent = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's'; };
+$('lyminus').onclick = () => setLyOff(-.5);
+$('lyplus').onclick = () => setLyOff(.5);
+let npSeeking = false;
+$('npseek').oninput = e => { npSeeking = true; const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
+$('npseek').onchange = () => npSeeking = false;
+
+// Fundo: a capa desfocada, trocando com fade e girando devagar.
+let bgFlip = 0;
+function setNpBg(src) {
+  const imgs = $('np').querySelectorAll('.npbg img');
+  if (imgs[bgFlip].getAttribute('src') === src) return;
+  bgFlip ^= 1;
+  imgs[bgFlip].onload = () => { imgs[bgFlip].classList.add('vis'); imgs[bgFlip ^ 1].classList.remove('vis'); };
+  imgs[bgFlip].src = src;
+}
+function openNp() {
+  const np = $('np');
+  if (np.classList.contains('open')) return;
+  np.hidden = false;
+  np.offsetHeight; // aplica a posição inicial antes de animar a subida
+  np.classList.add('open'); lySynced();
+  document.documentElement.classList.add('npopen'); window.ghm?.titleBar?.(false); // fundo da letra é escuro: botões da janela brancos
+  if (!history.state?.np) history.pushState({ np: 1 }, ''); // botão voltar do Android fecha a tela
+  if (!lyRaf) lyRaf = requestAnimationFrame(lyFrame);
+}
+function closeNp(fromHistory) {
+  const np = $('np');
+  np.classList.remove('open');
+  document.documentElement.classList.remove('npopen'); window.ghm?.titleBar?.(document.documentElement.dataset.theme === 'light');
+  setTimeout(() => { if (!np.classList.contains('open')) np.hidden = true; }, 460);
+  if (!fromHistory && history.state?.np) history.back();
+}
+addEventListener('popstate', () => $('np').classList.contains('open') && closeNp(true));
+$('npclose').onclick = () => closeNp();
+$('npopen').onclick = $('lybtn').onclick = $('ntitle').onclick = () => idx >= 0 && openNp();
+addEventListener('resize', () => lyLines.length && lyPlace());
+
+// ---------- Tela de configurações ----------
+function renderSettings() {
+  $('sett').textContent = T('settings');
+  const body = $('setbody'); body.replaceChildren();
+  const h3 = k => body.append(el('h3', null, T(k)));
+  const row = (k, ctrl, hint) => { const r = el('div', 'set'), s = el('span', null, T(k)); if (hint) s.append(el('small', null, T(hint))); r.append(s, ctrl); body.append(r); return r; };
+  const seg = (key, opts, after) => {
+    const s = el('div', 'seg');
+    for (const [v, k] of opts) { const b = el('button', null, T(k)); b.setAttribute('aria-pressed', set[key] === v); b.onclick = () => { set[key] = v; saveSet(); after?.(); renderSettings(); }; s.append(b); }
+    return s;
+  };
+  const sw = (on, fn) => { const b = el('button', 'sw'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.onclick = () => { fn(b.getAttribute('aria-checked') !== 'true'); renderSettings(); }; return b; };
+  h3('sAppearance');
+  row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['auto', 'thAuto']]));
+  const sws = el('div', 'swatches');
+  for (const [c] of ACCENTS) { const b = el('button'); b.style.background = c; b.setAttribute('aria-pressed', set.accent === c); b.setAttribute('aria-label', c); b.onclick = () => { set.accent = c; saveSet(); renderSettings(); }; sws.append(b); }
+  row('sAccent', sws);
+  row('sFont', seg('font', [['serif', 'fSerif'], ['sans', 'fSans']]));
+  row('sSize', seg('size', [['s', 'szS'], ['m', 'szM'], ['l', 'szL']]));
+  h3('sMotion');
+  row('sMotion', seg('anim', [['full', 'anFull'], ['reduced', 'anRed'], ['off', 'anOff']]), 'sMotionHint');
+  h3('sPlayback');
+  const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
+  row('sVolume', vol);
+  row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
+  row('sVideo', sw(!$('ytbox').classList.contains('off'), on => setVid(on)));
+  const fb = el('button', 'btn'); fb.innerHTML = ic('key') + T('configure'); fb.onclick = () => { $('settings').close(); openFull(); };
+  row('sFull', fb, ytKey ? 'sFullOn' : 'sFullOff');
+  h3('sLang');
+  row('sLang', seg('lang', [['pt', '_pt'], ['en', '_en'], ['es', '_es']], () => { show(view === 'pl' ? 'playlists' : view); paintIdle(); playingUI(idx >= 0 && !isPaused()); if (idx >= 0) loadLyrics(queue[idx]); }));
+  body.querySelectorAll('.seg button').forEach(b => { if (b.textContent === '_pt') b.textContent = 'Português'; if (b.textContent === '_en') b.textContent = 'English'; if (b.textContent === '_es') b.textContent = 'Español'; });
+  h3('sData');
+  const sb = el('button', 'btn'); sb.innerHTML = ic('sync') + T('open'); sb.onclick = () => { $('settings').close(); openSync(); };
+  row('sSync', sb, 'sSyncHint');
+  const cb = el('button', 'btn'); cb.innerHTML = ic('trash') + T('sClear');
+  cb.onclick = async () => {
+    if (!cb.dataset.sure) { cb.dataset.sure = 1; cb.className = 'btn hot'; cb.textContent = T('sClearConfirm'); return; }
+    for (const t of [...offline.values()].filter(t => !t.local)) { await idb.del(t.id).catch(() => {}); offline.delete(t.id); offSize.delete(t.id); }
+    toast(T('cleared')); refreshView(); renderSettings();
+  };
+  const r = row('sStorage', cb); r.querySelector('span').append(el('small', null, `${(offlineBytes() / 1048576).toFixed(0)} MB`));
+  h3('sAbout');
+  const ub = el('button', 'btn'); ub.innerHTML = ic('refresh') + T('updCheck'); ub.onclick = () => { $('settings').close(); checkUpdate(true); };
+  const vr = row('updCheck', ub); vr.querySelector('span').textContent = 'GHMusic'; vr.querySelector('span').append(el('small', null, T('sVersion', APP_VERSION)));
+}
+$('setbtn').onclick = () => { renderSettings(); $('settings').showModal(); };
+
+// ---------- Sincronização por código ----------
+// GHM2: JSON compacto em base64 com IDs (favoritas, playlists com nome e músicas, chave). Os dados vêm de novo das fontes.
+const b64e = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+const makeCode = () => 'GHM2:' + b64e(JSON.stringify({
+  f: favs.filter(f => !f.local).map(f => f.id), k: ytKey,
+  p: playlists.filter(p => !p.localPl).map(p => ({ n: p.name, s: p.spotify || '', t: p.tracks.filter(t => !t.local).map(t => t.id) })),
+}));
+const KEY_RE = /^[A-Za-z0-9_-]{0,80}$/;
+function parseCode(s) {
+  s = s.trim();
+  const m1 = s.match(/^GHM1:([A-Za-z0-9_,]*)(?:;([A-Za-z0-9,]*))?(?:;([A-Za-z0-9_-]*))?$/); // formato antigo
+  if (m1) return { f: m1[1].split(',').filter(Boolean), p: (m1[2] || '').split(',').filter(Boolean).map(s => ({ n: '', s, t: [] })), k: m1[3] || '' };
+  const m2 = s.match(/^GHM2:([A-Za-z0-9_-]+)$/);
+  if (!m2) return null;
+  try { // vem de fora: valida cada campo
+    const d = JSON.parse(b64d(m2[1]));
+    const ids = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && ID_RE.test(x)) : [];
+    return {
+      f: ids(d.f), k: typeof d.k === 'string' && KEY_RE.test(d.k) ? d.k : '',
+      p: (Array.isArray(d.p) ? d.p : []).filter(p => p && typeof p === 'object').map(p => ({
+        n: typeof p.n === 'string' ? p.n.slice(0, 80) : '', s: typeof p.s === 'string' && /^[A-Za-z0-9]{22}$/.test(p.s) ? p.s : '', t: ids(p.t),
+      })),
+    };
+  } catch { return null; }
+}
+{ // autoteste do código
+  const c = 'GHM2:' + b64e(JSON.stringify({ f: ['a1', 'it_1', 'bad id'], k: 'AIza-x', p: [{ n: 'Legal ♥', s: '37i9dQZF1DXcBWIGoYBM5M', t: ['sp_4HCOHRCSQelz2GPX8iTamO', '<x>'] }] }));
+  const p = parseCode(c);
+  console.assert(p.f.join() === 'a1,it_1' && p.p[0].n === 'Legal ♥' && p.p[0].t.length === 1 && p.k === 'AIza-x' && parseCode('GHM2:!!') === null && parseCode('GHM1:a1;37i9dQZF1DXcBWIGoYBM5M').p[0].s === '37i9dQZF1DXcBWIGoYBM5M', 'parseCode');
+}
+
+const setKey = k => { ytKey = k.trim(); localStorage.setItem('ghm-ytkey', ytKey); if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['search', 'playlists', 'favs', 'queue'].includes(view)) show(view); };
+$('ytsave').onclick = () => {
+  if (!/^[A-Za-z0-9_-]{20,}$/.test($('ytkey').value.trim())) { $('syncmsg').textContent = T('badKey'); return; }
+  setKey($('ytkey').value); $('syncmsg').textContent = T('keySaved');
+};
+function openSync() { $('mycode').value = makeCode(); $('ytkey').value = ytKey; $('syncmsg').textContent = ''; $('sync').showModal(); }
+$('copy').onclick = async () => {
+  $('mycode').select();
+  try { await navigator.clipboard.writeText($('mycode').value); } catch { document.execCommand('copy'); }
+  $('syncmsg').textContent = T('copied', favs.length, playlists.length);
+};
+$('import').onclick = async () => {
+  const code = parseCode($('incode').value);
+  if (!code) { $('syncmsg').textContent = T('badCode'); return; }
+  const say = m => $('syncmsg').textContent = m;
+  say(T('importing'));
+  try {
+    if (code.k && !ytKey) setKey(code.k);
+    const needFavs = code.f.filter(id => !favs.some(f => f.id === id));
+    favs = [...favs, ...await tracksByIds(needFavs, (d, n) => say(T('favsProg', d, n)))];
+    saveFavs();
+    let made = 0;
+    for (const c of code.p) {
+      let p = c.s ? playlists.find(x => x.spotify === c.s) : playlists.find(x => !x.spotify && x.name === c.n);
+      if (!p && c.s && canFetch()) { try { p = await importPlaylist(c.s); } catch {} }
+      if (!p) p = newPlaylist(c.n || 'Playlist');
+      if (c.n && !c.s) p.name = c.n;
+      const have = new Set(p.tracks.map(t => t.id));
+      addTracks(p, await tracksByIds(c.t.filter(id => !have.has(id)), (d, n) => say(T('plProg', p.name, d, n))));
+      const pos = new Map(c.t.map((id, i) => [id, i]));
+      p.tracks.sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
+      made++;
+    }
+    savePls();
+    say(T('importOk', needFavs.length, made));
+    $('incode').value = '';
+    if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl) || playlists[0]); else show(view);
+  } catch { say(T('importErr')); }
+};
+
+function paintIdle() { if (idx < 0) { $('ntitle').textContent = T('nothing'); $('nartist').textContent = T('pickOne'); } }
+$('ncover').style.visibility = 'hidden';
+paintIdle();
+playingUI(false);
+idb.kvGet('state').then(st => { // o IndexedDB tem a versão mais nova (ex.: o app foi fechado à força)
+  if (st?.at > (+localStorage.getItem('ghm-at') || 0)) { playlists = st.pls || playlists; favs = st.favs || favs; saveState(); if (view !== 'search') refreshView(); }
+  else if (!st) saveState(); // primeira vez com esta versão: copia o que já existe
+}).catch(() => {});
+navigator.storage?.persist?.(); // pede ao sistema para não apagar as músicas baixadas
+idb.all().then(async recs => {
+  for (const r of recs) { offline.set(r.track.id, r.track); offSize.set(r.track.id, r.size || 0); if (r.cover) localCover.set(r.track.id, URL.createObjectURL(r.cover)); }
+  // arquivos importados antes desta versão: lê as tags (nome, artista, capa) e põe na playlist "Músicas baixadas"
+  const old = recs.filter(r => r.track.local && !r.track.tagged);
+  if (old.length) {
+    await pool(old, 3, async r => { const t = await describeFile(r.blob, r.track.id, r.track.title + '.x'); Object.assign(r.track, t); offline.set(t.id, r.track); if (t._cover) { localCover.set(t.id, URL.createObjectURL(t._cover)); r.cover = t._cover; } delete r.track._cover; await idb.put(t.id, r).catch(() => {}); });
+    const lp = localPlaylist(); addTracks(lp, old.map(r => r.track));
+    for (const p of playlists) p.tracks.forEach(x => { const o = offline.get(x.id); if (x.local && o) Object.assign(x, { title: o.title, artist: o.artist, album: o.album, duration: o.duration, tagged: true }); });
+    savePls();
+  }
+  if (view !== 'search') refreshView(); else render(shown, '');
+}).catch(() => {});
+// ---------- Atualizações ----------
+// Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
+const APP_VERSION = '1.1.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
+let updInfo = null;
+async function checkUpdate(manual) {
+  if (UPDATE_REPO.includes('REPO')) return;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const rel = await r.json(), ver = (rel.tag_name || '').replace(/^v/, '');
+    if (!newer(ver, APP_VERSION)) { if (manual) toast(T('updNone', APP_VERSION)); return; }
+    if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
+    const want = window.Capacitor ? /\.apk$/i : /\.exe$/i;
+    const asset = (rel.assets || []).find(a => want.test(a.name));
+    if (!asset) return;
+    updInfo = { ver, url: asset.browser_download_url, size: asset.size };
+    $('updt').textContent = T('updTitle');
+    $('updver').textContent = T('updVer', ver, APP_VERSION);
+    $('updnotes').textContent = (rel.body || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
+    $('updmsg').textContent = ''; $('updgo').disabled = false;
+    if (!$('upd').open) $('upd').showModal();
+  } catch { if (manual) toast(T('updErr')); }
+}
+$('updlater').onclick = () => { if (updInfo) localStorage.setItem('ghm-upd-skip', updInfo.ver); $('upd').close(); };
+$('updgo').onclick = async () => {
+  if (!updInfo) return;
+  $('updgo').disabled = true;
+  if (window.ghm?.update) { // PC: baixa a versão nova ao lado do app, abre e fecha a atual
+    window.ghm.onUpdateProgress?.(p => $('updmsg').textContent = T('updDl', p));
+    try { await window.ghm.update(updInfo.url, updInfo.ver); } catch { $('updmsg').textContent = T('updErr'); $('updgo').disabled = false; }
+  } else { // celular: o Android baixa o APK e pede para você confirmar a instalação
+    $('updmsg').textContent = T('updOpen');
+    location.href = updInfo.url;
+  }
+};
+setTimeout(() => checkUpdate(false), 4000);
+setInterval(() => checkUpdate(false), 6 * 3600e3);
+show('home');
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+// Copia o app para www/, sincroniza com o projeto Android e gera GHMusic.apk.
+const fs = require('fs'), { execSync } = require('child_process');
+fs.mkdirSync('www', { recursive: true });
+for (const f of ['index.html', 'icon.png']) fs.copyFileSync(f, 'www/' + f);
+
+// Correção no plugin de mídia: um botão de fone apertado com o app parado abria o serviço sem notificação
+// e o Android fechava o app à força. Agora o serviço cumpre a regra (notificação) e se encerra.
+{
+  const f = 'node_modules/@capgo/capacitor-media-session/android/src/main/java/com/capgo/mediasession/MediaSessionService.java';
+  let j = fs.readFileSync(f, 'utf8');
+  if (!j.includes('GHMusic-fix')) {
+    const old = '        if (mediaSession != null) {\n            MediaButtonReceiver.handleIntent(mediaSession, intent);\n        }\n        return super.onStartCommand(intent, flags, startId);';
+    if (!j.includes(old)) throw new Error('plugin de mídia mudou: revise a correção em build-apk.js');
+    j = j.replace(old, `        if (mediaSession != null) {
+            MediaButtonReceiver.handleIntent(mediaSession, intent);
+        } else if (intent != null && Intent.ACTION_MEDIA_BUTTON.equals(intent.getAction())) { // GHMusic-fix
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm != null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, "Playback", NotificationManager.IMPORTANCE_LOW));
+            android.app.Notification n = new NotificationCompat.Builder(this, CHANNEL_ID).setSmallIcon(R.drawable.ic_baseline_volume_up_24).setContentTitle("GHMusic").build();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK); else startForeground(NOTIFICATION_ID, n);
+            stopForeground(true);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        return super.onStartCommand(intent, flags, startId);`);
+    fs.writeFileSync(f, j);
+  }
+}
+execSync('npx cap sync android', { stdio: 'inherit' });
+execSync(`"${require('path').resolve('android', process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')}" assembleDebug`, { cwd: 'android', stdio: 'inherit' });
+fs.copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', 'GHMusic.apk');
+console.log('Pronto: GHMusic.apk');
