@@ -6,7 +6,11 @@ import android.content.Intent;
 import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
+import android.media.AudioAttributes;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,6 +21,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 
 // Instalar a atualização de dentro do app (a página sozinha não consegue).
 @CapacitorPlugin(name = "GHNative")
@@ -80,6 +85,60 @@ public class GHNativePlugin extends Plugin {
                 call.reject(String.valueOf(e.getMessage()));
             }
         }).start();
+    }
+
+    // ---------- Voz do DJ ----------
+    // Usa a voz de melhor qualidade instalada no aparelho para o idioma (no Google, as vozes neurais).
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        String text = call.getString("text", "");
+        String lang = call.getString("lang", "pt-BR");
+        if (text.isEmpty() || text.length() > 1000 || !lang.matches("[A-Za-z]{2,3}(-[A-Za-z]{2})?")) { call.reject("pedido inválido"); return; }
+        Runnable go = () -> {
+            Locale loc = Locale.forLanguageTag(lang);
+            Voice best = bestVoice(loc);
+            if (best != null) tts.setVoice(best); else tts.setLanguage(loc);
+            int r = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dj" + System.nanoTime());
+            if (r == TextToSpeech.SUCCESS) call.resolve(); else call.reject("fala falhou");
+        };
+        if (tts == null) {
+            tts = new TextToSpeech(getContext(), status -> {
+                ttsOk = status == TextToSpeech.SUCCESS;
+                if (!ttsOk) { call.reject("sem voz no aparelho"); return; }
+                tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onDone(String id) { notifyListeners("ttsDone", new JSObject()); }
+                    @Override public void onError(String id) { notifyListeners("ttsDone", new JSObject()); }
+                });
+                go.run();
+            });
+        } else if (ttsOk) go.run();
+        else call.reject("sem voz no aparelho");
+    }
+
+    private Voice bestVoice(Locale loc) {
+        Voice best = null;
+        int bestScore = -1;
+        try {
+            for (Voice v : tts.getVoices()) {
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                Locale l = v.getLocale();
+                if (!l.getLanguage().equals(loc.getLanguage())) continue;
+                int score = v.getQuality() + (l.getCountry().equals(loc.getCountry()) ? 1000 : 0) + (v.isNetworkConnectionRequired() ? 1 : 0);
+                if (score > bestScore) { bestScore = score; best = v; }
+            }
+        } catch (Exception ignored) {}
+        return best;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (tts != null) tts.shutdown();
+        tts = null;
     }
 
     void installFailed(String msg) {

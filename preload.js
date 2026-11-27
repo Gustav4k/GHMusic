@@ -6,4 +6,7 @@ contextBridge.exposeInMainWorld('ghm', {
   update: (url, ver) => ipcRenderer.invoke('update', url, ver),
   onOtherMedia: fn => ipcRenderer.on('otherMedia', () => fn()),
   onUpdateProgress: fn => ipcRenderer.on('updProgress', (_e, p) => fn(p)),
+  ttsAsset: name => ipcRenderer.invoke('ttsAsset', name),
+  ttsVoice: key => ipcRenderer.invoke('ttsVoice', key),
+  onTtsProgress: fn => ipcRenderer.on('ttsProgress', (_e, p) => fn(p)),
 });

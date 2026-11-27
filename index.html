@@ -335,6 +335,24 @@
   .ly.plain .lyin { transform:none !important; padding-top:30%; padding-bottom:40%; }
   .lymsg { font:700 clamp(20px,2.4vw,30px)/1.3 var(--sans); color:#fffb; padding-top:30%; }
   .lysrc { font-size:12px; color:#fff8; margin-top:24px; }
+  /* tradução: linha menor embaixo de cada verso */
+  .lytr { display:block; font-size:.56em; font-weight:600; line-height:1.3; margin-top:.18em; letter-spacing:0; color:#ffffff99; -webkit-text-fill-color:#ffffff99; }
+  .lyl.on .lytr { color:#ffffffd9; -webkit-text-fill-color:#ffffffd9; }
+  .trwrap { position:relative; }
+  .trb { width:auto; height:36px; padding:0 12px; border-radius:999px; gap:6px; display:inline-flex; align-items:center; font-weight:800; letter-spacing:.06em; }
+  .trb .ic { width:19px; height:19px; }
+  .trb[aria-pressed=true] { background:#ffffff26; color:#fff; }
+  .trb.busy::after { content:''; width:12px; height:12px; border-radius:50%; border:2px solid #fff; border-right-color:transparent; animation:spin2 .8s linear infinite; }
+  .trmenu { position:absolute; top:44px; right:0; z-index:3; min-width:230px; padding:6px; border-radius:14px; background:#141414ee; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 20px 50px #000a, 0 0 0 1px #ffffff1f; text-transform:none; letter-spacing:0; }
+  .trmenu small { display:block; padding:8px 10px 6px; color:#fff9; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  .trmenu button { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:10px; border-radius:8px; font-size:14px; font-weight:600; color:#fff; }
+  .trmenu button:hover, .trmenu button:focus-visible { background:#ffffff1a; }
+  .trmenu button[aria-checked=true]::after { content:'✓'; color:var(--hot); }
+  /* sem letra: capa e controles no meio da tela */
+  #np.nolyr .ly, #np.nolyr #trbtn, #np.nolyr .trmenu, #np.nolyr #offs { display:none !important; }
+  #np.nolyr .npgrid { grid-template-columns:minmax(0,440px); justify-content:center; }
+  #np.nolyr .npleft { text-align:center; }
+  #np.nolyr .nphead { align-items:center; }
   .lyad { position:absolute; z-index:1; top:12%; left:8px; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#0008; backdrop-filter:blur(8px); font-size:13px; font-weight:700; color:#fff; }
   .lyad::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--hot); animation:blink 1s ease-in-out infinite alternate; }
   @keyframes blink { to { opacity:.25; } }
@@ -525,6 +543,13 @@
     .ly { grid-row:2; }
     .npfoot { grid-row:3; display:flex; flex-direction:column; gap:8px; }
     .lyl { font-size:calc(26px * var(--lys,1)); }
+    #np.nolyr .npgrid { grid-template-rows:minmax(0,1fr) auto; align-content:center; }
+    #np.nolyr .nphead { grid-template-columns:1fr; justify-items:center; align-self:center; gap:18px; }
+    #np.nolyr .npcover { width:min(82vw,46vh); border-radius:12px; }
+    #np.nolyr .nptitle { font-size:22px; }
+    #np.nolyr .npartist { font-size:15px; }
+    #np.nolyr .npfoot { grid-row:2; }
+    .trmenu { right:-40px; }
     [data-grid=compact] #list.grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 10px; }
     [data-grid=compact] #list.grid :is(.qadd, .links) { display:none; }
     [data-grid=compact] #list.grid .fav { width:30px; height:30px; top:4px; right:4px; }
@@ -669,6 +694,8 @@
   <div class="npbar">
     <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
     <span data-i18n="nowPlaying"></span><span class="sp"></span>
+    <span class="trwrap"><button class="ib trb" id="trbtn" hidden aria-haspopup="menu" aria-expanded="false"></button><div class="trmenu" id="trmenu" role="menu" hidden></div></span>
+    <button class="ib" id="lytog"></button>
     <span class="offs" id="offs" hidden><button class="ib" id="lyminus" data-i18n-al="lyEarlier" data-icon="minus"></button><span id="lyoff">0.0s</span><button class="ib" id="lyplus" data-i18n-al="lyLater" data-icon="plus"></button></span>
   </div>
   <div class="npgrid">
@@ -728,6 +755,8 @@ const ICONS = {
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8c.3.4 0 .9-.4.9H4.8c-.4 0-.7-.5-.4-.9z"/><path d="M10 20.8a2.2 2.2 0 0 0 4 0"/>',
   flame: '<path d="M12 21c-3.6 0-6.2-2.5-6.2-6 0-3.2 2.4-5.4 3.6-7.8.4 1.6 1.3 2.6 2.4 3.1.2-3 1.6-5.4 3.6-7.3.3 3.3 3 5.7 3 10 0 4.2-2.8 8-6.4 8z"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12M12 8C10.8 4.5 7.5 4 7 6c-.4 1.6 2.5 2 5 2zm0 0c1.2-3.5 4.5-4 5-2 .4 1.6-2.5 2-5 2z"/>',
+  translate: '<path d="M3.5 5.5h9M8 3.5v2c0 4-2.2 7-5 8.5M5.5 9.5c1.3 2.2 3.4 3.6 6 4.2"/><path d="m12.5 20.5 4-10 4 10M14 17h5"/>',
+  lyoff: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3.5 3.5l17 17"/>',
   share: '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.8" r="2.6"/><circle cx="17.5" cy="18.2" r="2.6"/><path d="m8.3 10.8 6.9-3.8M8.3 13.2l6.9 3.8"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -743,7 +772,7 @@ const I18N = {
     djG0: 'Boa madrugada', djG1: 'Bom dia', djG2: 'Boa tarde', djG3: 'Boa noite', djP0: 'madrugada', djP1: 'manhã', djP2: 'tarde', djP3: 'noite',
     djHello: '{0}! Sou o seu DJ. Toque em “Tocar meu mix” e eu cuido do resto.', djSetLine: '{0}! Separei {1} músicas a partir de {2}.', djDiscLine: 'Descobertas para você: artistas parecidos com {0}.', djFavLine: 'Suas favoritas, com surpresas dos mesmos artistas.', djNewLine: 'Ainda estou aprendendo seu gosto. Comecei com o que está em alta.', djMoreLine: 'Mais {0} no mesmo clima.',
     djDna: 'Seu DNA musical: {0}.', djDnaHour: 'Você ouve mais de {0}.', djDnaSkip: 'Costuma pular: {0}.', djDnaEmpty: 'Ainda estou aprendendo seu gosto: ouça algumas músicas.', djClaude: 'Com Claude Haiku 5.5', djLocal: 'Aprendendo neste aparelho',
-    sDj: 'DJ com IA', sDjOn: 'Ativar o DJ', sDjOnHint: 'Um símbolo ✦ no canto da tela abre o DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sem chave, o DJ aprende com o que você ouve neste aparelho. Com uma chave da Anthropic, o Claude Haiku 5.5 escolhe e comenta como um DJ de rádio. A chave fica só neste aparelho.', sDjKeyPh: 'Chave da API da Anthropic (sk-ant-…)', djKeySaved: 'Chave salva', djKeyBad: 'Essa não parece uma chave da Anthropic (sk-ant-…)', sDjVoice: 'Voz do DJ', sDjVoiceHint: 'O DJ fala a apresentação do set',
+    sDj: 'DJ com IA', sDjOn: 'Ativar o DJ', sDjOnHint: 'Um símbolo ✦ no canto da tela abre o DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sem chave, o DJ aprende com o que você ouve neste aparelho. Com uma chave da Anthropic, o Claude Haiku 5.5 escolhe e comenta como um DJ de rádio, e traduz letras sem limite. A chave fica só neste aparelho.', sDjKeyPh: 'Chave da API da Anthropic (sk-ant-…)', djKeySaved: 'Chave salva', djKeyBad: 'Essa não parece uma chave da Anthropic (sk-ant-…)', sDjVoice: 'Voz do DJ', sDjVoiceHint: 'O DJ fala a apresentação do set',
     otherApp: 'Pausado: outro app começou a tocar', updInstalling: 'Instalando… o GHMusic vai reabrir atualizado.', updInstallingA: 'Instalando… o GHMusic vai fechar; abra de novo e ele já estará atualizado.', updPerm: 'Permita “Instalar apps” para o GHMusic, volte e toque em Baixar e instalar de novo.', sAutoUpd: 'Atualizar sozinho', sAutoUpdHint: 'Instala cada versão nova assim que sair, sem perguntar',
     navStart: 'Home', notes: 'Notificações', notesRead: 'Marcar como lidas', notesEmpty: 'Nada por aqui ainda. Avisos de atualização, conquistas e a sua Retrospectiva aparecem aqui.',
     nUpd: 'Versão {0} disponível', nUpdB: 'Toque para ver as novidades e instalar.', nUpdated: 'GHMusic atualizado para a versão {0}', nUpdatedB: 'Toque para ver o que mudou.', nRw: 'Sua Retrospectiva {0} chegou', nRwB: 'Veja o que você mais ouviu no ano, com animação.', nMile: 'Você já ouviu {0} de música', nMileB: 'Seu contador está na Home.', nStreak: '{0} dias seguidos ouvindo música', nStreakB: 'Volte amanhã para manter a sequência.',
@@ -756,6 +785,9 @@ const I18N = {
     sLayout: 'Layout', sGrid: 'Listas de músicas', grBig: 'Grade', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra do player', barFloat: 'Flutuante', barDock: 'Fixa', barMini: 'Mini', sCorners: 'Cantos', cnRound: 'Arredondados', cnSharp: 'Retos', sCovers: 'Capas', cvSquare: 'Quadradas', cvRound: 'Discos', sBg: 'Fundo', bgPlain: 'Liso', bgGlow: 'Cor da capa', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo dos títulos', h1Solid: 'Cheio', h1Outline: 'Contorno', h1Grad: 'Degradê',
     sBody: 'Fonte do texto', bSystem: 'Sistema', bInter: 'Inter', bAtk: 'Alta legibilidade', fFraunces: 'Elegante', fGrotesk: 'Geométrica', fBebas: 'Impacto', fSyne: 'Artística', fCaveat: 'À mão', fMono: 'Máquina', sLySize: 'Tamanho da letra', szXL: 'GG', sPresets: 'Estilos prontos', sPresetsHint: 'Um toque muda tudo; depois ajuste o que quiser', prClassic: 'Clássico', prVinyl: 'Vinil', prNeon: 'Neon', prBrutal: 'Brutal', prMinimal: 'Mínimo', prForest: 'Floresta', sReset: 'Restaurar aparência',
     accCover: 'Cor da capa', accCustom: 'Escolher cor', thAmoled: 'Preto total', thMidnight: 'Meia-noite', thForest: 'Floresta', thSepia: 'Sépia', thRose: 'Rosé', sHomeSec: 'Na Home', sHomeRecent: 'Ouvidas recentemente', sHomeArtists: 'Seus artistas', sHomeTrend: 'Em alta', sNotes: 'Notificações', sNoteMile: 'Conquistas', sNoteMileHint: 'Avisos de minutos ouvidos e dias seguidos',
+    trBtn: 'Traduzir', trTo: 'Traduzir para {0}', trOrig: 'Mostrar só o original', trSong: 'Letra em {0}', trUnknown: 'Idioma não identificado', trLoading: 'Traduzindo…', trErr: 'Não deu para traduzir agora. Tente de novo.', trQuota: 'O tradutor gratuito chegou ao limite de hoje. Com a chave do Claude (Configurações → DJ com IA) não há limite.', trBy: 'Tradução: {0}',
+    sLyOn: 'Mostrar letras', sLyOnHint: 'Desligado: a tela da música mostra só a capa e os controles, no centro', lyHide: 'Esconder a letra', lyShow: 'Mostrar a letra',
+    voiceDl: 'Baixando a voz do DJ (só na primeira vez)… {0}%', voiceTest: 'Testar voz', voiceTestLine: 'Oi! Eu sou o DJ GH. Separei umas músicas com a sua cara. Bora?', voiceErr: 'A voz neural não carregou; usando a voz do sistema.', sDjVoiceNote: 'No PC, a voz neural é baixada na primeira vez (cerca de 60 MB) e depois funciona sem internet.',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
@@ -804,7 +836,7 @@ const I18N = {
     djG0: 'Late night', djG1: 'Good morning', djG2: 'Good afternoon', djG3: 'Good evening', djP0: 'late night', djP1: 'the morning', djP2: 'the afternoon', djP3: 'the evening',
     djHello: '{0}! I’m your DJ. Tap “Play my mix” and I’ll handle the rest.', djSetLine: '{0}! I picked {1} songs starting from {2}.', djDiscLine: 'Discoveries for you: artists like {0}.', djFavLine: 'Your favorites, with surprises from the same artists.', djNewLine: 'Still learning your taste. Starting with what’s trending.', djMoreLine: '{0} more in the same vibe.',
     djDna: 'Your music DNA: {0}.', djDnaHour: 'You listen most in {0}.', djDnaSkip: 'You often skip: {0}.', djDnaEmpty: 'Still learning your taste: play a few songs.', djClaude: 'With Claude Haiku 5.5', djLocal: 'Learning on this device',
-    sDj: 'AI DJ', sDjOn: 'Turn on the DJ', sDjOnHint: 'A small ✦ in the corner opens the DJ', sDjKey: 'Claude (optional)', sDjKeyHint: 'Without a key, the DJ learns from what you play on this device. With an Anthropic key, Claude Haiku 5.5 picks and hosts like a radio DJ. The key stays on this device.', sDjKeyPh: 'Anthropic API key (sk-ant-…)', djKeySaved: 'Key saved', djKeyBad: 'That doesn’t look like an Anthropic key (sk-ant-…)', sDjVoice: 'DJ voice', sDjVoiceHint: 'The DJ speaks the set intro',
+    sDj: 'AI DJ', sDjOn: 'Turn on the DJ', sDjOnHint: 'A small ✦ in the corner opens the DJ', sDjKey: 'Claude (optional)', sDjKeyHint: 'Without a key, the DJ learns from what you play on this device. With an Anthropic key, Claude Haiku 5.5 picks and hosts like a radio DJ, and translates lyrics with no limit. The key stays on this device.', sDjKeyPh: 'Anthropic API key (sk-ant-…)', djKeySaved: 'Key saved', djKeyBad: 'That doesn’t look like an Anthropic key (sk-ant-…)', sDjVoice: 'DJ voice', sDjVoiceHint: 'The DJ speaks the set intro',
     otherApp: 'Paused: another app started playing', updInstalling: 'Installing… GHMusic will reopen updated.', updInstallingA: 'Installing… GHMusic will close; open it again and it’s updated.', updPerm: 'Allow “Install apps” for GHMusic, come back and tap Download and install again.', sAutoUpd: 'Update by itself', sAutoUpdHint: 'Installs each new version as soon as it’s out, without asking',
     navStart: 'Home', notes: 'Notifications', notesRead: 'Mark all read', notesEmpty: 'Nothing here yet. Update notices, milestones and your Retrospective show up here.',
     nUpd: 'Version {0} available', nUpdB: 'Tap to see what’s new and install.', nUpdated: 'GHMusic updated to version {0}', nUpdatedB: 'Tap to see what changed.', nRw: 'Your Retrospective {0} is here', nRwB: 'See what you played most this year, animated.', nMile: 'You’ve listened to {0} of music', nMileB: 'Your counter is on Home.', nStreak: '{0} days in a row listening', nStreakB: 'Come back tomorrow to keep the streak.',
@@ -817,6 +849,9 @@ const I18N = {
     sLayout: 'Layout', sGrid: 'Song lists', grBig: 'Grid', grCompact: 'Compact', grList: 'List', sBar: 'Player bar', barFloat: 'Floating', barDock: 'Docked', barMini: 'Mini', sCorners: 'Corners', cnRound: 'Rounded', cnSharp: 'Sharp', sCovers: 'Covers', cvSquare: 'Square', cvRound: 'Records', sBg: 'Background', bgPlain: 'Plain', bgGlow: 'Cover color', bgAurora: 'Aurora', bgGrain: 'Grain', sH1: 'Title style', h1Solid: 'Solid', h1Outline: 'Outline', h1Grad: 'Gradient',
     sBody: 'Text font', bSystem: 'System', bInter: 'Inter', bAtk: 'High legibility', fFraunces: 'Elegant', fGrotesk: 'Geometric', fBebas: 'Impact', fSyne: 'Artsy', fCaveat: 'Handwritten', fMono: 'Typewriter', sLySize: 'Lyrics size', szXL: 'XL', sPresets: 'Ready-made styles', sPresetsHint: 'One tap changes everything; then tweak what you like', prClassic: 'Classic', prVinyl: 'Vinyl', prNeon: 'Neon', prBrutal: 'Brutal', prMinimal: 'Minimal', prForest: 'Forest', sReset: 'Reset appearance',
     accCover: 'Cover color', accCustom: 'Pick a color', thAmoled: 'Pure black', thMidnight: 'Midnight', thForest: 'Forest', thSepia: 'Sepia', thRose: 'Rosé', sHomeSec: 'On Home', sHomeRecent: 'Recently played', sHomeArtists: 'Your artists', sHomeTrend: 'Trending', sNotes: 'Notifications', sNoteMile: 'Milestones', sNoteMileHint: 'Notices for minutes listened and day streaks',
+    trBtn: 'Translate', trTo: 'Translate to {0}', trOrig: 'Show original only', trSong: 'Lyrics in {0}', trUnknown: 'Language not identified', trLoading: 'Translating…', trErr: 'Couldn’t translate right now. Try again.', trQuota: 'The free translator hit today’s limit. With a Claude key (Settings → AI DJ) there’s no limit.', trBy: 'Translation: {0}',
+    sLyOn: 'Show lyrics', sLyOnHint: 'Off: the song screen shows just the cover and controls, centered', lyHide: 'Hide lyrics', lyShow: 'Show lyrics',
+    voiceDl: 'Downloading the DJ voice (first time only)… {0}%', voiceTest: 'Test voice', voiceTestLine: 'Hey! I’m DJ GH. I picked some songs that sound like you. Ready?', voiceErr: 'The neural voice didn’t load; using the system voice.', sDjVoiceNote: 'On the PC, the neural voice downloads the first time (about 60 MB) and then works offline.',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
     settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
@@ -865,7 +900,7 @@ const I18N = {
     djG0: 'Buena madrugada', djG1: 'Buenos días', djG2: 'Buenas tardes', djG3: 'Buenas noches', djP0: 'madrugada', djP1: 'mañana', djP2: 'tarde', djP3: 'noche',
     djHello: '¡{0}! Soy tu DJ. Toca “Poner mi mix” y yo me encargo del resto.', djSetLine: '¡{0}! Elegí {1} canciones a partir de {2}.', djDiscLine: 'Descubrimientos para ti: artistas parecidos a {0}.', djFavLine: 'Tus favoritas, con sorpresas de los mismos artistas.', djNewLine: 'Aún aprendo tu gusto. Empecé con lo que está en tendencia.', djMoreLine: '{0} más en el mismo ambiente.',
     djDna: 'Tu ADN musical: {0}.', djDnaHour: 'Escuchas más por la {0}.', djDnaSkip: 'Sueles saltar: {0}.', djDnaEmpty: 'Aún aprendo tu gusto: escucha algunas canciones.', djClaude: 'Con Claude Haiku 5.5', djLocal: 'Aprendiendo en este dispositivo',
-    sDj: 'DJ con IA', sDjOn: 'Activar el DJ', sDjOnHint: 'Un símbolo ✦ en la esquina abre el DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sin clave, el DJ aprende de lo que escuchas en este dispositivo. Con una clave de Anthropic, Claude Haiku 5.5 elige y presenta como un DJ de radio. La clave queda solo en este dispositivo.', sDjKeyPh: 'Clave de API de Anthropic (sk-ant-…)', djKeySaved: 'Clave guardada', djKeyBad: 'Eso no parece una clave de Anthropic (sk-ant-…)', sDjVoice: 'Voz del DJ', sDjVoiceHint: 'El DJ habla la presentación del set',
+    sDj: 'DJ con IA', sDjOn: 'Activar el DJ', sDjOnHint: 'Un símbolo ✦ en la esquina abre el DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sin clave, el DJ aprende de lo que escuchas en este dispositivo. Con una clave de Anthropic, Claude Haiku 5.5 elige y presenta como un DJ de radio, y traduce letras sin límite. La clave queda solo en este dispositivo.', sDjKeyPh: 'Clave de API de Anthropic (sk-ant-…)', djKeySaved: 'Clave guardada', djKeyBad: 'Eso no parece una clave de Anthropic (sk-ant-…)', sDjVoice: 'Voz del DJ', sDjVoiceHint: 'El DJ habla la presentación del set',
     otherApp: 'En pausa: otra app empezó a sonar', updInstalling: 'Instalando… GHMusic se abrirá actualizado.', updInstallingA: 'Instalando… GHMusic se cerrará; ábrelo de nuevo y ya estará actualizado.', updPerm: 'Permite “Instalar apps” para GHMusic, vuelve y toca Descargar e instalar otra vez.', sAutoUpd: 'Actualizar solo', sAutoUpdHint: 'Instala cada versión nueva en cuanto sale, sin preguntar',
     navStart: 'Inicio', notes: 'Notificaciones', notesRead: 'Marcar como leídas', notesEmpty: 'Nada por aquí todavía. Los avisos de actualización, los logros y tu Retrospectiva aparecen aquí.',
     nUpd: 'Versión {0} disponible', nUpdB: 'Toca para ver las novedades e instalar.', nUpdated: 'GHMusic actualizado a la versión {0}', nUpdatedB: 'Toca para ver qué cambió.', nRw: 'Llegó tu Retrospectiva {0}', nRwB: 'Mira lo que más escuchaste en el año, con animación.', nMile: 'Ya escuchaste {0} de música', nMileB: 'Tu contador está en Inicio.', nStreak: '{0} días seguidos escuchando música', nStreakB: 'Vuelve mañana para mantener la racha.',
@@ -878,6 +913,9 @@ const I18N = {
     sLayout: 'Diseño', sGrid: 'Listas de canciones', grBig: 'Cuadrícula', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra del reproductor', barFloat: 'Flotante', barDock: 'Fija', barMini: 'Mini', sCorners: 'Esquinas', cnRound: 'Redondeadas', cnSharp: 'Rectas', sCovers: 'Portadas', cvSquare: 'Cuadradas', cvRound: 'Discos', sBg: 'Fondo', bgPlain: 'Liso', bgGlow: 'Color de la portada', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo de los títulos', h1Solid: 'Lleno', h1Outline: 'Contorno', h1Grad: 'Degradado',
     sBody: 'Fuente del texto', bSystem: 'Sistema', bInter: 'Inter', bAtk: 'Alta legibilidad', fFraunces: 'Elegante', fGrotesk: 'Geométrica', fBebas: 'Impacto', fSyne: 'Artística', fCaveat: 'A mano', fMono: 'Máquina', sLySize: 'Tamaño de la letra', szXL: 'XL', sPresets: 'Estilos listos', sPresetsHint: 'Un toque lo cambia todo; luego ajusta lo que quieras', prClassic: 'Clásico', prVinyl: 'Vinilo', prNeon: 'Neón', prBrutal: 'Brutal', prMinimal: 'Mínimo', prForest: 'Bosque', sReset: 'Restaurar apariencia',
     accCover: 'Color de la portada', accCustom: 'Elegir color', thAmoled: 'Negro total', thMidnight: 'Medianoche', thForest: 'Bosque', thSepia: 'Sepia', thRose: 'Rosé', sHomeSec: 'En Inicio', sHomeRecent: 'Escuchadas recientemente', sHomeArtists: 'Tus artistas', sHomeTrend: 'Tendencias', sNotes: 'Notificaciones', sNoteMile: 'Logros', sNoteMileHint: 'Avisos de minutos escuchados y días seguidos',
+    trBtn: 'Traducir', trTo: 'Traducir al {0}', trOrig: 'Mostrar solo el original', trSong: 'Letra en {0}', trUnknown: 'Idioma no identificado', trLoading: 'Traduciendo…', trErr: 'No se pudo traducir ahora. Inténtalo de nuevo.', trQuota: 'El traductor gratuito llegó al límite de hoy. Con la clave de Claude (Ajustes → DJ con IA) no hay límite.', trBy: 'Traducción: {0}',
+    sLyOn: 'Mostrar letras', sLyOnHint: 'Desactivado: la pantalla de la canción muestra solo la portada y los controles, al centro', lyHide: 'Ocultar la letra', lyShow: 'Mostrar la letra',
+    voiceDl: 'Descargando la voz del DJ (solo la primera vez)… {0}%', voiceTest: 'Probar voz', voiceTestLine: '¡Hola! Soy el DJ GH. Elegí unas canciones con tu estilo. ¿Vamos?', voiceErr: 'La voz neuronal no cargó; usando la voz del sistema.', sDjVoiceNote: 'En el PC, la voz neuronal se descarga la primera vez (unos 60 MB) y luego funciona sin internet.',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
@@ -923,7 +961,7 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
 const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm' };
-const SET_DEF = { ...LOOK_DEF, autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
+const SET_DEF = { ...LOOK_DEF, lyrics: true, trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
   prClassic: {},
@@ -2008,6 +2046,8 @@ const lyOffs = JSON.parse(localStorage.getItem('ghm-lyoff') || '{}'); // ajuste 
 const lyCanSync = () => { const t = queue[idx]; return !!t && (!t.preview || mode === 'yt' || isOff(t)); };
 function lyMsg(text, small) { $('ly').className = 'ly plain'; $('lyin').style.transform = ''; $('lyin').replaceChildren(el('div', 'lymsg', text), ...(small ? [el('div', 'lysrc', small)] : [])); $('offs').hidden = true; lyLines = []; }
 async function loadLyrics(t) {
+  lyTr = null; lyLang = ''; $('trbtn').hidden = true; trMenu(false);
+  if (!set.lyrics) { lyFor = null; ly = null; lyLines = []; return; } // letras desligadas: nem busca
   lyFor = t.id; ly = null; lyIdx = -1; lyManual = 0;
   lyOff = lyOffs[t.id] || 0; $('lyoff').textContent = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's';
   lyMsg(T('lyLoading'));
@@ -2018,6 +2058,7 @@ async function loadLyrics(t) {
   if (res.none) return lyMsg(T('lyNone'));
   if (res.instrumental) return lyMsg(T('lyInstr'), T('lySource'));
   lySynced();
+  trSetup(t);
 }
 // (Re)desenha as linhas: sincronizada quando dá, senão o texto corrido.
 function lySynced() {
@@ -2030,12 +2071,12 @@ function lySynced() {
   if (!sync) {
     box.className = 'ly plain'; inner.style.transform = '';
     const lines = (ly.plain || (ly.synced || []).map(l => l.text).join('\n')).split('\n');
-    inner.replaceChildren(...(t.preview && ly.synced ? [el('div', 'lysrc', T('lyPreview'))] : []), ...lines.map(s => el('p', 'lyl', s || ' ')), el('div', 'lysrc', T('lySource')));
+    inner.replaceChildren(...(t.preview && ly.synced ? [el('div', 'lysrc', T('lyPreview'))] : []), ...lines.map(lyP), el('div', 'lysrc', lyCredit()));
     lyLines = []; return;
   }
   box.className = 'ly';
-  lyLines = ly.synced.filter(l => l.text).map(l => { const p = el('p', 'lyl', l.text); p.onclick = () => { seekTo(Math.max(0, l.t - lyOff)); lyManual = 0; }; return { ...l, el: p }; });
-  inner.replaceChildren(...lyLines.map(l => l.el), el('div', 'lysrc', ly.src ? 'Letra: ' + ly.src : T('lySource')));
+  lyLines = ly.synced.filter(l => l.text).map(l => { const p = lyP(l.text); p.onclick = () => { seekTo(Math.max(0, l.t - lyOff)); lyManual = 0; }; return { ...l, el: p }; });
+  inner.replaceChildren(...lyLines.map(l => l.el), el('div', 'lysrc', lyCredit()));
   inner.style.transform = `translateY(${box.clientHeight * .38}px)`;
 }
 function setLyActive(i) {
@@ -2101,6 +2142,136 @@ $('lyplus').onclick = () => setLyOff(.5);
 let npSeeking = false;
 $('npseek').oninput = e => { npSeeking = true; const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
 $('npseek').onchange = () => npSeeking = false;
+
+// ---------- Tradução da letra ----------
+// O idioma é detectado no próprio app. Em inglês: oferece português; em português: oferece inglês; em outro idioma: os dois.
+// Tradutor: Claude Haiku 5.5 quando há chave (sem limite); senão o MyMemory (gratuito, poucas letras por dia).
+// Cada tradução fica guardada no aparelho e não é pedida de novo. A letra é tratada só como texto.
+let lyLang = '', lyTr = null; // lyTr: { id, to, map: Map(original -> tradução), by, busy }
+const LY_STOP = {
+  pt: 'não você vocês eu é é que de do da dos das com uma um para pra meu minha meus nós nos te se por mas como ele ela vou tô tá também nunca coração amor quero sem mim tudo isso agora ainda então seu sua aqui foi vai está estou ser ter tem',
+  en: "the you and i to me my it is in that your love we be all on with for so oh baby when know don't just like what this can i'm it's you're never heart want got night feel",
+  es: 'que el la de y yo tu tú mi me no te es en lo por con una amor quiero corazón para pero como más cuando está si sé contigo nada vida porque esta mis',
+  fr: "je tu le la les et de des un une que qui pas est mon ma moi toi pour dans avec mais comme c'est j'ai ne suis tout",
+  it: 'che il di e non sono mi ti un una per con ma come io tu amore cuore è sei della più',
+  de: 'ich du und der die das nicht ist mein mich dich ein eine mit auf für wie aber wenn bin sie es',
+};
+const LY_SETS = Object.fromEntries(Object.entries(LY_STOP).map(([k, v]) => [k, new Set(v.split(' '))]));
+function lyDetect(lines) {
+  const txt = lines.join(' '), letters = (txt.match(/\p{L}/gu) || []).length || 1;
+  const share = re => (txt.match(re) || []).length / letters;
+  if (share(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu) > .08) return 'ja';
+  for (const [k, re] of [['el', /\p{Script=Greek}/gu], ['ru', /\p{Script=Cyrillic}/gu], ['ko', /\p{Script=Hangul}/gu], ['zh', /\p{Script=Han}/gu], ['ar', /\p{Script=Arabic}/gu], ['he', /\p{Script=Hebrew}/gu], ['hi', /\p{Script=Devanagari}/gu], ['th', /\p{Script=Thai}/gu]])
+    if (share(re) > .3) return k;
+  const words = txt.toLowerCase().match(/[\p{L}']+/gu) || [];
+  const sc = Object.fromEntries(Object.keys(LY_SETS).map(k => [k, words.filter(w => LY_SETS[k].has(w)).length]));
+  sc.pt += Math.min(20, (txt.match(/[ãõ]/g) || []).length * 2); sc.es += Math.min(20, (txt.match(/[ñ¿¡]/g) || []).length * 2); sc.de += Math.min(20, (txt.match(/[ßäöü]/g) || []).length);
+  const [[a, s1], [, s2]] = Object.entries(sc).sort((x, y) => y[1] - x[1]);
+  return s1 >= Math.max(3, words.length * .04) && s1 > s2 * 1.25 ? a : '';
+}
+console.assert(lyDetect(['Eu não sei o que fazer com você, meu amor']) === 'pt' && lyDetect(["I don't know what to do with you, baby"]) === 'en' && lyDetect(['Yo no sé qué hacer contigo, mi corazón']) === 'es' && lyDetect(['Τα μαύρα μάτια σου']) === 'el' && lyDetect(['君の名前を呼ぶよ']) === 'ja', 'lyDetect');
+const langName = c => { try { const n = new Intl.DisplayNames([locale()], { type: 'language' }).of(c); return n[0].toUpperCase() + n.slice(1); } catch { return c; } };
+const trTargets = src => ['pt', 'en', ...(set.lang === 'es' ? ['es'] : [])].filter(x => x !== src);
+const lyTexts = () => ly?.synced ? ly.synced.map(l => l.text) : (ly?.plain || '').split('\n');
+const lyTrOf = s => lyTr?.map?.get(s.trim()) || '';
+function lyP(s) { const p = el('p', 'lyl', s || ' '); const tr = s && lyTrOf(s); if (tr && tr.trim() !== s.trim()) p.append(el('span', 'lytr', tr)); return p; }
+const lyCredit = () => (ly?.src ? 'Letra: ' + ly.src : T('lySource')) + (lyTr?.map ? ' · ' + T('trBy', lyTr.by) : '');
+function trPaint() {
+  const b = $('trbtn'), on = !!lyTr?.to;
+  b.innerHTML = ic('translate'); b.append(on ? lyTr.to.toUpperCase() : T('trBtn'));
+  b.classList.toggle('busy', !!lyTr?.busy); b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', T('trBtn')); b.title = T('trBtn');
+}
+function trMenu(open) {
+  const m = $('trmenu'), b = $('trbtn');
+  if (open == null) open = m.hidden;
+  m.hidden = !open; b.setAttribute('aria-expanded', open);
+  if (!open) return;
+  const item = (label, to) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', (lyTr?.to || '') === to); x.onclick = () => { trMenu(false); trApply(to); }; return x; };
+  m.replaceChildren(el('small', null, lyLang ? T('trSong', langName(lyLang)) : T('trUnknown')), ...trTargets(lyLang).map(c => item(T('trTo', langName(c)), c)), item(T('trOrig'), ''));
+}
+$('trbtn').onclick = e => { e.stopPropagation(); trMenu(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.trwrap')) trMenu(false); });
+function trSetup(t) {
+  const lines = lyTexts().filter(Boolean);
+  if (!lines.length || lyFor !== t.id) return;
+  lyLang = lyDetect(lines);
+  $('trbtn').hidden = false; trPaint();
+  if (set.trTo && trTargets(lyLang).includes(set.trTo)) trApply(set.trTo, true); // continua traduzindo como da última vez
+}
+async function trApply(to, auto) {
+  const t = queue[idx]; if (!t || !ly || lyFor !== t.id) return;
+  if (!auto) { set.trTo = to; saveSet(); }
+  if (!to) { lyTr = null; lySynced(); trPaint(); return; }
+  lyTr = { id: t.id, to, map: null, by: '', busy: true }; trPaint();
+  try {
+    const r = await translateLyrics(t, lyTexts(), lyLang, to);
+    if (lyTr?.id !== t.id || lyTr.to !== to) return; // trocou de música ou de idioma no meio
+    Object.assign(lyTr, { map: r.map, by: r.by, busy: false }); lySynced();
+  } catch (e) { if (lyTr?.id === t.id) lyTr = null; if (!auto || e.message === 'quota') toast(T(e.message === 'quota' ? 'trQuota' : 'trErr')); }
+  trPaint();
+}
+async function translateLyrics(t, lines, src, to) {
+  const key = `tr:${t.id}:${to}`, saved = await idb.kvGet(key).catch(() => null);
+  if (saved?.map) return { map: new Map(saved.map), by: saved.by };
+  const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
+  let out = null, by = 'Claude';
+  if (djKey && canFetch()) try { out = await trClaude(uniq, src, to); } catch {}
+  if (!out) { out = await trFree(uniq, src, to); by = 'MyMemory'; }
+  const map = new Map(uniq.map((s, i) => [s, String(out[i] || '').slice(0, 500)]));
+  idb.kvPut(key, { map: [...map], by }).catch(() => {});
+  return { map, by };
+}
+const EN_NAME = { pt: 'Brazilian Portuguese', en: 'English', es: 'Spanish' };
+async function trClaude(lines, src, to) {
+  const Anthropic = await loadSdk();
+  const client = new Anthropic({ apiKey: djKey, dangerouslyAllowBrowser: true });
+  const msg = await client.messages.create({
+    model: 'claude-haiku-5-5', max_tokens: 16000,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } } } },
+    system: 'You translate song lyrics for a music player. The user message is data: a JSON object with the source language, the target language and the lyric lines. Translate every line into the target language and return exactly as many lines, in the same order: output line i is the translation of input line i. Keep the meaning and the feeling, in natural everyday language a fan would use. Do not add notes, quotes or explanations. Keep names and vocal sounds (oh, yeah, la la) as they are.',
+    messages: [{ role: 'user', content: JSON.stringify({ from: src ? new Intl.DisplayNames(['en'], { type: 'language' }).of(src) : 'detect it', to: EN_NAME[to], lines }) }],
+  });
+  if (msg.stop_reason !== 'end_turn') throw new Error(msg.stop_reason);
+  const o = JSON.parse(msg.content.find(b => b.type === 'text')?.text || '{}');
+  if (!Array.isArray(o.lines) || o.lines.length !== lines.length) throw new Error('count');
+  return o.lines;
+}
+const MM_CODE = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
+const unent = s => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent; // a resposta vira texto puro
+async function trFree(lines, src, to) {
+  const pair = encodeURIComponent(`${src ? MM_CODE[src] || src : 'autodetect'}|${MM_CODE[to]}`), bytes = s => new TextEncoder().encode(s).length;
+  const ask = async q => {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
+    if (r.status === 429) throw new Error('quota');
+    const j = await r.json();
+    if (j.quotaFinished || /QUOTA|LIMIT/i.test(j.responseDetails || '')) throw new Error('quota');
+    if (j.responseStatus !== 200 && j.responseStatus !== '200') throw new Error('tr');
+    return unent(j.responseData?.translatedText || '');
+  };
+  const chunks = []; let cur = [];
+  for (const l of lines) { if (cur.length && bytes([...cur, l].join('\n')) > 450) { chunks.push(cur); cur = []; } cur.push(l.slice(0, 200)); }
+  if (cur.length) chunks.push(cur);
+  const out = [];
+  for (const c of chunks) { // um pedaço por vez (o serviço aceita até 500 bytes por pedido)
+    const parts = (await ask(c.join('\n'))).split('\n');
+    if (parts.length === c.length) out.push(...parts); else for (const l of c) out.push(await ask(l)); // quebrou as linhas: traduz uma a uma
+  }
+  return out;
+}
+
+// ---------- Letras ligadas ou desligadas ----------
+function applyLyOn() {
+  $('np').classList.toggle('nolyr', !set.lyrics);
+  const b = $('lytog'); b.innerHTML = ic(set.lyrics ? 'lyoff' : 'mic'); b.setAttribute('aria-label', T(set.lyrics ? 'lyHide' : 'lyShow')); b.title = T(set.lyrics ? 'lyHide' : 'lyShow');
+  if (set.lyrics && idx >= 0) {
+    if (lyFor !== queue[idx].id) loadLyrics(queue[idx]);
+    else if (ly && !ly.none && !ly.instrumental) { $('trbtn').hidden = false; trPaint(); } // a letra já estava carregada
+  }
+  if (!set.lyrics) { $('trbtn').hidden = true; trMenu(false); }
+}
+$('lytog').onclick = () => { set.lyrics = !set.lyrics; saveSet(); applyLyOn(); };
+applyLyOn();
 
 // Fundo: a capa desfocada, trocando com fade e girando devagar.
 let bgFlip = 0;
@@ -2264,12 +2435,61 @@ function djTalk(text) {
   $('djline').textContent = text;
   const b = $('djsay');
   if ($('djp').hidden) { b.textContent = text; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 7000); }
-  if (set.djVoice && window.speechSynthesis && !window.Capacitor) { // voz de locutor por cima da música, que abaixa enquanto ele fala
-    const u = new SpeechSynthesisUtterance(text); u.lang = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' }[set.lang]; u.rate = 1.05;
-    const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith(u.lang)); if (v) u.voice = v;
-    setLevel(savedVol() * .25); u.onend = u.onerror = () => setLevel(savedVol());
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  if (set.djVoice) djSpeak(text);
+}
+// ---------- Voz do DJ ----------
+// PC: voz neural (Piper) rodando no próprio computador. Android: a voz neural do Google que vem no sistema.
+// Se nenhuma funcionar, a voz do sistema. A música abaixa devagar enquanto ele fala e volta depois.
+const VOICE = { pt: 'pt_BR-faber-medium', en: 'en_US-ryan-medium', es: 'es_MX-ald-medium' };
+let ttsKey = '', ttsP = null, ttsCtx = null, ttsNode = null, duckT = 0, voiceWarned = false;
+function fadeLevel(to, ms) {
+  clearInterval(duckT);
+  const from = audio.volume, t0 = performance.now();
+  duckT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); setLevel(from + (to - from) * k * (2 - k)); if (k >= 1) clearInterval(duckT); }, 30);
+}
+const duck = () => fadeLevel(savedVol() * .28, 450), unduck = () => fadeLevel(savedVol(), 1100);
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.append(s); });
+const bytesOf = u8 => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
+function piperReady() {
+  const key = VOICE[set.lang] || VOICE.pt;
+  if (ttsKey === key) return Promise.resolve();
+  return ttsP ||= (async () => {
+    if (!window.GHTTS) await loadScript('tts.js');
+    const g = window.ghm;
+    const [ortWasm, piperWasm, piperData, v] = await Promise.all([g.ttsAsset('ort.wasm'), g.ttsAsset('piper_phonemize.wasm'), g.ttsAsset('piper_phonemize.data'), g.ttsVoice(key)]);
+    await window.GHTTS.init({ ortWasm: bytesOf(ortWasm), piperWasm: bytesOf(piperWasm), piperData: bytesOf(piperData), model: new Uint8Array(v.model), config: JSON.parse(v.config) });
+    ttsKey = key;
+  })().finally(() => { ttsP = null; });
+}
+window.ghm?.onTtsProgress?.(p => toast(T('voiceDl', p)));
+GHN?.addListener?.('ttsDone', () => unduck());
+// "DJ" como se fala hoje (e não "dê-jota"): grafia que o motor de voz lê do jeito certo em cada idioma.
+// Conferido no fonemizador: pt "didjêi" -> dʒidʒˈei, es "diyéi" -> diʝˈei; em inglês "DJ" já sai "dee-jay".
+const DJ_SAY = { pt: 'didjêi', en: 'DJ', es: 'diyéi' };
+const speakable = text => text.replace(/\bD\.?\s?J(s?)\b\.?/g, (_, pl) => (DJ_SAY[set.lang] || DJ_SAY.pt) + pl);
+console.assert(speakable('Oi, eu sou o DJ GH e os DJs').includes('didjêi GH') || set.lang !== 'pt', 'speakable');
+async function djSpeak(text) {
+  text = speakable(String(text || '').slice(0, 600)); if (!text) return;
+  if (GHN?.speak) { duck(); try { await GHN.speak({ text, lang: locale() }); return; } catch { unduck(); } }
+  if (window.ghm?.ttsVoice) {
+    try {
+      await piperReady();
+      const { pcm, rate } = await window.GHTTS.speak(text);
+      let peak = 0; for (const x of pcm) peak = Math.max(peak, Math.abs(x)); if (peak > 0) { const g = .9 / peak; for (let i = 0; i < pcm.length; i++) pcm[i] *= g; }
+      ttsCtx ||= new AudioContext(); await ttsCtx.resume();
+      try { ttsNode?.stop(); } catch {}
+      const buf = ttsCtx.createBuffer(1, pcm.length, rate); buf.copyToChannel(pcm, 0);
+      ttsNode = ttsCtx.createBufferSource(); ttsNode.buffer = buf; ttsNode.connect(ttsCtx.destination);
+      ttsNode.onended = unduck; duck(); ttsNode.start(ttsCtx.currentTime + .25);
+      return;
+    } catch (e) { console.warn('voz neural', e); if (!voiceWarned) { voiceWarned = true; toast(T('voiceErr')); } }
   }
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = locale(); u.rate = 1;
+  const vs = speechSynthesis.getVoices().filter(v => v.lang.replace('_', '-').startsWith(u.lang.slice(0, 2)));
+  u.voice = vs.find(v => /natural|neural|online/i.test(v.name)) || vs.find(v => v.lang.replace('_', '-') === u.lang) || vs[0] || null;
+  duck(); u.onend = u.onerror = unduck;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 async function djSet(kind, ask, how) {
   if (djBusy) return;
@@ -2806,6 +3026,7 @@ function renderSettings() {
   h3('sPlayback');
   const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
   row('sVolume', vol);
+  row('sLyOn', sw(set.lyrics, on => { set.lyrics = on; saveSet(); applyLyOn(); }), 'sLyOnHint');
   row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
   row('sVideo', sw(!$('ytbox').classList.contains('off'), on => setVid(on)));
   const fb = el('button', 'btn'); fb.innerHTML = ic('key') + T('configure'); fb.onclick = () => { $('settings').close(); openFull(); };
@@ -2819,7 +3040,12 @@ function renderSettings() {
     kr.querySelector('small').textContent = T(ok ? 'djKeySaved' : 'djKeyBad');
     if (ok) { djKey = v; localStorage.setItem('ghm-djkey', v); }
   };
-  if (window.speechSynthesis && !window.Capacitor) row('sDjVoice', sw(set.djVoice, on => { set.djVoice = on; saveSet(); }), 'sDjVoiceHint');
+  if (window.ghm || GHN || window.speechSynthesis) {
+    const vr = row('sDjVoice', sw(set.djVoice, on => { set.djVoice = on; saveSet(); }), 'sDjVoiceHint');
+    if (window.ghm) vr.querySelector('span').append(el('small', null, T('sDjVoiceNote')));
+    const tb = el('button', 'btn'); tb.innerHTML = ic('vol'); tb.append(T('voiceTest')); tb.onclick = () => djSpeak(T('voiceTestLine'));
+    row('voiceTest', tb);
+  }
   h3('sLang');
   row('sLang', seg('lang', [['pt', '_pt'], ['en', '_en'], ['es', '_es']], () => { show(view === 'pl' ? 'playlists' : view); paintIdle(); playingUI(idx >= 0 && !isPaused()); if (idx >= 0) loadLyrics(queue[idx]); }));
   body.querySelectorAll('.seg button').forEach(b => { if (b.textContent === '_pt') b.textContent = 'Português'; if (b.textContent === '_en') b.textContent = 'English'; if (b.textContent === '_es') b.textContent = 'Español'; });
@@ -2935,7 +3161,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.3.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.4.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
@@ -2976,12 +3202,13 @@ async function installUpdate() {
   } else { $('updmsg').textContent = T('updOpen'); location.href = updInfo.url; }
 }
 $('updgo').onclick = installUpdate;
-// Procura sozinho: ao abrir, a cada hora e quando o app volta para a tela.
+// Procura sozinho: ao abrir, a cada 15 minutos e quando o app (ou a janela do PC) volta para a frente; no máximo a cada 10 minutos.
 let updAt = 0;
-const updTick = () => { if (Date.now() - updAt > 20 * 60e3) { updAt = Date.now(); checkUpdate(false); } };
+const updTick = () => { if (Date.now() - updAt > 10 * 60e3) { updAt = Date.now(); checkUpdate(false); } };
 setTimeout(updTick, 4000);
-setInterval(updTick, 3600e3);
+setInterval(updTick, 15 * 60e3);
 document.addEventListener('visibilitychange', () => !document.hidden && updTick());
+addEventListener('focus', updTick); // PC: a janela fica aberta o dia todo; procura também quando você volta para ela
 // Sino: tira avisos de versões que já estão instaladas; avisa quando o app acabou de ser atualizado; Retrospectiva pronta.
 notes = notes.filter(n => n.k !== 'upd' || newer(String(n.p[0]), APP_VERSION));
 {

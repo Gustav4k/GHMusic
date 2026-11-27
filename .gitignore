@@ -10,3 +10,5 @@ android/build/
 android/app/src/main/assets/public/
 android/capacitor-cordova-android-plugins/build/
 *.part
+tts/
+amostra-*.wav

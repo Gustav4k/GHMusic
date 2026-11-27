@@ -93,6 +93,50 @@ ipcMain.handle('getText', async (_e, url, token) => {
   return r.url + '\n' + await r.text(); // a URL final (depois de redirecionar) também pode ter o ID
 });
 
+// ---------- Voz neural do DJ (Piper, roda no próprio PC) ----------
+// O código (WASM) vem dentro do app, na pasta tts/. Só o modelo de voz (dados) é baixado, uma vez,
+// do repositório oficial do Piper, e conferido pelo MD5 publicado antes de ser usado.
+const TTS_FILES = new Set(['ort.wasm', 'piper_phonemize.wasm', 'piper_phonemize.data']);
+ipcMain.handle('ttsAsset', (_e, name) => {
+  if (!TTS_FILES.has(name)) throw new Error('arquivo não permitido');
+  return require('fs').promises.readFile(path.join(__dirname, 'tts', name));
+});
+const VOICES = {
+  'pt_BR-faber-medium': ['pt/pt_BR/faber/medium/', 'e0724a2f07965f6523d2a1e96b488a4c', 'a1258e1e113c47d9a1486a9bef1daab4'],
+  'en_US-ryan-medium': ['en/en_US/ryan/medium/', '8f06d3aff8ded5a7f13f907e6bec32ac', 'f173a2b5202b3e4128ccc3ed8195306c'],
+  'es_MX-ald-medium': ['es/es_MX/ald/medium/', '86374058e59b41ac3b7fe4181e1daad6', '31c5463bf001d6e69bf57fc5916c0908'],
+};
+const VOICE_BASE = 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/';
+const voiceJobs = new Map();
+async function voiceFile(e, key, ext, md5) {
+  const fs = require('fs'), crypto = require('crypto');
+  const dir = path.join(app.getPath('userData'), 'voices'), file = path.join(dir, key + ext);
+  const ok = buf => crypto.createHash('md5').update(buf).digest('hex') === md5;
+  try { const b = await fs.promises.readFile(file); if (ok(b)) return b; } catch {}
+  const r = await net.fetch(VOICE_BASE + VOICES[key][0] + key + ext);
+  if (!r.ok) throw new Error(String(r.status));
+  const total = +r.headers.get('content-length') || 0, parts = [], reader = r.body.getReader();
+  let got = 0, last = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    if (total > 1e6 && got - last > 1e6) { last = got; e.sender.send('ttsProgress', Math.round(got / total * 100)); }
+  }
+  const buf = Buffer.concat(parts);
+  if (!ok(buf)) throw new Error('arquivo de voz corrompido'); // não confere com o publicado: descarta
+  await fs.promises.mkdir(dir, { recursive: true });
+  await fs.promises.writeFile(file, buf);
+  return buf;
+}
+ipcMain.handle('ttsVoice', async (e, key) => {
+  if (!Object.hasOwn(VOICES, key)) throw new Error('voz desconhecida');
+  if (!voiceJobs.has(key)) voiceJobs.set(key, (async () => ({
+    config: (await voiceFile(e, key, '.onnx.json', VOICES[key][2])).toString('utf8'),
+    model: await voiceFile(e, key, '.onnx', VOICES[key][1]),
+  }))().finally(() => voiceJobs.delete(key)));
+  return voiceJobs.get(key);
+});
+
 app.setAppUserModelId('io.github.ghmusic');
 app.whenReady().then(() => {
   // Menu (escondido) com Editar: garante Ctrl+C / Ctrl+V / Ctrl+A nos campos.
