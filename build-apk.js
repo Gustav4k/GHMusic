@@ -2,6 +2,7 @@
 const fs = require('fs'), { execSync } = require('child_process');
 fs.mkdirSync('www', { recursive: true });
 for (const f of ['index.html', 'icon.png', 'anthropic.js']) fs.copyFileSync(f, 'www/' + f);
+fs.cpSync('fonts', 'www/fonts', { recursive: true });
 
 // Correção no plugin de mídia: um botão de fone apertado com o app parado abria o serviço sem notificação
 // e o Android fechava o app à força. Agora o serviço cumpre a regra (notificação) e se encerra.

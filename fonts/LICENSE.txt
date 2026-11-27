@@ -1,0 +1,3 @@
+Fontes incluídas no GHMusic (todas sob a SIL Open Font License 1.1, https://openfontlicense.org):
+Fraunces, Space Grotesk, Syne, Inter, JetBrains Mono, Caveat, Bebas Neue, Atkinson Hyperlegible.
+Arquivos tirados dos pacotes @fontsource / @fontsource-variable (subconjunto latino).

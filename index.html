@@ -9,8 +9,42 @@
   :root { --paper:#0b0b0b; --card:#171717; --ink:#ffffff; --dim:#9a9a9a; --line:#2a2a2a; --hot:#ff5a1f; --onhot:#fff;
     --pbg:rgba(28,28,28,.52); --pfg:#ffffff; --pdim:#ffffffa6; --serif:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,sans-serif; --lt:.6s; color-scheme:dark; }
   [data-theme=light] { --paper:#fafafa; --card:#ffffff; --ink:#0b0b0b; --dim:#6b6b6b; --line:#e3e3e3; --pbg:rgba(255,255,255,.55); --pfg:#0b0b0b; --pdim:#00000099; color-scheme:light; }
-  [data-font=sans] { --serif:var(--sans); }
-  [data-font=sans] h1, [data-font=sans] .t, [data-font=sans] .logo { font-weight:800; font-style:normal; letter-spacing:-.02em; }
+  [data-theme=amoled] { --paper:#000; --card:#0e0e0e; --line:#1f1f1f; --pbg:rgba(18,18,18,.6); }
+  [data-theme=midnight] { --paper:#0a0f1f; --card:#131a31; --ink:#eef1ff; --dim:#8f98bd; --line:#232c4a; --pbg:rgba(22,29,56,.55); --pfg:#eef1ff; --pdim:#eef1ffa6; }
+  [data-theme=forest] { --paper:#0c1411; --card:#14211b; --ink:#eaf4ee; --dim:#89a596; --line:#21332a; --pbg:rgba(20,33,27,.55); --pfg:#eaf4ee; --pdim:#eaf4eea6; }
+  [data-theme=sepia] { --paper:#f2e8d5; --card:#fbf4e6; --ink:#2b2117; --dim:#7a6a55; --line:#dfd0b3; --pbg:rgba(251,244,230,.6); --pfg:#2b2117; --pdim:#2b211799; color-scheme:light; }
+  [data-theme=rose] { --paper:#fff3f5; --card:#ffffff; --ink:#2a0f17; --dim:#8d5d69; --line:#f2d4db; --pbg:rgba(255,255,255,.6); --pfg:#2a0f17; --pdim:#2a0f1799; color-scheme:light; }
+  /* Fontes embutidas (licença OFL), funcionam sem internet */
+  @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-italic.woff2) format('woff2'); font-weight:100 900; font-style:italic; font-display:swap; }
+  @font-face { font-family:'Space Grotesk'; src:url(fonts/space-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight:300 700; font-display:swap; }
+  @font-face { font-family:Syne; src:url(fonts/syne-latin-wght-normal.woff2) format('woff2'); font-weight:400 800; font-display:swap; }
+  @font-face { font-family:Inter; src:url(fonts/inter-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:'JetBrains Mono'; src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2'); font-weight:100 800; font-display:swap; }
+  @font-face { font-family:Caveat; src:url(fonts/caveat-latin-wght-normal.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:'Bebas Neue'; src:url(fonts/bebas-neue-latin-400-normal.woff2) format('woff2'); font-display:swap; }
+  @font-face { font-family:Atkinson; src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2'); font-weight:400 500; font-display:swap; }
+  @font-face { font-family:Atkinson; src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2'); font-weight:600 900; font-display:swap; }
+  [data-font=sans] { --serif:"Segoe UI",system-ui,sans-serif; }
+  [data-font=fraunces] { --serif:Fraunces,Georgia,serif; }
+  [data-font=grotesk] { --serif:'Space Grotesk',system-ui,sans-serif; }
+  [data-font=syne] { --serif:Syne,system-ui,sans-serif; }
+  [data-font=bebas] { --serif:'Bebas Neue',Impact,sans-serif; }
+  [data-font=caveat] { --serif:Caveat,cursive; }
+  [data-font=mono] { --serif:'JetBrains Mono',ui-monospace,monospace; }
+  :is([data-font=sans],[data-font=grotesk],[data-font=syne],[data-font=mono]) :is(h1, .t, .logo) { font-weight:800; font-style:normal; letter-spacing:-.02em; }
+  [data-font=bebas] :is(h1, .logo, .rwbig) { font-style:normal; letter-spacing:.01em; }
+  [data-font=bebas] .t { font-family:var(--sans); font-weight:700; }
+  [data-font=caveat] :is(h1, .t, .logo) { font-weight:700; letter-spacing:0; }
+  [data-font=mono] h1 { letter-spacing:-.07em; }
+  [data-body=inter] { --sans:Inter,system-ui,sans-serif; }
+  [data-body=atkinson] { --sans:Atkinson,system-ui,sans-serif; }
+  [data-body=grotesk] { --sans:'Space Grotesk',system-ui,sans-serif; }
+  [data-body=mono] { --sans:'JetBrains Mono',ui-monospace,monospace; }
+  [data-h1=outline] h1 { color:transparent; -webkit-text-stroke:1.5px var(--ink); }
+  [data-h1=outline] h1 em { -webkit-text-stroke-color:var(--hot); }
+  [data-h1=grad] h1 { background:linear-gradient(100deg,var(--ink) 30%,var(--hot)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  [data-h1=grad] h1 em { color:transparent; }
   [data-anim=reduced] { --lt:.25s; }
   [data-anim=off] *, [data-anim=off] *::before, [data-anim=off] *::after { animation:none !important; transition:none !important; }
   * { box-sizing:border-box; margin:0; }
@@ -37,7 +71,27 @@
   nav button { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); padding:6px 0; border-bottom:2px solid transparent; white-space:nowrap; }
   nav button:hover { color:var(--ink); }
   nav button[aria-current=true] { color:var(--ink); border-color:var(--hot); }
-  #setbtn { margin-left:auto; }
+  #bellbtn { margin-left:auto; }
+  #bellbtn[data-n]::before { content:attr(data-n); position:absolute; top:3px; right:2px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--hot); color:var(--onhot); font:800 10px/17px var(--sans); text-align:center; box-shadow:0 0 0 2px var(--paper); }
+  #bellbtn.ring .ic { animation:ring 1.2s ease-in-out 2; transform-origin:50% 10%; }
+  @keyframes ring { 0%,100% { transform:none; } 15% { transform:rotate(14deg); } 30% { transform:rotate(-12deg); } 45% { transform:rotate(8deg); } 60% { transform:rotate(-5deg); } }
+  #notep { position:fixed; z-index:4; top:calc(64px + env(safe-area-inset-top)); right:max(16px,calc(50vw - 640px + 16px)); width:min(400px,calc(100vw - 24px)); max-height:min(70vh,560px); overflow:auto; padding:18px; border-radius:18px;
+    background:var(--card); color:var(--ink); box-shadow:0 30px 80px #000a, 0 0 0 1px var(--line); }
+  .desk #notep { right:160px; }
+  .nhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .nhead h2 { font:400 28px/1 var(--serif); letter-spacing:-.02em; }
+  .nhead button { font-size:12px; font-weight:700; color:var(--hot); }
+  .note { display:grid; grid-template-columns:36px minmax(0,1fr); gap:12px; padding:12px 8px; border-radius:10px; text-align:left; width:100%; position:relative; }
+  .note + .note { border-top:1px solid var(--line); border-radius:0; }
+  .note:hover { background:var(--paper); border-radius:10px; }
+  .note .ni { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:color-mix(in srgb,var(--hot) 16%,transparent); color:var(--hot); }
+  .note .ni .ic { width:18px; height:18px; }
+  .note b { display:block; font-size:14px; }
+  .note p { color:var(--dim); font-size:13px; margin-top:2px; white-space:pre-line; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .note.open p { -webkit-line-clamp:unset; }
+  .note time { display:block; font-size:11px; color:var(--dim); margin-top:4px; }
+  .note.new::after { content:''; position:absolute; top:18px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--hot); }
+  .note .nact { margin-top:8px; }
   /* App de PC (sem a barra de título do Windows): o cabeçalho arrasta a janela e deixa espaço para os botões dela. */
   .desk header { -webkit-app-region:drag; padding-right:150px; min-height:56px; }
   .desk header button, .desk header nav, .desk dialog, .desk footer { -webkit-app-region:no-drag; }
@@ -269,14 +323,14 @@
     -webkit-mask-image:linear-gradient(transparent, #000 14%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 14%, #000 80%, transparent); }
   .lyin { will-change:transform; transition:transform var(--lt) cubic-bezier(.22,1,.36,1); padding:0 8px; }
   .lyin.drag { transition:none; }
-  .lyl { font:800 clamp(24px,3.2vw,44px)/1.18 var(--sans); letter-spacing:-.01em; color:#ffffff59; margin:0 0 .5em; transform-origin:0 50%;
+  .lyl { font:800 calc(clamp(24px,3.2vw,44px) * var(--lys,1))/1.18 var(--sans); letter-spacing:-.01em; color:#ffffff59; margin:0 0 .5em; transform-origin:0 50%;
     transform:scale(.93); transition:transform var(--lt) cubic-bezier(.22,1,.36,1), color var(--lt), filter var(--lt); filter:blur(1.4px); cursor:pointer; }
   .lyl.past { color:#ffffff80; filter:blur(.7px); }
   .lyl.on { transform:scale(1); filter:none; color:#fff; }
   /* linha atual "acende" da esquerda para a direita, acompanhando o tempo */
   [data-anim=full] .lyl.on.fill { color:transparent; background:linear-gradient(90deg,#fff calc(var(--p,0) * 1%), #ffffff73 calc(var(--p,0) * 1% + 8%)); -webkit-background-clip:text; background-clip:text; }
   [data-anim=reduced] .lyl, [data-anim=off] .lyl { filter:none; }
-  .ly.plain .lyl { color:#ffffffd9; filter:none; transform:none; font-size:clamp(20px,2.4vw,32px); cursor:default; }
+  .ly.plain .lyl { color:#ffffffd9; filter:none; transform:none; font-size:calc(clamp(20px,2.4vw,32px) * var(--lys,1)); cursor:default; }
   .ly.plain { overflow-y:auto; cursor:auto; }
   .ly.plain .lyin { transform:none !important; padding-top:30%; padding-bottom:40%; }
   .lymsg { font:700 clamp(20px,2.4vw,30px)/1.3 var(--sans); color:#fffb; padding-top:30%; }
@@ -284,6 +338,154 @@
   .lyad { position:absolute; z-index:1; top:12%; left:8px; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#0008; backdrop-filter:blur(8px); font-size:13px; font-weight:700; color:#fff; }
   .lyad::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--hot); animation:blink 1s ease-in-out infinite alternate; }
   @keyframes blink { to { opacity:.25; } }
+
+  /* ---------- Layouts personalizáveis ---------- */
+  [data-grid=compact] #list.grid { grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr)); gap:24px 16px; }
+  [data-grid=compact] #list.grid .t { font-size:14px; }
+  [data-grid=list] #list.grid { display:flex; flex-direction:column; gap:2px; }
+  [data-grid=list] #list.grid .card { display:grid; grid-template-columns:56px minmax(0,1fr) 40px 40px; column-gap:14px; align-items:center; padding:6px; border-radius:8px; }
+  [data-grid=list] #list.grid .card:hover { background:var(--card); }
+  [data-grid=list] #list.grid .art { grid-row:1/4; grid-column:1; }
+  [data-grid=list] #list.grid :is(.go, .num) { display:none; }
+  [data-grid=list] #list.grid .t { grid-column:2; margin:0; -webkit-line-clamp:1; font-size:15px; }
+  [data-grid=list] #list.grid .a, [data-grid=list] #list.grid .links { grid-column:2; }
+  [data-grid=list] #list.grid :is(.fav, .qadd) { position:static; grid-row:1/4; background:none; color:var(--dim); }
+  [data-grid=list] #list.grid .qadd { grid-column:3; }
+  [data-grid=list] #list.grid .fav { grid-column:4; }
+  [data-grid=list] #list.grid .fav[aria-pressed=true] { color:var(--hot); }
+  [data-bar=dock] footer { left:0; transform:none; width:100%; bottom:0; border-radius:0; padding:10px 28px calc(10px + env(safe-area-inset-bottom)) 14px; box-shadow:0 -1px 0 var(--line); }
+  [data-bar=mini] footer { width:min(600px,calc(100% - 24px)); padding:6px 16px 6px 6px; gap:12px; grid-template-columns:auto minmax(0,1fr) auto auto; }
+  [data-bar=mini] .disc { width:46px; height:46px; }
+  [data-bar=mini] footer :is([data-ctl=shuffle], [data-ctl=repeat], [data-ctl=prev]), [data-bar=mini] .vol { display:none; }
+  [data-bar=mini] footer .playbtn { width:40px; height:40px; }
+  [data-bar=mini] #djorb { bottom:calc(84px + env(safe-area-inset-bottom)); }
+  [data-bar=mini] #djsay { bottom:calc(86px + env(safe-area-inset-bottom)); }
+  [data-bar=mini] #djp { bottom:calc(136px + env(safe-area-inset-bottom)); }
+  [data-corners=sharp] :is(.art, .btn, .field, footer, dialog, .row, .addbox, .notice, .seg, .seg button, #djp, #djsay, .djchips button, #djask input, #notep, .note, .hcount, .hrw, .pill, .achip, .npcover, #ytbox, .rwcard, .rwbtns .btn) { border-radius:0 !important; }
+  [data-covers=round] :is(.art, .npcover) { border-radius:50% !important; }
+  [data-covers=round] .card .art { box-shadow:0 0 0 1px var(--line), 0 10px 26px #0005; }
+  #bgfx { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; display:none; }
+  :is([data-bg=glow], [data-bg=aurora], [data-bg=grain]) #bgfx { display:block; }
+  #bgfx img { position:absolute; left:-20%; top:-20%; width:140%; height:140%; object-fit:cover; filter:blur(90px) saturate(1.6); opacity:0; transition:opacity 1.5s; }
+  [data-bg=glow] #bgfx img.vis { opacity:.34; }
+  [data-bg=aurora] #bgfx::before { content:''; position:absolute; inset:-30%; filter:blur(30px); animation:aurora 22s ease-in-out infinite alternate;
+    background:radial-gradient(40% 35% at 20% 30%, color-mix(in srgb,var(--hot) 34%,transparent), transparent 70%), radial-gradient(35% 30% at 80% 20%, color-mix(in srgb,#4f7cff 26%,transparent), transparent 70%), radial-gradient(45% 40% at 60% 85%, color-mix(in srgb,#b04fff 24%,transparent), transparent 70%); }
+  @keyframes aurora { to { transform:rotate(25deg) scale(1.15) translate(4%,-3%); } }
+  [data-bg=grain] #bgfx::after { content:''; position:absolute; inset:0; opacity:.1; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .swatches input[type=color] { width:30px; height:30px; padding:0; border:2px solid var(--line); border-radius:50%; background:none; cursor:pointer; overflow:hidden; }
+  .swatches input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+  .swatches input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
+  .swatches .cov { background:conic-gradient(#ff5a1f,#ffc21a,#1ed760,#3d8bff,#9b6bff,#ff4f9a,#ff5a1f); }
+  .hrw.soon h2 { font-size:clamp(26px,4.2vw,46px); line-height:1; }
+
+  /* ---------- Home ---------- */
+  .home { display:grid; grid-template-columns:minmax(0,1fr); gap:40px; margin-bottom:40px; }
+  .hcount { position:relative; overflow:hidden; border-radius:24px; padding:30px 32px; background:var(--card); border:1px solid var(--line); isolation:isolate; }
+  .hcount::before { content:''; position:absolute; z-index:-1; right:-90px; top:-140px; width:380px; height:380px; border-radius:50%; background:radial-gradient(closest-side, color-mix(in srgb,var(--hot) 42%,transparent), transparent); animation:floaty 9s ease-in-out infinite alternate; }
+  @keyframes floaty { to { transform:translate(-60px,50px) scale(1.2); } }
+  .hbig { font:400 clamp(40px,7.2vw,88px)/1 var(--serif); letter-spacing:-.03em; margin:12px 0 16px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .hbig em { color:var(--hot); }
+  .hsub { display:flex; flex-wrap:wrap; gap:8px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--paper); border:1px solid var(--line); font-size:13px; font-weight:600; }
+  .pill b { color:var(--hot); }
+  .hrw { position:relative; overflow:hidden; isolation:isolate; border-radius:24px; min-height:210px; padding:28px 32px; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; color:#fff; text-align:left; width:100%; background:#0d0718; }
+  .hrw i { position:absolute; z-index:-1; border-radius:50%; filter:blur(56px); opacity:.8; animation:blob 12s ease-in-out infinite alternate; }
+  .hrw i:nth-child(1) { width:60%; aspect-ratio:1; left:-10%; top:-40%; background:var(--hot); }
+  .hrw i:nth-child(2) { width:50%; aspect-ratio:1; right:-8%; top:-20%; background:#6a4bff; animation-duration:15s; animation-direction:alternate-reverse; }
+  .hrw i:nth-child(3) { width:45%; aspect-ratio:1; left:30%; bottom:-60%; background:#ff2f8e; animation-duration:18s; }
+  @keyframes blob { 50% { transform:translate(12%,18%) scale(1.15); } to { transform:translate(-8%,6%) scale(.9); } }
+  .hrw .kicker { color:#ffffffc0; }
+  .hrw h2 { font:400 clamp(40px,7.5vw,92px)/.9 var(--serif); letter-spacing:-.04em; margin-top:6px; }
+  .hrw p { margin-top:8px; color:#ffffffd0; font-size:14px; }
+  .hrw .go { opacity:1; transform:none; width:58px; height:58px; right:24px; bottom:24px; background:#fff; color:#000; }
+  .hrw.soon { background:var(--card); color:var(--ink); border:1px dashed var(--line); min-height:0; }
+  .hrw.soon i { opacity:.25; }
+  .hrw.soon .kicker, .hrw.soon p { color:var(--dim); }
+  .hold { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .hsec h3 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font:400 30px/1 var(--serif); letter-spacing:-.02em; margin-bottom:16px; }
+  .hsec h3 button { font:700 12px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
+  .hsec h3 button:hover { color:var(--hot); }
+  .hscroll { display:grid; grid-auto-flow:column; grid-auto-columns:156px; gap:18px; overflow-x:auto; padding-bottom:10px; scrollbar-width:thin; }
+  .mini { text-align:left; min-width:0; }
+  .mini .art { border-radius:8px; }
+  .mini .t { font-size:14px; -webkit-line-clamp:1; margin-top:8px; }
+  .mini .a { font-size:12px; }
+  .chips2 { display:flex; flex-wrap:wrap; gap:10px; }
+  .achip { display:flex; align-items:center; gap:10px; padding:6px 18px 6px 6px; border-radius:999px; background:var(--card); border:1px solid var(--line); text-align:left; }
+  .achip:hover { border-color:var(--hot); }
+  .achip .av { width:38px; height:38px; border-radius:50%; overflow:hidden; display:grid; place-items:center; font-weight:800; color:#fff; flex:none; }
+  .achip .av img { width:100%; height:100%; object-fit:cover; }
+  .achip b { display:block; font-size:14px; }
+  .achip small { display:block; color:var(--dim); font-size:11px; }
+
+  /* ---------- Retrospectiva ---------- */
+  #rw { position:fixed; inset:0; z-index:6; background:#07050d; color:#fff; overflow:hidden; font-family:var(--sans); -webkit-user-select:none; user-select:none; }
+  #rw .bars { position:absolute; z-index:3; top:max(14px, env(safe-area-inset-top)); left:16px; right:16px; display:flex; gap:5px; }
+  .desk #rw .bars { top:48px; }
+  #rw .bars i { flex:1; height:3px; border-radius:3px; background:#ffffff38; overflow:hidden; }
+  #rw .bars i::after { content:''; display:block; height:100%; width:calc(var(--p,0) * 100%); background:#fff; }
+  .rwx { position:absolute; z-index:4; top:calc(max(14px, env(safe-area-inset-top)) + 14px); right:10px; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; color:#fff; }
+  .desk .rwx { top:62px; }
+  .rwlogo { position:absolute; z-index:3; top:calc(max(14px, env(safe-area-inset-top)) + 24px); left:20px; font:italic 900 18px var(--serif); opacity:.85; }
+  .desk .rwlogo { top:72px; }
+  .rwlogo span { color:var(--hot); }
+  .rwslide { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; gap:18px; padding:100px 8vw 80px; opacity:0; visibility:hidden; transition:opacity .6s, visibility .6s; overflow:hidden; isolation:isolate; }
+  .rwslide.on { opacity:1; visibility:visible; }
+  .rwbg { position:absolute; inset:0; z-index:-1; background:hsl(var(--h) 60% 8%); }
+  .rwbg i { position:absolute; border-radius:50%; filter:blur(60px); opacity:.75; animation:blob 14s ease-in-out infinite alternate; }
+  .rwbg i:nth-child(1) { width:70vmax; height:70vmax; left:-25vmax; top:-30vmax; background:hsl(var(--h) 90% 50%); }
+  .rwbg i:nth-child(2) { width:55vmax; height:55vmax; right:-20vmax; bottom:-25vmax; background:hsl(calc(var(--h) + 60) 85% 45%); animation-duration:17s; animation-direction:alternate-reverse; }
+  .rwbg i:nth-child(3) { width:35vmax; height:35vmax; left:40%; top:35%; background:hsl(calc(var(--h) - 50) 90% 55%); animation-duration:11s; opacity:.5; }
+  .rwbg::after { content:''; position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 40%, transparent, #0008); }
+  .rwin { display:flex; flex-direction:column; gap:18px; max-width:1000px; width:100%; margin:0 auto; }
+  .rwin > * { opacity:0; transform:translateY(40px) scale(.97); filter:blur(8px); }
+  .rwslide.on .rwin > * { animation:rwup .9s cubic-bezier(.2,.9,.2,1) forwards; animation-delay:calc(var(--i,0) * 160ms + 200ms); }
+  @keyframes rwup { to { opacity:1; transform:none; filter:none; } }
+  [data-anim=off] .rwin > * { opacity:1; transform:none; filter:none; }
+  .rwk { font-size:13px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.8; }
+  .rwbig { font:400 clamp(72px,17vw,240px)/.82 var(--serif); letter-spacing:-.05em; overflow-wrap:anywhere; padding-bottom:.08em; }
+  .rwmid { font:400 clamp(40px,7.5vw,104px)/.92 var(--serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .rwtxt { font-size:clamp(16px,2vw,22px); line-height:1.4; opacity:.88; max-width:36ch; }
+  .rwyear span { display:inline-block; }
+  .rwslide.on .rwyear span { animation:rwdrop 1s cubic-bezier(.2,1.5,.3,1) both; animation-delay:calc(var(--j) * 110ms + 500ms); }
+  @keyframes rwdrop { from { transform:translateY(-110%) rotate(-14deg); opacity:0; } }
+  .rwnum { font-variant-numeric:tabular-nums; }
+  .rwdisc { width:min(44vw,300px); aspect-ratio:1; border-radius:50%; background:repeating-radial-gradient(#0d0d0d 0 2px,#1c1c1c 2px 4px); display:grid; place-items:center; box-shadow:0 30px 80px #0009; animation:spin 7s linear infinite; }
+  .rwdisc img, .rwdisc span { width:44%; aspect-ratio:1; border-radius:50%; object-fit:cover; display:grid; place-items:center; font:900 40px var(--serif); background:var(--hot); }
+  .rwrow { display:flex; align-items:center; gap:clamp(20px,5vw,60px); flex-wrap:wrap; }
+  .rwlist { list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; }
+  .rwlist li { display:grid; grid-template-columns:2em 56px minmax(0,1fr) auto; align-items:center; gap:16px; font-size:clamp(17px,2.3vw,26px); font-weight:700; opacity:0; transform:translateX(-40px); }
+  .rwslide.on .rwlist li { animation:rwside .8s cubic-bezier(.2,.9,.2,1) forwards; animation-delay:calc(var(--j) * 140ms + 600ms); }
+  @keyframes rwside { to { opacity:1; transform:none; } }
+  [data-anim=off] .rwlist li { opacity:1; transform:none; }
+  .rwlist .rn { font:400 1.6em/1 var(--serif); opacity:.6; }
+  .rwlist img, .rwlist .ph { width:100%; height:auto; aspect-ratio:1; border-radius:8px; object-fit:cover; font-size:22px; }
+  .rwlist .nm { min-width:0; }
+  .rwlist .nm span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rwlist .nm small { display:block; font-size:.6em; font-weight:500; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rwlist .v { font-size:.65em; opacity:.75; white-space:nowrap; }
+  .rwbarw { grid-column:3/5; height:5px; border-radius:5px; background:#ffffff22; overflow:hidden; margin-top:-8px; }
+  .rwbarw b { display:block; height:100%; width:0; background:#fff; border-radius:5px; transition:width 1.4s cubic-bezier(.2,.9,.2,1); }
+  .rwslide.on .rwbarw b { width:var(--w); transition-delay:calc(var(--j) * 140ms + 900ms); }
+  .rwclock { --cs:min(70vw,300px); position:relative; width:var(--cs); aspect-ratio:1; flex:none; }
+  .rwclock i { position:absolute; left:50%; bottom:50%; width:7px; margin-left:-3.5px; height:calc(var(--cs) * (.03 + var(--v) * .28)); border-radius:4px; background:#ffffffb0; transform-origin:50% 100%; transform:rotate(calc(var(--h2) * 15deg)) translateY(calc(var(--cs) * -.19)) scaleY(0); transition:transform .9s cubic-bezier(.2,1.3,.3,1); }
+  .rwslide.on .rwclock i { transform:rotate(calc(var(--h2) * 15deg)) translateY(calc(var(--cs) * -.19)) scaleY(1); transition-delay:calc(var(--h2) * 35ms + 500ms); }
+  .rwclock i.pk { background:#fff; box-shadow:0 0 16px #fff; }
+  .rwclock span { position:absolute; inset:34%; border-radius:50%; display:grid; place-items:center; font:400 clamp(24px,4vw,40px) var(--serif); background:#ffffff14; }
+  .rwmonths { display:flex; align-items:flex-end; gap:6px; height:110px; max-width:520px; }
+  .rwmonths div { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; font-size:10px; font-weight:700; opacity:.85; }
+  .rwmonths b { width:100%; border-radius:5px 5px 2px 2px; background:#ffffff90; height:calc(4% + var(--v) * 80%); transform:scaleY(0); transform-origin:bottom; transition:transform .8s cubic-bezier(.2,1.2,.3,1); }
+  .rwmonths .pk b { background:#fff; }
+  .rwslide.on .rwmonths b { transform:none; transition-delay:calc(var(--j) * 60ms + 700ms); }
+  .rwcard { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:26px; border-radius:24px; background:#ffffff14; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 0 0 1px #ffffff26; }
+  .rwcard div small { display:block; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.7; }
+  .rwcard div b { display:block; font:400 clamp(20px,2.8vw,34px)/1.1 var(--serif); margin-top:4px; overflow-wrap:anywhere; }
+  .rwcard .wide { grid-column:1/-1; }
+  .rwbtns { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:2; }
+  .rwbtns .btn { border-color:#fff; color:#fff; }
+  .rwbtns .btn:hover, .rwbtns .btn.hot { background:#fff; color:#000; }
+  .rwtap { position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:1fr 2fr; }
+  .rwhint { position:absolute; z-index:2; bottom:calc(22px + env(safe-area-inset-bottom)); left:0; right:0; text-align:center; font-size:12px; opacity:.6; pointer-events:none; }
 
   @media (max-width:760px) {
     body { padding-bottom:calc(200px + env(safe-area-inset-bottom)); }
@@ -322,7 +524,30 @@
     .npartist { font-size:13px; }
     .ly { grid-row:2; }
     .npfoot { grid-row:3; display:flex; flex-direction:column; gap:8px; }
-    .lyl { font-size:26px; }
+    .lyl { font-size:calc(26px * var(--lys,1)); }
+    [data-grid=compact] #list.grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px 10px; }
+    [data-grid=compact] #list.grid :is(.qadd, .links) { display:none; }
+    [data-grid=compact] #list.grid .fav { width:30px; height:30px; top:4px; right:4px; }
+    [data-bar=dock] footer { border-radius:18px 18px 0 0; }
+    [data-bar=mini] body { padding-bottom:calc(120px + env(safe-area-inset-bottom)); }
+    [data-bar=mini] footer { border-radius:999px; }
+    [data-bar=mini] .btns { grid-column:auto; }
+    [data-bar=mini] .side { grid-row:auto; grid-column:auto; }
+    [data-bar=mini] #djorb { bottom:calc(86px + env(safe-area-inset-bottom)); }
+    [data-bar=mini] #djsay { bottom:calc(88px + env(safe-area-inset-bottom)); }
+    [data-bar=mini] #djp { bottom:calc(132px + env(safe-area-inset-bottom)); }
+    #notep { top:calc(58px + env(safe-area-inset-top)); right:12px; }
+    .home { gap:28px; }
+    .hcount, .hrw { padding:22px 20px; border-radius:18px; }
+    .hrw { min-height:180px; padding-right:84px; }
+    .hrw h2 { font-size:clamp(38px,10.5vw,60px); }
+    .hrw .go { width:50px; height:50px; right:18px; bottom:18px; }
+    .hrw.soon { padding-right:20px; }
+    .hbig { font-size:clamp(38px,11vw,60px); }
+    .hscroll { grid-auto-columns:128px; gap:12px; }
+    .rwslide { padding:84px 24px 64px; }
+    .rwlist li { grid-template-columns:1.6em 44px minmax(0,1fr) auto; gap:10px; }
+    .rwcard { grid-template-columns:1fr 1fr; padding:20px; }
   }
   @media (min-width:761px) { .nphead { display:flex; flex-direction:column; gap:14px; } .npfoot { display:flex; flex-direction:column; gap:10px; } }
 </style>
@@ -331,7 +556,8 @@
 <header>
   <div class="logo">GH<span>Music</span></div>
   <nav aria-label="Menu">
-    <button data-view="home" data-i18n="navHome" aria-current="true"></button>
+    <button data-view="home" data-i18n="navStart" aria-current="true"></button>
+    <button data-view="trend" data-i18n="navHome"></button>
     <button data-view="search" data-i18n="navSearch"></button>
     <button data-view="playlists" data-i18n="navPlaylists"></button>
     <button data-view="queue" data-i18n="navQueue"></button>
@@ -339,8 +565,15 @@
     <button data-view="local" data-i18n="navLocal"></button>
     <button data-view="favs" data-i18n="navFavs"></button>
   </nav>
+  <button class="ib" id="bellbtn" data-i18n-al="notes" data-icon="bell" aria-expanded="false"></button>
   <button class="ib" id="setbtn" data-i18n-al="settings" data-icon="gear"></button>
 </header>
+<div id="bgfx" aria-hidden="true"><img alt=""></div>
+<section id="notep" hidden aria-labelledby="notet">
+  <div class="nhead"><h2 id="notet" data-i18n="notes"></h2><button id="noteall" data-i18n="notesRead"></button></div>
+  <div id="notelist" role="list"></div>
+</section>
+<section id="rw" hidden role="dialog" aria-modal="true" aria-labelledby="rwt"></section>
 
 <dialog id="settings" aria-labelledby="sett">
   <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
@@ -492,6 +725,10 @@ const ICONS = {
   key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/>',
   spark: '<path class="f" d="M11 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/><path class="f" d="M18.5 15c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z"/>',
   phone: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 18h3"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8c.3.4 0 .9-.4.9H4.8c-.4 0-.7-.5-.4-.9z"/><path d="M10 20.8a2.2 2.2 0 0 0 4 0"/>',
+  flame: '<path d="M12 21c-3.6 0-6.2-2.5-6.2-6 0-3.2 2.4-5.4 3.6-7.8.4 1.6 1.3 2.6 2.4 3.1.2-3 1.6-5.4 3.6-7.3.3 3.3 3 5.7 3 10 0 4.2-2.8 8-6.4 8z"/>',
+  gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12M12 8C10.8 4.5 7.5 4 7 6c-.4 1.6 2.5 2 5 2zm0 0c1.2-3.5 4.5-4 5-2 .4 1.6-2.5 2-5 2z"/>',
+  share: '<circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.8" r="2.6"/><circle cx="17.5" cy="18.2" r="2.6"/><path d="m8.3 10.8 6.9-3.8M8.3 13.2l6.9 3.8"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
@@ -508,6 +745,17 @@ const I18N = {
     djDna: 'Seu DNA musical: {0}.', djDnaHour: 'Você ouve mais de {0}.', djDnaSkip: 'Costuma pular: {0}.', djDnaEmpty: 'Ainda estou aprendendo seu gosto: ouça algumas músicas.', djClaude: 'Com Claude Haiku 5.5', djLocal: 'Aprendendo neste aparelho',
     sDj: 'DJ com IA', sDjOn: 'Ativar o DJ', sDjOnHint: 'Um símbolo ✦ no canto da tela abre o DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sem chave, o DJ aprende com o que você ouve neste aparelho. Com uma chave da Anthropic, o Claude Haiku 5.5 escolhe e comenta como um DJ de rádio. A chave fica só neste aparelho.', sDjKeyPh: 'Chave da API da Anthropic (sk-ant-…)', djKeySaved: 'Chave salva', djKeyBad: 'Essa não parece uma chave da Anthropic (sk-ant-…)', sDjVoice: 'Voz do DJ', sDjVoiceHint: 'O DJ fala a apresentação do set',
     otherApp: 'Pausado: outro app começou a tocar', updInstalling: 'Instalando… o GHMusic vai reabrir atualizado.', updInstallingA: 'Instalando… o GHMusic vai fechar; abra de novo e ele já estará atualizado.', updPerm: 'Permita “Instalar apps” para o GHMusic, volte e toque em Baixar e instalar de novo.', sAutoUpd: 'Atualizar sozinho', sAutoUpdHint: 'Instala cada versão nova assim que sair, sem perguntar',
+    navStart: 'Home', notes: 'Notificações', notesRead: 'Marcar como lidas', notesEmpty: 'Nada por aqui ainda. Avisos de atualização, conquistas e a sua Retrospectiva aparecem aqui.',
+    nUpd: 'Versão {0} disponível', nUpdB: 'Toque para ver as novidades e instalar.', nUpdated: 'GHMusic atualizado para a versão {0}', nUpdatedB: 'Toque para ver o que mudou.', nRw: 'Sua Retrospectiva {0} chegou', nRwB: 'Veja o que você mais ouviu no ano, com animação.', nMile: 'Você já ouviu {0} de música', nMileB: 'Seu contador está na Home.', nStreak: '{0} dias seguidos ouvindo música', nStreakB: 'Volte amanhã para manter a sequência.',
+    agoNow: 'agora', agoMin: 'há {0} min', agoH: 'há {0} h', agoD: 'há {0} d',
+    uMin1: 'minuto', uMin: 'minutos', uHour1: 'hora', uHour: 'horas', uDay1: 'dia', uDay: 'dias', uYear1: 'ano', uYear: 'anos', and: ' e ',
+    hTime: 'Tempo ouvindo música no GHMusic', hTotalMin: '{0} minutos no total', hStreak: '{0} dias seguidos', hYear: 'Em {0}: {1}', hToday: 'Hoje: {0}', hRecent: 'Ouvidas recentemente', hArtists: 'Seus artistas', hArtistsHint: 'Toque para uma rádio do artista', hTrend: 'Em alta agora', hAll: 'Ver tudo', hEmpty: 'Toque numa música e o contador começa.', hRadio: 'Rádio de {0}',
+    rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver agora', rwLive: 'Seu ano em música. Atualiza até 31 de dezembro.', rwSoon: 'Sua Retrospectiva {0} chega em {1} dias', rwSoonB: 'Continue ouvindo: ela conta tudo o que você ouvir até lá.', rwPast: 'Anteriores',
+    rwHi: 'Seu ano em música', rwHeard: 'Neste ano você ouviu', rwMinutes: 'minutos de música', rwAlbums: 'É como ouvir {0} álbuns inteiros, em {1} dias diferentes.', rwTopA: 'Seu artista do ano', rwWith: '{0} juntos', rwTop5A: 'Quem mais tocou para você', rwTopS: 'Suas músicas do ano', rwTimes: '{0}×', rwHourT: 'Você é da {0}', rwPeak: 'Seu horário de pico é às {0}h.', rwMonth: 'Seu mês mais musical: {0}.', rwDj: 'O DJ GH montou {0} sets para você.', rwNoDj: 'Ano que vem, deixe o DJ ✦ montar sets para você.', rwVariety: 'Você passeou por', rwArtistsN: '{0} artistas', rwSongsN: '{0} músicas', rwLib: '{0} favoritas e {1} playlists na sua coleção.',
+    rwSummary: 'Seu {0} em resumo', rwSave: 'Salvar como playlist', rwShare: 'Compartilhar', rwAgain: 'Ver de novo', rwSaved: 'Playlist “{0}” criada', rwPlName: 'Top {0} · Retrospectiva', rwShareTxt: 'Minha Retrospectiva {0} no GHMusic: {1} de música. Artista do ano: {2}.', rwCopied: 'Copiado para a área de transferência', rwThin: 'Ainda há pouco para contar. Ouça mais e volte: a Retrospectiva {0} se atualiza até 31 de dezembro.', rwFromLib: 'Com base na sua coleção', rwTap: 'Toque para avançar', rwNone: '—', rwP0: 'madrugada', rwP1: 'manhã', rwP2: 'tarde', rwP3: 'noite', rwMinShort: 'min', rwSongOfYear: 'Música do ano', rwTopArtistS: 'Artista do ano', rwHours: 'Horário de pico', rwListened: 'Tempo ouvindo',
+    sLayout: 'Layout', sGrid: 'Listas de músicas', grBig: 'Grade', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra do player', barFloat: 'Flutuante', barDock: 'Fixa', barMini: 'Mini', sCorners: 'Cantos', cnRound: 'Arredondados', cnSharp: 'Retos', sCovers: 'Capas', cvSquare: 'Quadradas', cvRound: 'Discos', sBg: 'Fundo', bgPlain: 'Liso', bgGlow: 'Cor da capa', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo dos títulos', h1Solid: 'Cheio', h1Outline: 'Contorno', h1Grad: 'Degradê',
+    sBody: 'Fonte do texto', bSystem: 'Sistema', bInter: 'Inter', bAtk: 'Alta legibilidade', fFraunces: 'Elegante', fGrotesk: 'Geométrica', fBebas: 'Impacto', fSyne: 'Artística', fCaveat: 'À mão', fMono: 'Máquina', sLySize: 'Tamanho da letra', szXL: 'GG', sPresets: 'Estilos prontos', sPresetsHint: 'Um toque muda tudo; depois ajuste o que quiser', prClassic: 'Clássico', prVinyl: 'Vinil', prNeon: 'Neon', prBrutal: 'Brutal', prMinimal: 'Mínimo', prForest: 'Floresta', sReset: 'Restaurar aparência',
+    accCover: 'Cor da capa', accCustom: 'Escolher cor', thAmoled: 'Preto total', thMidnight: 'Meia-noite', thForest: 'Floresta', thSepia: 'Sépia', thRose: 'Rosé', sHomeSec: 'Na Home', sHomeRecent: 'Ouvidas recentemente', sHomeArtists: 'Seus artistas', sHomeTrend: 'Em alta', sNotes: 'Notificações', sNoteMile: 'Conquistas', sNoteMileHint: 'Avisos de minutos ouvidos e dias seguidos',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
@@ -558,6 +806,17 @@ const I18N = {
     djDna: 'Your music DNA: {0}.', djDnaHour: 'You listen most in {0}.', djDnaSkip: 'You often skip: {0}.', djDnaEmpty: 'Still learning your taste: play a few songs.', djClaude: 'With Claude Haiku 5.5', djLocal: 'Learning on this device',
     sDj: 'AI DJ', sDjOn: 'Turn on the DJ', sDjOnHint: 'A small ✦ in the corner opens the DJ', sDjKey: 'Claude (optional)', sDjKeyHint: 'Without a key, the DJ learns from what you play on this device. With an Anthropic key, Claude Haiku 5.5 picks and hosts like a radio DJ. The key stays on this device.', sDjKeyPh: 'Anthropic API key (sk-ant-…)', djKeySaved: 'Key saved', djKeyBad: 'That doesn’t look like an Anthropic key (sk-ant-…)', sDjVoice: 'DJ voice', sDjVoiceHint: 'The DJ speaks the set intro',
     otherApp: 'Paused: another app started playing', updInstalling: 'Installing… GHMusic will reopen updated.', updInstallingA: 'Installing… GHMusic will close; open it again and it’s updated.', updPerm: 'Allow “Install apps” for GHMusic, come back and tap Download and install again.', sAutoUpd: 'Update by itself', sAutoUpdHint: 'Installs each new version as soon as it’s out, without asking',
+    navStart: 'Home', notes: 'Notifications', notesRead: 'Mark all read', notesEmpty: 'Nothing here yet. Update notices, milestones and your Retrospective show up here.',
+    nUpd: 'Version {0} available', nUpdB: 'Tap to see what’s new and install.', nUpdated: 'GHMusic updated to version {0}', nUpdatedB: 'Tap to see what changed.', nRw: 'Your Retrospective {0} is here', nRwB: 'See what you played most this year, animated.', nMile: 'You’ve listened to {0} of music', nMileB: 'Your counter is on Home.', nStreak: '{0} days in a row listening', nStreakB: 'Come back tomorrow to keep the streak.',
+    agoNow: 'now', agoMin: '{0} min ago', agoH: '{0} h ago', agoD: '{0} d ago',
+    uMin1: 'minute', uMin: 'minutes', uHour1: 'hour', uHour: 'hours', uDay1: 'day', uDay: 'days', uYear1: 'year', uYear: 'years', and: ' and ',
+    hTime: 'Time listening on GHMusic', hTotalMin: '{0} minutes in total', hStreak: '{0} days in a row', hYear: 'In {0}: {1}', hToday: 'Today: {0}', hRecent: 'Recently played', hArtists: 'Your artists', hArtistsHint: 'Tap for an artist radio', hTrend: 'Trending now', hAll: 'See all', hEmpty: 'Play a song and the counter starts.', hRadio: '{0} radio',
+    rwTitle: 'Retrospective {0}', rwOpen: 'Watch now', rwLive: 'Your year in music. Updates until December 31.', rwSoon: 'Your Retrospective {0} arrives in {1} days', rwSoonB: 'Keep listening: it counts everything until then.', rwPast: 'Past years',
+    rwHi: 'Your year in music', rwHeard: 'This year you listened to', rwMinutes: 'minutes of music', rwAlbums: 'That’s like {0} full albums, across {1} different days.', rwTopA: 'Your artist of the year', rwWith: '{0} together', rwTop5A: 'Who played for you the most', rwTopS: 'Your songs of the year', rwTimes: '{0}×', rwHourT: 'You’re {0}', rwPeak: 'Your peak hour is {0}:00.', rwMonth: 'Your most musical month: {0}.', rwDj: 'DJ GH built {0} sets for you.', rwNoDj: 'Next year, let the ✦ DJ build sets for you.', rwVariety: 'You wandered through', rwArtistsN: '{0} artists', rwSongsN: '{0} songs', rwLib: '{0} liked songs and {1} playlists in your collection.',
+    rwSummary: 'Your {0} in a nutshell', rwSave: 'Save as playlist', rwShare: 'Share', rwAgain: 'Watch again', rwSaved: 'Playlist “{0}” created', rwPlName: 'Top {0} · Retrospective', rwShareTxt: 'My GHMusic Retrospective {0}: {1} of music. Artist of the year: {2}.', rwCopied: 'Copied to the clipboard', rwThin: 'Not much to tell yet. Listen more and come back: Retrospective {0} updates until December 31.', rwFromLib: 'Based on your collection', rwTap: 'Tap to continue', rwNone: '—', rwP0: 'a night owl', rwP1: 'a morning person', rwP2: 'an afternoon listener', rwP3: 'an evening listener', rwMinShort: 'min', rwSongOfYear: 'Song of the year', rwTopArtistS: 'Artist of the year', rwHours: 'Peak hour', rwListened: 'Time listening',
+    sLayout: 'Layout', sGrid: 'Song lists', grBig: 'Grid', grCompact: 'Compact', grList: 'List', sBar: 'Player bar', barFloat: 'Floating', barDock: 'Docked', barMini: 'Mini', sCorners: 'Corners', cnRound: 'Rounded', cnSharp: 'Sharp', sCovers: 'Covers', cvSquare: 'Square', cvRound: 'Records', sBg: 'Background', bgPlain: 'Plain', bgGlow: 'Cover color', bgAurora: 'Aurora', bgGrain: 'Grain', sH1: 'Title style', h1Solid: 'Solid', h1Outline: 'Outline', h1Grad: 'Gradient',
+    sBody: 'Text font', bSystem: 'System', bInter: 'Inter', bAtk: 'High legibility', fFraunces: 'Elegant', fGrotesk: 'Geometric', fBebas: 'Impact', fSyne: 'Artsy', fCaveat: 'Handwritten', fMono: 'Typewriter', sLySize: 'Lyrics size', szXL: 'XL', sPresets: 'Ready-made styles', sPresetsHint: 'One tap changes everything; then tweak what you like', prClassic: 'Classic', prVinyl: 'Vinyl', prNeon: 'Neon', prBrutal: 'Brutal', prMinimal: 'Minimal', prForest: 'Forest', sReset: 'Reset appearance',
+    accCover: 'Cover color', accCustom: 'Pick a color', thAmoled: 'Pure black', thMidnight: 'Midnight', thForest: 'Forest', thSepia: 'Sepia', thRose: 'Rosé', sHomeSec: 'On Home', sHomeRecent: 'Recently played', sHomeArtists: 'Your artists', sHomeTrend: 'Trending', sNotes: 'Notifications', sNoteMile: 'Milestones', sNoteMileHint: 'Notices for minutes listened and day streaks',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
     settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
@@ -608,6 +867,17 @@ const I18N = {
     djDna: 'Tu ADN musical: {0}.', djDnaHour: 'Escuchas más por la {0}.', djDnaSkip: 'Sueles saltar: {0}.', djDnaEmpty: 'Aún aprendo tu gusto: escucha algunas canciones.', djClaude: 'Con Claude Haiku 5.5', djLocal: 'Aprendiendo en este dispositivo',
     sDj: 'DJ con IA', sDjOn: 'Activar el DJ', sDjOnHint: 'Un símbolo ✦ en la esquina abre el DJ', sDjKey: 'Claude (opcional)', sDjKeyHint: 'Sin clave, el DJ aprende de lo que escuchas en este dispositivo. Con una clave de Anthropic, Claude Haiku 5.5 elige y presenta como un DJ de radio. La clave queda solo en este dispositivo.', sDjKeyPh: 'Clave de API de Anthropic (sk-ant-…)', djKeySaved: 'Clave guardada', djKeyBad: 'Eso no parece una clave de Anthropic (sk-ant-…)', sDjVoice: 'Voz del DJ', sDjVoiceHint: 'El DJ habla la presentación del set',
     otherApp: 'En pausa: otra app empezó a sonar', updInstalling: 'Instalando… GHMusic se abrirá actualizado.', updInstallingA: 'Instalando… GHMusic se cerrará; ábrelo de nuevo y ya estará actualizado.', updPerm: 'Permite “Instalar apps” para GHMusic, vuelve y toca Descargar e instalar otra vez.', sAutoUpd: 'Actualizar solo', sAutoUpdHint: 'Instala cada versión nueva en cuanto sale, sin preguntar',
+    navStart: 'Inicio', notes: 'Notificaciones', notesRead: 'Marcar como leídas', notesEmpty: 'Nada por aquí todavía. Los avisos de actualización, los logros y tu Retrospectiva aparecen aquí.',
+    nUpd: 'Versión {0} disponible', nUpdB: 'Toca para ver las novedades e instalar.', nUpdated: 'GHMusic actualizado a la versión {0}', nUpdatedB: 'Toca para ver qué cambió.', nRw: 'Llegó tu Retrospectiva {0}', nRwB: 'Mira lo que más escuchaste en el año, con animación.', nMile: 'Ya escuchaste {0} de música', nMileB: 'Tu contador está en Inicio.', nStreak: '{0} días seguidos escuchando música', nStreakB: 'Vuelve mañana para mantener la racha.',
+    agoNow: 'ahora', agoMin: 'hace {0} min', agoH: 'hace {0} h', agoD: 'hace {0} d',
+    uMin1: 'minuto', uMin: 'minutos', uHour1: 'hora', uHour: 'horas', uDay1: 'día', uDay: 'días', uYear1: 'año', uYear: 'años', and: ' y ',
+    hTime: 'Tiempo escuchando música en GHMusic', hTotalMin: '{0} minutos en total', hStreak: '{0} días seguidos', hYear: 'En {0}: {1}', hToday: 'Hoy: {0}', hRecent: 'Escuchadas recientemente', hArtists: 'Tus artistas', hArtistsHint: 'Toca para una radio del artista', hTrend: 'Tendencias ahora', hAll: 'Ver todo', hEmpty: 'Pon una canción y el contador empieza.', hRadio: 'Radio de {0}',
+    rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver ahora', rwLive: 'Tu año en música. Se actualiza hasta el 31 de diciembre.', rwSoon: 'Tu Retrospectiva {0} llega en {1} días', rwSoonB: 'Sigue escuchando: cuenta todo lo que escuches hasta entonces.', rwPast: 'Anteriores',
+    rwHi: 'Tu año en música', rwHeard: 'Este año escuchaste', rwMinutes: 'minutos de música', rwAlbums: 'Es como escuchar {0} álbumes enteros, en {1} días distintos.', rwTopA: 'Tu artista del año', rwWith: '{0} juntos', rwTop5A: 'Quién más sonó para ti', rwTopS: 'Tus canciones del año', rwTimes: '{0}×', rwHourT: 'Eres de la {0}', rwPeak: 'Tu hora pico es a las {0}h.', rwMonth: 'Tu mes más musical: {0}.', rwDj: 'El DJ GH armó {0} sets para ti.', rwNoDj: 'El próximo año, deja que el DJ ✦ arme sets para ti.', rwVariety: 'Paseaste por', rwArtistsN: '{0} artistas', rwSongsN: '{0} canciones', rwLib: '{0} favoritas y {1} playlists en tu colección.',
+    rwSummary: 'Tu {0} en resumen', rwSave: 'Guardar como playlist', rwShare: 'Compartir', rwAgain: 'Ver de nuevo', rwSaved: 'Playlist “{0}” creada', rwPlName: 'Top {0} · Retrospectiva', rwShareTxt: 'Mi Retrospectiva {0} en GHMusic: {1} de música. Artista del año: {2}.', rwCopied: 'Copiado al portapapeles', rwThin: 'Aún hay poco que contar. Escucha más y vuelve: la Retrospectiva {0} se actualiza hasta el 31 de diciembre.', rwFromLib: 'Según tu colección', rwTap: 'Toca para avanzar', rwNone: '—', rwP0: 'madrugada', rwP1: 'mañana', rwP2: 'tarde', rwP3: 'noche', rwMinShort: 'min', rwSongOfYear: 'Canción del año', rwTopArtistS: 'Artista del año', rwHours: 'Hora pico', rwListened: 'Tiempo escuchando',
+    sLayout: 'Diseño', sGrid: 'Listas de canciones', grBig: 'Cuadrícula', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra del reproductor', barFloat: 'Flotante', barDock: 'Fija', barMini: 'Mini', sCorners: 'Esquinas', cnRound: 'Redondeadas', cnSharp: 'Rectas', sCovers: 'Portadas', cvSquare: 'Cuadradas', cvRound: 'Discos', sBg: 'Fondo', bgPlain: 'Liso', bgGlow: 'Color de la portada', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo de los títulos', h1Solid: 'Lleno', h1Outline: 'Contorno', h1Grad: 'Degradado',
+    sBody: 'Fuente del texto', bSystem: 'Sistema', bInter: 'Inter', bAtk: 'Alta legibilidad', fFraunces: 'Elegante', fGrotesk: 'Geométrica', fBebas: 'Impacto', fSyne: 'Artística', fCaveat: 'A mano', fMono: 'Máquina', sLySize: 'Tamaño de la letra', szXL: 'XL', sPresets: 'Estilos listos', sPresetsHint: 'Un toque lo cambia todo; luego ajusta lo que quieras', prClassic: 'Clásico', prVinyl: 'Vinilo', prNeon: 'Neón', prBrutal: 'Brutal', prMinimal: 'Mínimo', prForest: 'Bosque', sReset: 'Restaurar apariencia',
+    accCover: 'Color de la portada', accCustom: 'Elegir color', thAmoled: 'Negro total', thMidnight: 'Medianoche', thForest: 'Bosque', thSepia: 'Sepia', thRose: 'Rosé', sHomeSec: 'En Inicio', sHomeRecent: 'Escuchadas recientemente', sHomeArtists: 'Tus artistas', sHomeTrend: 'Tendencias', sNotes: 'Notificaciones', sNoteMile: 'Logros', sNoteMileHint: 'Avisos de minutos escuchados y días seguidos',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
@@ -651,21 +921,39 @@ const I18N = {
 console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Object.keys(I18N.es).length === Object.keys(I18N.pt).length, 'i18n: faltam traduções');
 
 // ---------- Configurações ----------
-const ACCENTS = [['#ff5a1f', '#fff'], ['#1ed760', '#000'], ['#3d8bff', '#fff'], ['#ff4f9a', '#fff'], ['#9b6bff', '#fff'], ['#ffc21a', '#000'], ['#ff3b3b', '#fff'], ['#ffffff', '#000']];
-const SET_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', size: 'm', anim: 'full', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false };
+const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
+const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm' };
+const SET_DEF = { ...LOOK_DEF, autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
+// Estilos prontos: combinam tema, fontes e layout de uma vez
+const PRESETS = {
+  prClassic: {},
+  prVinyl: { theme: 'sepia', accent: '#c2410c', font: 'fraunces', covers: 'round', bg: 'grain', h1: 'solid' },
+  prNeon: { theme: 'midnight', accent: '#ff4f9a', font: 'syne', body: 'grotesk', bg: 'aurora', h1: 'grad' },
+  prBrutal: { theme: 'light', accent: '#ff3b3b', font: 'bebas', body: 'mono', corners: 'sharp', grid: 'list', bar: 'dock', h1: 'outline' },
+  prMinimal: { theme: 'amoled', accent: '#ffffff', font: 'sans', body: 'inter', grid: 'compact', bar: 'mini', bg: 'plain' },
+  prForest: { theme: 'forest', accent: '#a3e635', font: 'grotesk', bg: 'glow', covers: 'round' },
+};
 let set = { ...SET_DEF, ...JSON.parse(localStorage.getItem('ghm-set') || '{}') };
 if (!localStorage.getItem('ghm-set')) set.lang = /^es/.test(navigator.language) ? 'es' : /^en/.test(navigator.language) ? 'en' : 'pt';
 const T = (k, ...a) => { let s = (I18N[set.lang] || I18N.pt)[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const LIGHT = ['light', 'sepia', 'rose'];
+const isLight = () => LIGHT.includes(document.documentElement.dataset.theme);
+// texto sobre a cor de destaque: preto em cores claras, branco nas escuras
+const onColor = hex => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .4 ? '#000' : '#fff'; };
+console.assert(onColor('#ffffff') === '#000' && onColor('#ff5a1f') === '#fff' && onColor('#a3e635') === '#000', 'onColor');
+let coverHot = ''; // cor tirada da capa (opção "Cor da capa")
 function applySettings() {
   const h = document.documentElement;
   h.dataset.theme = set.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : set.theme;
-  h.dataset.font = set.font; h.dataset.anim = set.anim;
-  h.style.setProperty('--hot', set.accent);
-  h.style.setProperty('--onhot', (ACCENTS.find(a => a[0] === set.accent) || ACCENTS[0])[1]);
-  h.style.zoom = { s: .9, m: 1, l: 1.12 }[set.size] || 1;
+  for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1']) h.dataset[k] = set[k];
+  const hot = set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f';
+  h.style.setProperty('--hot', hot);
+  h.style.setProperty('--onhot', onColor(hot));
+  h.style.setProperty('--lys', { s: .82, m: 1, l: 1.2, xl: 1.4 }[set.ly] || 1);
+  h.style.zoom = { s: .9, m: 1, l: 1.12, xl: 1.25 }[set.size] || 1;
   h.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[set.lang];
-  if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(h.dataset.theme === 'light' && !h.classList.contains('npopen')); }
+  if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(isLight() && !h.classList.contains('npopen')); }
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = T(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
   document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = T(e.dataset.i18nPh));
@@ -1208,7 +1496,8 @@ function show(v) {
   $('head').hidden = v === 'pl'; $('top').replaceChildren();
   const bar = $('bar'); bar.innerHTML = '';
   window.scrollTo(0, 0);
-  if (v === 'home') { setTitle('tHome'); load('/tracks/trending', 'noTrend'); }
+  if (v === 'home') showHome();
+  if (v === 'trend') { setTitle('tHome'); load('/tracks/trending', 'noTrend'); }
   if (v === 'search') {
     setTitle('tSearch');
     bar.innerHTML = `<input type="search" id="q" placeholder="${T('searchPh')}" aria-label="${T('navSearch')}">`;
@@ -1451,11 +1740,12 @@ function paintNow() {
   const cv = coverOf(t);
   $('ncover').src = cv; $('ncover').style.visibility = cv ? '' : 'hidden';
   $('nptitle').textContent = t.title; $('npartist').textContent = t.artist;
-  if (cv) { $('npcover').src = cv; setNpBg(cv); } else $('npcover').removeAttribute('src');
+  if (cv) { $('npcover').src = cv; setNpBg(cv); coverLook(); } else $('npcover').removeAttribute('src');
   const nf = $('nfav'); nf._t = t; favBtn(nf, t);
 }
 async function start(i, byUser) {
   if (!queue.length) return;
+  statReset();
   logListen(false);
   idx = (i + queue.length) % queue.length;
   const t = queue[idx], seq = ++playSeq;
@@ -1538,7 +1828,8 @@ let adShown = false;
 const tick = () => {
   const ad = ytInAd();
   if (ad !== adShown) { adShown = ad; const t = queue[idx]; if (t) $('nartist').textContent = ad ? `${t.artist} · ${T('adShort')}` : t.artist; }
-  const c = curTime(), d = curDur(); $('cur').textContent = fmt(c); $('dur').textContent = fmt(d); if (d) $('seek').value = c / d * 100; };
+  const c = curTime(), d = curDur(); $('cur').textContent = fmt(c); $('dur').textContent = fmt(d); if (d) $('seek').value = c / d * 100;
+  if (Date.now() - (stLast?.w || 0) > 5000) statTick(); }; // eventos do player chegam mesmo com o app em segundo plano
 
 // Vídeo escondido por padrão; o botão de vídeo mostra/esconde e a escolha fica salva.
 const setVid = on => { $('ytbox').classList.toggle('off', !on); $('vidbtn').setAttribute('aria-pressed', on); localStorage.setItem('ghm-vid', on ? '1' : ''); };
@@ -1833,7 +2124,7 @@ function openNp() {
 function closeNp(fromHistory) {
   const np = $('np');
   np.classList.remove('open');
-  document.documentElement.classList.remove('npopen'); window.ghm?.titleBar?.(document.documentElement.dataset.theme === 'light');
+  document.documentElement.classList.remove('npopen'); window.ghm?.titleBar?.(isLight());
   setTimeout(() => { if (!np.classList.contains('open')) np.hidden = true; }, 460);
   if (!fromHistory && history.state?.np) history.back();
 }
@@ -1989,6 +2280,7 @@ async function djSet(kind, ask, how) {
   if (how === 'queue' && idx >= 0) { upNext.push(...res.tracks); if (view === 'queue') show('queue'); }
   else { queue = res.tracks; start(0, false); }
   $('djorb').classList.add('live');
+  (stats.y[new Date().getFullYear()] ||= newYear()).dj++; statDirty = true;
   djTalk(res.say);
 }
 // DJ contínuo: quando a fila chega na última música, o próximo bloco já vem sendo preparado.
@@ -2030,6 +2322,440 @@ document.addEventListener('pointerdown', e => { if (!$('djp').hidden && !e.targe
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('djp').hidden = true; });
 applyDj();
 
+// ---------- Tempo ouvido ----------
+// Conta o tempo em que a música realmente tocou (pelo relógio do player, não do sistema): base do contador da Home e da Retrospectiva.
+const newYear = () => ({ s: 0, n: 0, a: {}, k: {}, m: Array(12).fill(0), h: Array(24).fill(0), d: {}, dj: 0 });
+const dayKey = d => String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+const slim = t => { const o = { ...t }; delete o.ytTry; for (const k of ['cover', 'src']) if (/^blob:/.test(o[k] || '')) delete o[k]; return o; };
+const locale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es-ES' }[set.lang]);
+function loadStats() {
+  try { const s = JSON.parse(localStorage.getItem('ghm-stats') || 'null'); if (s && typeof s.total === 'number' && s.y && typeof s.y === 'object') return s; } catch {}
+  const s = { total: 0, y: {} }; // primeira vez: aproveita o histórico que o DJ já guardava
+  for (const x of hist) {
+    const d = new Date(x.at), y = s.y[d.getFullYear()] ||= newYear(), secs = Math.max(0, Math.min(+x.secs || 0, 3600)), dk = dayKey(d);
+    s.total += secs; y.s += secs; y.m[d.getMonth()] += secs; y.h[d.getHours()] += secs; y.d[dk] = (y.d[dk] || 0) + secs;
+    const a = firstArtist(x.artist); if (a) y.a[a] = (y.a[a] || 0) + secs;
+    const k = y.k[x.id] ||= { t: { id: x.id, title: x.title, artist: x.artist, partial: true }, s: 0, n: 0 };
+    k.s += secs; if (secs >= 30) { k.n++; y.n++; }
+  }
+  return s;
+}
+let stats = loadStats(), statDirty = true, stLast = null, stSess = 0, stCounted = false;
+stats.y[new Date().getFullYear()] ||= newYear();
+const saveStats = () => { if (!statDirty) return; statDirty = false; try { localStorage.setItem('ghm-stats', JSON.stringify(stats)); } catch {} };
+function addListen(t, secs) {
+  const now = new Date(), y = stats.y[now.getFullYear()] ||= newYear(), dk = dayKey(now), newDay = !y.d[dk];
+  stats.total += secs; y.s += secs; y.m[now.getMonth()] += secs; y.h[now.getHours()] += secs; y.d[dk] = (y.d[dk] || 0) + secs;
+  const a = firstArtist(t.artist); if (a && a !== T('localArtist')) y.a[a] = (y.a[a] || 0) + secs;
+  const k = y.k[t.id] ||= { t: slim(t), s: 0, n: 0 };
+  k.s += secs; if (k.t.partial) k.t = slim(t);
+  stSess += secs;
+  if (!stCounted && stSess >= 30) { stCounted = true; y.n++; k.n++; } // conta como "tocou" depois de 30 s
+  const ids = Object.keys(y.k);
+  if (ids.length > 800) ids.sort((p, q) => y.k[q].s - y.k[p].s).slice(500).forEach(id => delete y.k[id]); // guarda só as mais ouvidas
+  statDirty = true;
+  milestones(newDay);
+  if (view === 'home') paintCount(false);
+}
+function statTick() {
+  const t = queue[idx];
+  if (!t || isPaused() || ytInAd()) { stLast = null; return; }
+  const c = curTime(), w = Date.now();
+  // nunca conta mais que o tempo real que passou (pular para frente não vale)
+  if (stLast?.id === t.id) { const d = Math.min(c - stLast.c, (w - stLast.w) / 1000 + 1.5); if (d > 0 && d < 3600) addListen(t, d); }
+  stLast = { id: t.id, c, w };
+}
+const statReset = () => { statTick(); stLast = null; stSess = 0; stCounted = false; };
+setInterval(statTick, 5000);
+setInterval(saveStats, 30000);
+addEventListener('pagehide', () => { statTick(); saveStats(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { statTick(); saveStats(); } });
+const unit = (n, k) => `${n.toLocaleString(locale())} ${T(n === 1 ? k + '1' : k)}`;
+// até 999 minutos mostra minutos; depois arredonda para horas, dias e anos
+function fmtListen(secs) {
+  const min = Math.floor(secs / 60);
+  if (min < 1000) return unit(min, 'uMin');
+  const h = Math.floor(min / 60), d = Math.floor(h / 24), y = Math.floor(d / 365);
+  const two = (a, ka, b, kb) => b ? unit(a, ka) + T('and') + unit(b, kb) : unit(a, ka);
+  if (d < 1) return two(h, 'uHour', min % 60, 'uMin');
+  if (y < 1) return two(d, 'uDay', h % 24, 'uHour');
+  return two(y, 'uYear', d % 365, 'uDay');
+}
+if (set.lang === 'pt') console.assert(fmtListen(999 * 60) === '999 minutos' && fmtListen(60000) === '16 horas e 40 minutos' && fmtListen(86400 * 3 + 3600) === '3 dias e 1 hora' && fmtListen(86400 * 2) === '2 dias' && fmtListen(86400 * 400) === '1 ano e 35 dias', 'fmtListen');
+function streak() {
+  let n = 0; const d = new Date();
+  if (!stats.y[d.getFullYear()]?.d[dayKey(d)]) d.setDate(d.getDate() - 1); // hoje ainda sem música: conta até ontem
+  while (stats.y[d.getFullYear()]?.d[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const MILES = [100, 500, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 525600];
+function milestones(newDay) {
+  if (!set.noteMile) return;
+  const min = stats.total / 60, got = +localStorage.getItem('ghm-mile') || 0, m = MILES.filter(x => x <= min && x > got).pop();
+  if (m) { localStorage.setItem('ghm-mile', m); addNote('mile', [m * 60]); }
+  if (newDay) { const s = streak(); if ([3, 7, 14, 30, 100, 365].includes(s)) addNote('streak', [s, new Date().toDateString()]); }
+}
+
+// ---------- Notificações (sino) ----------
+// Ficam só neste aparelho. Texto vindo de fora (notas de versão do GitHub) entra sempre como texto, nunca como HTML.
+let notes = (() => { try { const a = JSON.parse(localStorage.getItem('ghm-notes') || '[]'); return Array.isArray(a) ? a.filter(n => n && typeof n.k === 'string' && Array.isArray(n.p)) : []; } catch { return []; } })();
+const noteOpen = new Set();
+const NOTE = { upd: ['refresh', 'nUpd', 'nUpdB'], updated: ['check', 'nUpdated', 'nUpdatedB'], rw: ['gift', 'nRw', 'nRwB'], mile: ['clock', 'nMile', 'nMileB'], streak: ['flame', 'nStreak', 'nStreakB'] };
+const saveNotes = () => { notes = notes.slice(0, 60); localStorage.setItem('ghm-notes', JSON.stringify(notes)); paintBell(); };
+function addNote(k, p = [], body = '') {
+  const id = k + ':' + p.join('|');
+  if (notes.some(n => n.id === id)) return;
+  notes.unshift({ id, k, p, body: String(body).slice(0, 3000), at: Date.now(), read: false });
+  saveNotes();
+  const b = $('bellbtn'); b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
+}
+function paintBell() {
+  const n = notes.filter(x => !x.read).length, b = $('bellbtn');
+  if (n) b.dataset.n = n > 9 ? '9+' : n; else delete b.dataset.n;
+  if (!$('notep').hidden) renderNotes();
+}
+const ago = at => { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? T('agoNow') : m < 60 ? T('agoMin', m) : m < 1440 ? T('agoH', Math.round(m / 60)) : T('agoD', Math.round(m / 1440)); };
+function renderNotes() {
+  const list = $('notelist');
+  if (!notes.length) { list.replaceChildren(el('p', 'help', T('notesEmpty'))); return; }
+  list.replaceChildren(...notes.map(n => {
+    const [icn, tk, bk] = NOTE[n.k] || NOTE.upd;
+    const b = el('button', 'note' + (n.read ? '' : ' new') + (noteOpen.has(n.id) ? ' open' : '')); b.setAttribute('role', 'listitem');
+    const i = el('span', 'ni'); i.innerHTML = ic(icn);
+    const txt = el('span');
+    txt.append(el('b', null, T(tk, n.k === 'mile' ? unit(Math.round(+n.p[0] / 60), 'uMin') : n.p[0])), el('p', null, n.body || T(bk)), el('time', null, ago(n.at)));
+    b.append(i, txt);
+    b.onclick = () => {
+      n.read = true;
+      if (n.k === 'upd') { closeNotes(); checkUpdate(true); }
+      else if (n.k === 'rw') { closeNotes(); openRw(+n.p[0]); }
+      else if (n.k === 'mile' || n.k === 'streak') { closeNotes(); show('home'); }
+      else noteOpen.has(n.id) ? noteOpen.delete(n.id) : noteOpen.add(n.id);
+      saveNotes();
+    };
+    return b;
+  }));
+}
+function closeNotes() {
+  if ($('notep').hidden) return;
+  $('notep').hidden = true; $('bellbtn').setAttribute('aria-expanded', 'false');
+  if (notes.some(n => !n.read)) { notes.forEach(n => n.read = true); saveNotes(); } // abriu e viu: deixa de contar como novo
+}
+$('bellbtn').onclick = () => { if (!$('notep').hidden) return closeNotes(); renderNotes(); $('notep').hidden = false; $('bellbtn').setAttribute('aria-expanded', 'true'); };
+$('noteall').onclick = () => { notes.forEach(n => n.read = true); saveNotes(); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#notep, #bellbtn')) closeNotes(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotes(); });
+const mdText = s => String(s || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
+
+// ---------- Capa: cor de destaque e fundo ----------
+function coverAccent(src) {
+  if (!src) return;
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = src;
+  img.decode().then(() => { // capa sem permissão de leitura (CORS): fica a cor anterior
+    const c = document.createElement('canvas'); c.width = c.height = 24;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 24, 24);
+    const d = x.getImageData(0, 0, 24, 24).data; let best = null, bs = -1;
+    for (let i = 0; i < d.length; i += 4) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]), sc = (mx ? (mx - mn) / mx : 0) * (mx / 255) * (mx > 70 ? 1 : .2);
+      if (sc > bs) { bs = sc; best = [d[i], d[i + 1], d[i + 2]]; }
+    }
+    if (!best || bs < .12) return;
+    coverHot = '#' + best.map(v => v.toString(16).padStart(2, '0')).join('');
+    if (set.accent === 'cover') applySettings();
+  }).catch(() => {});
+}
+function setBgFx(src) {
+  if (set.bg !== 'glow' || !src) return;
+  const im = $('bgfx').querySelector('img');
+  if (im.getAttribute('src') === src) return;
+  im.classList.remove('vis'); im.onload = () => im.classList.add('vis'); im.src = src;
+}
+function coverLook() { const t = queue[idx], cv = t && coverOf(t); if (cv) { setBgFx(cv); if (set.accent === 'cover') coverAccent(cv); } }
+
+// ---------- Home ----------
+const findTrack = id => {
+  for (const y of Object.values(stats.y)) { const k = y.k[id]; if (k && !k.t.partial) return k.t; }
+  return favs.find(f => f.id === id) || playlists.map(p => p.tracks.find(t => t.id === id)).find(Boolean);
+};
+function recentTracks() {
+  const seen = new Set(), out = [];
+  if (queue[idx]) { out.push(queue[idx]); seen.add(queue[idx].id); }
+  for (let i = hist.length - 1; i >= 0 && out.length < 14; i--) {
+    const id = hist[i].id; if (seen.has(id)) continue; seen.add(id);
+    const t = findTrack(id); if (t) out.push(t);
+  }
+  return out;
+}
+const yearArtists = Y => Object.entries(stats.y[Y]?.a || {}).sort((a, b) => b[1] - a[1]);
+const artistTrack = name => {
+  for (const y of Object.values(stats.y)) for (const k of Object.values(y.k)) if (firstArtist(k.t.artist) === name && coverOf(k.t)) return k.t;
+  return favs.find(t => firstArtist(t.artist) === name && coverOf(t)) || playlists.map(p => p.tracks.find(t => firstArtist(t.artist) === name && coverOf(t))).find(Boolean);
+};
+// números em destaque dentro do texto (montado com nós de texto, sem HTML)
+function withNums(box, text) { box.replaceChildren(...text.split(/(\d[\d.,]*)/).map((s, i) => i % 2 ? el('em', null, s) : document.createTextNode(s))); }
+let countRaf = 0;
+function paintCount(anim) {
+  const big = $('hbig'), sub = $('hsub'); if (!big) return;
+  const Y = new Date().getFullYear(), y = stats.y[Y] || newYear(), total = stats.total, s = streak();
+  cancelAnimationFrame(countRaf);
+  if (anim && set.anim !== 'off' && total > 60) { // conta de 0 até o total
+    const t0 = performance.now();
+    const f = now => { const k = Math.min(1, (now - t0) / 1600); withNums(big, fmtListen(total * (1 - (1 - k) ** 3))); if (k < 1) countRaf = requestAnimationFrame(f); };
+    countRaf = requestAnimationFrame(f);
+  } else withNums(big, fmtListen(total));
+  const pill = (txt, icn) => { const p = el('span', 'pill'); if (icn) p.innerHTML = ic(icn); p.append(txt); return p; };
+  const pills = [];
+  if (!total) pills.push(pill(T('hEmpty')));
+  if (total >= 60000) pills.push(pill(T('hTotalMin', Math.floor(total / 60).toLocaleString(locale()))));
+  if (total) pills.push(pill(T('hYear', Y, fmtListen(y.s))), pill(T('hToday', fmtListen(y.d[dayKey(new Date())] || 0))));
+  if (s >= 2) pills.push(pill(T('hStreak', s), 'flame'));
+  sub.replaceChildren(...pills);
+}
+function hSection(k, more, content) {
+  const s = el('section', 'hsec'), h = el('h3', null, T(k));
+  if (more) { const b = el('button', null, T(more[0])); b.onclick = more[1]; h.append(b); }
+  s.append(h, content); return s;
+}
+function scroller(list) {
+  const s = el('div', 'hscroll');
+  list.forEach((t, i) => {
+    const b = el('button', 'mini'), a = el('span', 'art'); fillArt(a, t);
+    b.append(a, el('div', 't', t.title), el('div', 'a', t.artist));
+    b.setAttribute('aria-label', T('playX', t.title, t.artist)); b.onclick = () => playFrom(list, i);
+    s.append(b);
+  });
+  return s;
+}
+async function artistRadio(name) {
+  if (!canFetch()) { show('search'); $('q').value = name; search(name); return; }
+  if (djBusy) return;
+  djBusy = true; toast(T('hRadio', name));
+  const r = await djLocal('mix', [name]).catch(() => null);
+  djBusy = false;
+  if (r?.tracks.length) playFrom(r.tracks, 0); else toast(T('djErr'));
+}
+function rwBanner() {
+  const Y = new Date().getFullYear(), ready = rwYears(), now = ready.includes(Y), box = el('div');
+  const b = el('button', 'hrw' + (now ? '' : ' soon')); b.innerHTML = '<i></i><i></i><i></i>';
+  if (now) {
+    const g = el('span', 'go'); g.innerHTML = ic('play');
+    b.append(el('span', 'kicker', T('rwHi')), el('h2', null, T('rwTitle', Y)), el('p', null, T('rwLive')), g);
+    b.setAttribute('aria-label', T('rwTitle', Y) + ' · ' + T('rwOpen')); b.onclick = () => openRw(Y);
+  } else {
+    const days = Math.max(1, Math.ceil((rwOpenAt(Y) - Date.now()) / 864e5));
+    b.append(el('span', 'kicker', T('rwTitle', Y)), el('h2', null, T('rwSoon', Y, days)), el('p', null, T('rwSoonB')));
+    b.disabled = true;
+  }
+  box.append(b);
+  const old = ready.filter(y => y !== Y);
+  if (old.length) { const o = el('div', 'hold'); o.append(el('span', 'kicker', T('rwPast'))); for (const y of old) { const p = el('button', 'pill', T('rwTitle', y)); p.onclick = () => openRw(y); o.append(p); } box.append(o); }
+  return box;
+}
+let homeSeq = 0;
+function showHome() {
+  const seq = ++homeSeq, title = $('title');
+  title.replaceChildren(T('djG' + period(new Date().getHours())), el('em', null, '.'));
+  if (set.dj) { const m = el('button', 'btn hot'); m.innerHTML = ic('spark'); m.append(T('djMix')); m.onclick = () => djSet('mix'); $('bar').append(m); }
+  const wrap = el('div', 'home');
+  const c = el('section', 'hcount'), big = el('div', 'hbig'), sub = el('div', 'hsub'); big.id = 'hbig'; sub.id = 'hsub';
+  c.append(el('span', 'kicker', T('hTime')), big, sub);
+  wrap.append(c, rwBanner());
+  if (set.hRecent) { const r = recentTracks(); if (r.length) wrap.append(hSection('hRecent', null, scroller(r))); }
+  if (set.hArtists) {
+    let arts = yearArtists(new Date().getFullYear()).slice(0, 10);
+    if (arts.length < 4) arts = [...arts, ...djProfile().top.filter(n => !arts.some(a => a[0] === n)).slice(0, 8 - arts.length).map(n => [n, 0])];
+    if (arts.length) {
+      const ch = el('div', 'chips2');
+      for (const [name, secs] of arts) {
+        const b = el('button', 'achip'), av = el('span', 'av'), t = artistTrack(name), cv = t && coverOf(t);
+        const ini = () => { av.replaceChildren(name[0]?.toUpperCase() || '♪'); av.style.background = `hsl(${hue(name)} 55% 45%)`; };
+        if (cv) { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.onerror = ini; i.src = cv; av.append(i); } else ini();
+        const tx = el('span'); tx.append(el('b', null, name)); if (secs) tx.append(el('small', null, fmtListen(secs)));
+        b.append(av, tx); b.title = T('hRadio', name); b.onclick = () => artistRadio(name); ch.append(b);
+      }
+      wrap.append(hSection('hArtists', null, ch));
+    }
+  }
+  if (set.hTrend) wrap.append(hSection('hTrend', ['hAll', () => show('trend')], el('div')));
+  $('top').replaceChildren(wrap);
+  paintCount(true);
+  if (!set.hTrend) { $('list').replaceChildren(); shown = []; return; }
+  $('list').className = 'grid'; $('list').innerHTML = `<p class="msg">${T('loading')}</p>`;
+  audius('/tracks/trending').then(ts => seq === homeSeq && view === 'home' && render(ts.slice(0, 12), T('noTrend')))
+    .catch(() => { if (seq === homeSeq && view === 'home') $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; });
+}
+
+// ---------- Retrospectiva ----------
+// A de cada ano abre em 27 de novembro e continua contando até 31 de dezembro. As antigas ficam guardadas.
+const rwOpenAt = y => new Date(y, 10, 27);
+const rwYears = () => Object.keys(stats.y).map(Number).filter(y => Date.now() >= rwOpenAt(y)).sort((a, b) => b - a);
+function rwCheck() { for (const y of rwYears()) addNote('rw', [y]); }
+function rwData(Y) {
+  const y = stats.y[Y] || newYear();
+  const arts = Object.entries(y.a).sort((a, b) => b[1] - a[1]);
+  const songs = Object.values(y.k).filter(k => k.s >= 1).sort((a, b) => b.s - a.s || b.n - a.n);
+  const per = [0, 0, 0, 0]; y.h.forEach((v, h) => per[period(h)] += v);
+  let topA = arts.slice(0, 5).map(([n, s]) => ({ n, s })), fromLib = false;
+  if (topA.length < 3) { // pouco ouvido ainda: completa com os artistas da coleção
+    const lib = djProfile().top.filter(n => !topA.some(a => a.n === n)).slice(0, 5 - topA.length);
+    if (lib.length) { fromLib = !topA.length; topA = [...topA, ...lib.map(n => ({ n, s: 0 }))]; }
+  }
+  const mx = a => a.indexOf(Math.max(...a));
+  return { Y, y, secs: y.s, days: Object.keys(y.d).length, arts, songs, topA, fromLib, peakH: mx(y.h), peakM: mx(y.m), per: mx(per) };
+}
+let rwI = 0, rwN = 0, rwAt = 0, rwHold = 0, rwRaf = 0, rwLast = 0;
+const RW_MS = 6500;
+function rwSlide(h, ...kids) {
+  const s = el('div', 'rwslide'); s.style.setProperty('--h', h);
+  const bg = el('div', 'rwbg'); bg.innerHTML = '<i></i><i></i><i></i>';
+  const inn = el('div', 'rwin'); kids.filter(Boolean).forEach((k, i) => { k.style.setProperty('--i', i); inn.append(k); });
+  s.append(bg, inn); return s;
+}
+const rwCover = t => {
+  const ph = () => { const p = el('span', 'ph', (t?.title || '♪')[0]?.toUpperCase()); p.style.background = `hsl(${hue(t?.title || '')} 55% 45%)`; return p; };
+  const cv = t && coverOf(t); if (!cv) return ph();
+  const i = new Image(); i.alt = ''; i.onerror = () => i.replaceWith(ph()); i.src = cv; return i;
+};
+function rwList(items) { // items: [{img, name, sub, val, w}]
+  const ol = el('ol', 'rwlist');
+  items.forEach((x, j) => {
+    const li = el('li'); li.style.setProperty('--j', j);
+    const nm = el('span', 'nm'); nm.append(el('span', null, x.name)); if (x.sub) nm.append(el('small', null, x.sub));
+    li.append(el('span', 'rn', j + 1), x.img, nm, el('span', 'v', x.val));
+    if (x.w != null) { const bw = el('span', 'rwbarw'), bb = el('b'); bb.style.setProperty('--w', Math.max(4, x.w * 100) + '%'); bw.append(bb); li.append(el('span'), el('span'), bw); }
+    ol.append(li);
+  });
+  return ol;
+}
+function openRw(Y) {
+  Y ||= rwYears()[0] || new Date().getFullYear();
+  const D = rwData(Y), root = $('rw'), thin = D.secs < 120, cur = Y === new Date().getFullYear();
+  const txt = (s, cls = 'rwtxt') => el('p', cls, s);
+  const slides = [];
+  // 1. abertura
+  const year = el('div', 'rwbig rwyear'); [...String(Y)].forEach((ch, j) => { const s = el('span', null, ch); s.style.setProperty('--j', j); year.append(s); });
+  const ttl = el('h2', 'rwmid', T('rwTitle', '').trim()); ttl.id = 'rwt';
+  slides.push(rwSlide(275, el('span', 'rwk', 'GHMusic'), ttl, year, txt(thin ? T('rwThin', Y) : cur ? T('rwLive') : T('rwHi'))));
+  // 2. minutos
+  const mins = el('div', 'rwbig rwnum', '0'); mins.dataset.count = Math.floor(D.secs / 60);
+  const albums = D.secs / 2700;
+  slides.push(rwSlide(20, el('span', 'rwk', T('rwHeard')), mins, el('div', 'rwmid', T('rwMinutes')),
+    txt((Math.floor(D.secs / 60) >= 1000 ? fmtListen(D.secs) + '. ' : '') + T('rwAlbums', albums < 10 ? albums.toLocaleString(locale(), { maximumFractionDigits: 1 }) : Math.round(albums).toLocaleString(locale()), D.days))));
+  // 3. artista do ano
+  const A = D.topA[0];
+  if (A) {
+    const disc = el('div', 'rwdisc'); disc.append(rwCover(artistTrack(A.n)));
+    const info = el('div'); info.append(el('div', 'rwmid', A.n)); if (A.s) info.append(txt(T('rwWith', fmtListen(A.s))));
+    const row = el('div', 'rwrow'); row.append(disc, info);
+    slides.push(rwSlide(330, el('span', 'rwk', T('rwTopA') + (D.fromLib ? ' · ' + T('rwFromLib') : '')), row));
+  }
+  // 4. top 5 artistas
+  if (D.topA.length >= 2) {
+    const max = D.topA[0].s || 1;
+    slides.push(rwSlide(200, el('span', 'rwk', T('rwTop5A')), rwList(D.topA.map(a => ({ img: rwCover(artistTrack(a.n)), name: a.n, val: a.s ? fmtListen(a.s) : '', w: a.s ? a.s / max : null })))));
+  }
+  // 5. músicas do ano
+  if (D.songs.length) {
+    slides.push(rwSlide(150, el('span', 'rwk', T('rwTopS')), rwList(D.songs.slice(0, 5).map(k => ({ img: rwCover(k.t), name: k.t.title, sub: k.t.artist, val: k.n > 1 ? T('rwTimes', k.n) : fmtListen(k.s) })))));
+  }
+  // 6. relógio e meses
+  if (!thin) {
+    const hmax = Math.max(...D.y.h) || 1, clock = el('div', 'rwclock');
+    D.y.h.forEach((v, h) => { const i = el('i', h === D.peakH ? 'pk' : ''); i.style.setProperty('--h2', h); i.style.setProperty('--v', v / hmax); clock.append(i); });
+    clock.append(el('span', null, D.peakH + 'h'));
+    const mmax = Math.max(...D.y.m) || 1, months = el('div', 'rwmonths'), mf = new Intl.DateTimeFormat(locale(), { month: 'short' });
+    D.y.m.forEach((v, m) => { const c = el('div', m === D.peakM ? 'pk' : ''), b = el('b'); b.style.setProperty('--v', v / mmax); c.style.setProperty('--j', m); c.append(b, mf.format(new Date(Y, m, 1)).replace('.', '')); months.append(c); });
+    const side = el('div'); side.style.display = 'grid'; side.style.gap = '18px';
+    side.append(txt(T('rwPeak', D.peakH)), months, txt(T('rwMonth', new Intl.DateTimeFormat(locale(), { month: 'long' }).format(new Date(Y, D.peakM, 1)))));
+    const row = el('div', 'rwrow'); row.append(clock, side);
+    slides.push(rwSlide(45, el('div', 'rwmid', T('rwHourT', T('rwP' + D.per))), row));
+  }
+  // 7. variedade, DJ e coleção
+  const an = el('div', 'rwmid'), sn = el('div', 'rwmid');
+  withNums(an, T('rwArtistsN', D.arts.length.toLocaleString(locale()))); withNums(sn, T('rwSongsN', D.songs.length.toLocaleString(locale())));
+  slides.push(rwSlide(250, el('span', 'rwk', T('rwVariety')), an, sn, txt(D.y.dj ? T('rwDj', D.y.dj) : T('rwNoDj')), favs.length || playlists.length ? txt(T('rwLib', favs.length, playlists.length)) : null));
+  // 8. resumo
+  const card = el('div', 'rwcard'), cell = (k, v, wide) => { const d = el('div', wide ? 'wide' : ''); d.append(el('small', null, T(k)), el('b', null, v)); card.append(d); };
+  cell('rwListened', fmtListen(D.secs), true);
+  cell('rwTopArtistS', A?.n || T('rwNone')); cell('rwSongOfYear', D.songs[0] ? `${D.songs[0].t.title}` : T('rwNone')); cell('rwHours', D.secs ? D.peakH + 'h' : T('rwNone'));
+  const btns = el('div', 'rwbtns');
+  const bSave = el('button', 'btn hot'); bSave.innerHTML = ic('plus'); bSave.append(T('rwSave')); bSave.onclick = () => rwSave(D, bSave); bSave.hidden = !D.songs.length;
+  const bShare = el('button', 'btn'); bShare.innerHTML = ic('share'); bShare.append(T('rwShare')); bShare.onclick = () => rwShare(D, A);
+  const bAgain = el('button', 'btn'); bAgain.innerHTML = ic('refresh'); bAgain.append(T('rwAgain')); bAgain.onclick = () => rwGo(0);
+  btns.append(bSave, bShare, bAgain);
+  slides.push(rwSlide(300, el('span', 'rwk', T('rwSummary', Y)), el('div', 'rwmid', T('rwTitle', Y)), card, btns));
+
+  const bars = el('div', 'bars'); slides.forEach(() => bars.append(el('i')));
+  const x = el('button', 'rwx'); x.innerHTML = ic('close'); x.setAttribute('aria-label', T('close')); x.onclick = () => closeRw();
+  const logo = el('div', 'rwlogo'); logo.innerHTML = 'GH<span>Music</span>';
+  const tap = el('div', 'rwtap'), tl = el('div'), tr = el('div'); tap.append(tl, tr);
+  let downAt = 0;
+  tap.onpointerdown = () => { downAt = performance.now(); rwHold = 1; };
+  tap.onpointerup = tap.onpointercancel = tap.onpointerleave = () => { rwHold = 0; };
+  tl.onclick = () => performance.now() - downAt < 350 && rwGo(rwI - 1);
+  tr.onclick = () => performance.now() - downAt < 350 && rwGo(rwI + 1);
+  root.replaceChildren(bars, logo, ...slides, tap, x, el('div', 'rwhint', T('rwTap')));
+  root.hidden = false;
+  document.documentElement.classList.add('npopen'); window.ghm?.titleBar?.(false);
+  if (!history.state?.rw) history.pushState({ rw: 1 }, ''); // botão voltar do Android fecha
+  rwGo(0);
+  cancelAnimationFrame(rwRaf); rwLast = performance.now(); rwRaf = requestAnimationFrame(rwFrame);
+  // trilha: se nada estiver tocando, toca as músicas do ano
+  const play = D.songs.slice(0, 25).map(k => k.t).filter(t => !t.partial);
+  if ((idx < 0 || isPaused()) && play.length) { queue = play; start(0, false); } // sem abrir a tela da letra por cima
+}
+function rwGo(i) {
+  const sl = [...$('rw').querySelectorAll('.rwslide')]; rwN = sl.length;
+  rwI = Math.max(0, Math.min(i, rwN - 1));
+  sl.forEach((s, j) => s.classList.toggle('on', j === rwI));
+  $('rw').querySelector('.rwtap').hidden = rwI === rwN - 1; // no resumo, os botões ficam livres para tocar
+  $('rw').querySelector('.rwhint').hidden = rwI > 0;
+  rwAt = performance.now();
+  sl[rwI].querySelectorAll('[data-count]').forEach(e => {
+    const to = +e.dataset.count, t0 = performance.now();
+    if (set.anim === 'off') { e.textContent = to.toLocaleString(locale()); return; }
+    const f = now => { const k = Math.min(1, Math.max(0, (now - t0 - 450) / 1700)); e.textContent = Math.round(to * (1 - (1 - k) ** 3)).toLocaleString(locale()); if (k < 1 && !$('rw').hidden) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
+}
+function rwFrame(now) {
+  if ($('rw').hidden) return;
+  if (rwHold) rwAt += now - rwLast; // segurando o dedo: pausa
+  rwLast = now;
+  const p = Math.min(1, (now - rwAt) / RW_MS);
+  $('rw').querySelectorAll('.bars i').forEach((b, j) => b.style.setProperty('--p', j < rwI ? 1 : j === rwI ? p : 0));
+  if (p >= 1 && rwI < rwN - 1) rwGo(rwI + 1);
+  rwRaf = requestAnimationFrame(rwFrame);
+}
+function closeRw(fromHistory) {
+  const r = $('rw'); if (r.hidden) return;
+  r.hidden = true; r.replaceChildren(); cancelAnimationFrame(rwRaf);
+  if (!$('np').classList.contains('open')) { document.documentElement.classList.remove('npopen'); window.ghm?.titleBar?.(isLight()); }
+  if (!fromHistory && history.state?.rw) history.back();
+}
+addEventListener('popstate', () => closeRw(true));
+document.addEventListener('keydown', e => {
+  if ($('rw').hidden) return;
+  if (e.key === 'Escape') closeRw();
+  if (e.key === 'ArrowRight') rwGo(rwI + 1);
+  if (e.key === 'ArrowLeft') rwGo(rwI - 1);
+});
+async function rwSave(D, btn) {
+  btn.disabled = true;
+  const top = D.songs.slice(0, 50).map(k => k.t);
+  const need = top.filter(t => t.partial && ID_RE.test(t.id)).map(t => t.id);
+  let got = []; if (need.length) try { got = await tracksByIds(need); } catch {}
+  const byId = new Map([...top.filter(t => !t.partial), ...got].map(t => [t.id, t]));
+  const name = T('rwPlName', D.Y), p = newPlaylist(name);
+  addTracks(p, top.map(t => byId.get(t.id)).filter(Boolean));
+  btn.replaceChildren(T('rwSaved', name)); toast(T('rwSaved', name));
+}
+async function rwShare(D, A) {
+  const text = T('rwShareTxt', D.Y, fmtListen(D.secs), A?.n || T('rwNone'));
+  try { if (navigator.share) { await navigator.share({ title: T('rwTitle', D.Y), text }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast(T('rwCopied')); } catch {}
+}
+
 // ---------- Tela de configurações ----------
 function renderSettings() {
   $('sett').textContent = T('settings');
@@ -2038,17 +2764,43 @@ function renderSettings() {
   const row = (k, ctrl, hint) => { const r = el('div', 'set'), s = el('span', null, T(k)); if (hint) s.append(el('small', null, T(hint))); r.append(s, ctrl); body.append(r); return r; };
   const seg = (key, opts, after) => {
     const s = el('div', 'seg');
-    for (const [v, k] of opts) { const b = el('button', null, T(k)); b.setAttribute('aria-pressed', set[key] === v); b.onclick = () => { set[key] = v; saveSet(); after?.(); renderSettings(); }; s.append(b); }
+    for (const [v, k, ff] of opts) { const b = el('button', null, T(k)); if (ff) b.style.fontFamily = ff; b.setAttribute('aria-pressed', set[key] === v); b.onclick = () => { set[key] = v; saveSet(); after?.(); renderSettings(); }; s.append(b); }
     return s;
   };
   const sw = (on, fn) => { const b = el('button', 'sw'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.onclick = () => { fn(b.getAttribute('aria-checked') !== 'true'); renderSettings(); }; return b; };
+  const homeAgain = () => view === 'home' && show('home');
   h3('sAppearance');
-  row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['auto', 'thAuto']]));
+  const pr = el('div', 'djchips');
+  for (const k of Object.keys(PRESETS)) { const b = el('button', null, T(k)); b.onclick = () => { Object.assign(set, LOOK_DEF, PRESETS[k]); saveSet(); coverLook(); renderSettings(); }; pr.append(b); }
+  row('sPresets', pr, 'sPresetsHint');
+  row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['amoled', 'thAmoled'], ['midnight', 'thMidnight'], ['forest', 'thForest'], ['sepia', 'thSepia'], ['rose', 'thRose'], ['auto', 'thAuto']]));
   const sws = el('div', 'swatches');
-  for (const [c] of ACCENTS) { const b = el('button'); b.style.background = c; b.setAttribute('aria-pressed', set.accent === c); b.setAttribute('aria-label', c); b.onclick = () => { set.accent = c; saveSet(); renderSettings(); }; sws.append(b); }
+  for (const c of ACCENTS) { const b = el('button'); b.style.background = c; b.setAttribute('aria-pressed', set.accent === c); b.setAttribute('aria-label', c); b.onclick = () => { set.accent = c; saveSet(); renderSettings(); }; sws.append(b); }
+  const cov = el('button', 'cov'); cov.setAttribute('aria-pressed', set.accent === 'cover'); cov.setAttribute('aria-label', T('accCover')); cov.title = T('accCover');
+  cov.onclick = () => { set.accent = 'cover'; saveSet(); coverLook(); renderSettings(); };
+  const pick = el('input'); pick.type = 'color'; pick.value = /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f'; pick.setAttribute('aria-label', T('accCustom')); pick.title = T('accCustom');
+  pick.oninput = () => { set.accent = pick.value; saveSet(); };
+  sws.append(cov, pick);
   row('sAccent', sws);
-  row('sFont', seg('font', [['serif', 'fSerif'], ['sans', 'fSans']]));
-  row('sSize', seg('size', [['s', 'szS'], ['m', 'szM'], ['l', 'szL']]));
+  row('sFont', seg('font', [['serif', 'fSerif', 'Georgia,serif'], ['sans', 'fSans', '"Segoe UI",system-ui'], ['fraunces', 'fFraunces', 'Fraunces'], ['grotesk', 'fGrotesk', '"Space Grotesk"'], ['bebas', 'fBebas', '"Bebas Neue"'], ['syne', 'fSyne', 'Syne'], ['caveat', 'fCaveat', 'Caveat'], ['mono', 'fMono', '"JetBrains Mono"']]));
+  row('sBody', seg('body', [['system', 'bSystem', 'system-ui'], ['inter', 'bInter', 'Inter'], ['atkinson', 'bAtk', 'Atkinson'], ['grotesk', 'fGrotesk', '"Space Grotesk"'], ['mono', 'fMono', '"JetBrains Mono"']]));
+  row('sH1', seg('h1', [['solid', 'h1Solid'], ['outline', 'h1Outline'], ['grad', 'h1Grad']]));
+  row('sSize', seg('size', [['s', 'szS'], ['m', 'szM'], ['l', 'szL'], ['xl', 'szXL']]));
+  h3('sLayout');
+  row('sGrid', seg('grid', [['big', 'grBig'], ['compact', 'grCompact'], ['list', 'grList']]));
+  row('sBar', seg('bar', [['float', 'barFloat'], ['dock', 'barDock'], ['mini', 'barMini']]));
+  row('sCovers', seg('covers', [['square', 'cvSquare'], ['round', 'cvRound']]));
+  row('sCorners', seg('corners', [['round', 'cnRound'], ['sharp', 'cnSharp']]));
+  row('sBg', seg('bg', [['plain', 'bgPlain'], ['glow', 'bgGlow'], ['aurora', 'bgAurora'], ['grain', 'bgGrain']], coverLook));
+  row('sLySize', seg('ly', [['s', 'szS'], ['m', 'szM'], ['l', 'szL'], ['xl', 'szXL']]));
+  const rs = el('button', 'btn'); rs.innerHTML = ic('refresh'); rs.append(T('sReset')); rs.onclick = () => { Object.assign(set, LOOK_DEF); saveSet(); renderSettings(); };
+  row('sReset', rs);
+  h3('sHomeSec');
+  row('sHomeRecent', sw(set.hRecent, on => { set.hRecent = on; saveSet(); homeAgain(); }));
+  row('sHomeArtists', sw(set.hArtists, on => { set.hArtists = on; saveSet(); homeAgain(); }));
+  row('sHomeTrend', sw(set.hTrend, on => { set.hTrend = on; saveSet(); homeAgain(); }));
+  h3('sNotes');
+  row('sNoteMile', sw(set.noteMile, on => { set.noteMile = on; saveSet(); }), 'sNoteMileHint');
   h3('sMotion');
   row('sMotion', seg('anim', [['full', 'anFull'], ['reduced', 'anRed'], ['off', 'anOff']]), 'sMotionHint');
   h3('sPlayback');
@@ -2183,7 +2935,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.2.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.3.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
@@ -2194,14 +2946,15 @@ async function checkUpdate(manual) {
     if (!r.ok) throw new Error(r.status);
     const rel = await r.json(), ver = (rel.tag_name || '').replace(/^v/, '');
     if (!newer(ver, APP_VERSION)) { if (manual) toast(T('updNone', APP_VERSION)); return; }
-    if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
     const want = window.Capacitor ? /\.apk$/i : /\.exe$/i;
     const asset = (rel.assets || []).find(a => want.test(a.name));
     if (!asset) return;
+    addNote('upd', [ver], mdText(rel.body).split('\n').filter(Boolean).slice(0, 6).join('\n')); // fica no sino mesmo se tocar em "Agora não"
+    if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
     updInfo = { ver, url: asset.browser_download_url, size: asset.size };
     $('updt').textContent = T('updTitle');
     $('updver').textContent = T('updVer', ver, APP_VERSION);
-    $('updnotes').textContent = (rel.body || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
+    $('updnotes').textContent = mdText(rel.body);
     $('updmsg').textContent = ''; $('updgo').disabled = false;
     if (!$('upd').open) $('upd').showModal();
     if (!manual && set.autoUpd) installUpdate();
@@ -2229,6 +2982,19 @@ const updTick = () => { if (Date.now() - updAt > 20 * 60e3) { updAt = Date.now()
 setTimeout(updTick, 4000);
 setInterval(updTick, 3600e3);
 document.addEventListener('visibilitychange', () => !document.hidden && updTick());
+// Sino: tira avisos de versões que já estão instaladas; avisa quando o app acabou de ser atualizado; Retrospectiva pronta.
+notes = notes.filter(n => n.k !== 'upd' || newer(String(n.p[0]), APP_VERSION));
+{
+  const last = localStorage.getItem('ghm-ver');
+  if (last !== APP_VERSION) {
+    localStorage.setItem('ghm-ver', APP_VERSION);
+    if (last || hist.length || favs.length) // quem já usava o app (não numa instalação nova)
+      fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/tags/v${APP_VERSION}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : {})
+        .then(rel => addNote('updated', [APP_VERSION], mdText(rel.body))).catch(() => addNote('updated', [APP_VERSION]));
+  }
+}
+rwCheck(); setInterval(rwCheck, 3600e3);
+saveNotes();
 show('home');
 </script>
 </body>
