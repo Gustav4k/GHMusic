@@ -305,6 +305,10 @@
   .npbar .sp { flex:1; }
   .offs { display:flex; align-items:center; gap:2px; color:#fffa; letter-spacing:0; text-transform:none; font-weight:600; }
   .offs .ib { width:32px; height:32px; }
+  .lyoffb { padding:4px 8px; border-radius:999px; font-weight:700; color:#fffc; min-width:56px; }
+  .lyoffb.auto { background:#ffffff1f; color:#fff; }
+  .lyoffb.auto::before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--hot); margin-right:6px; vertical-align:1px; }
+  .lyoffb.busy::before { animation:blink .8s ease-in-out infinite alternate; }
   .npgrid { flex:1; min-height:0; display:grid; grid-template-columns:minmax(280px,420px) minmax(0,1fr); gap:56px; align-items:center; padding:12px 56px 32px; max-width:1400px; width:100%; margin:0 auto; }
   .npleft { display:flex; flex-direction:column; gap:14px; }
   .npcover { width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; box-shadow:0 30px 60px #0008; background:#fff1; transition:transform .5s cubic-bezier(.22,1,.36,1); }
@@ -695,8 +699,9 @@
     <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
     <span data-i18n="nowPlaying"></span><span class="sp"></span>
     <span class="trwrap"><button class="ib trb" id="trbtn" hidden aria-haspopup="menu" aria-expanded="false"></button><div class="trmenu" id="trmenu" role="menu" hidden></div></span>
+    <button class="ib" id="lyalt" hidden data-icon="refresh"></button>
     <button class="ib" id="lytog"></button>
-    <span class="offs" id="offs" hidden><button class="ib" id="lyminus" data-i18n-al="lyEarlier" data-icon="minus"></button><span id="lyoff">0.0s</span><button class="ib" id="lyplus" data-i18n-al="lyLater" data-icon="plus"></button></span>
+    <span class="offs" id="offs" hidden><button class="ib" id="lyminus" data-i18n-al="lyEarlier" data-icon="minus"></button><button id="lyoff" class="lyoffb">0.0s</button><button class="ib" id="lyplus" data-i18n-al="lyLater" data-icon="plus"></button></span>
   </div>
   <div class="npgrid">
     <div class="npleft">
@@ -788,6 +793,7 @@ const I18N = {
     trBtn: 'Traduzir', trTo: 'Traduzir para {0}', trOrig: 'Mostrar só o original', trSong: 'Letra em {0}', trUnknown: 'Idioma não identificado', trLoading: 'Traduzindo…', trErr: 'Não deu para traduzir agora. Tente de novo.', trQuota: 'O tradutor gratuito chegou ao limite de hoje. Com a chave do Claude (Configurações → DJ com IA) não há limite.', trBy: 'Tradução: {0}',
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desligado: a tela da música mostra só a capa e os controles, no centro', lyHide: 'Esconder a letra', lyShow: 'Mostrar a letra',
     voiceDl: 'Baixando a voz do DJ (só na primeira vez)… {0}%', voiceTest: 'Testar voz', voiceTestLine: 'Oi! Eu sou o DJ GH. Separei umas músicas com a sua cara. Bora?', voiceErr: 'A voz neural não carregou; usando a voz do sistema.', sDjVoiceNote: 'No PC, a voz neural é baixada na primeira vez (cerca de 60 MB) e depois funciona sem internet.',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toque para voltar ao ajuste automático', lyAutoHint: 'Tempo da letra ajustado sozinho. Use − ou + se quiser mudar', sLySync: 'Sincronia automática da letra', sLySyncHint: 'No PC, enquanto a música toca, o app ouve o som que sai do computador para acertar o tempo da letra. Nada é gravado nem enviado', lyAlt: 'Letra errada? Trocar pela de outra fonte', lyAltDone: 'Letra trocada: {0}',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
@@ -852,6 +858,7 @@ const I18N = {
     trBtn: 'Translate', trTo: 'Translate to {0}', trOrig: 'Show original only', trSong: 'Lyrics in {0}', trUnknown: 'Language not identified', trLoading: 'Translating…', trErr: 'Couldn’t translate right now. Try again.', trQuota: 'The free translator hit today’s limit. With a Claude key (Settings → AI DJ) there’s no limit.', trBy: 'Translation: {0}',
     sLyOn: 'Show lyrics', sLyOnHint: 'Off: the song screen shows just the cover and controls, centered', lyHide: 'Hide lyrics', lyShow: 'Show lyrics',
     voiceDl: 'Downloading the DJ voice (first time only)… {0}%', voiceTest: 'Test voice', voiceTestLine: 'Hey! I’m DJ GH. I picked some songs that sound like you. Ready?', voiceErr: 'The neural voice didn’t load; using the system voice.', sDjVoiceNote: 'On the PC, the neural voice downloads the first time (about 60 MB) and then works offline.',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Tap to go back to automatic timing', lyAutoHint: 'Lyrics timing set automatically. Use − or + to change it', sLySync: 'Automatic lyrics sync', sLySyncHint: 'On the PC, while a song plays, the app listens to the computer’s sound output to time the lyrics. Nothing is recorded or sent', lyAlt: 'Wrong lyrics? Switch to another source', lyAltDone: 'Lyrics switched: {0}',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
     settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
@@ -916,6 +923,7 @@ const I18N = {
     trBtn: 'Traducir', trTo: 'Traducir al {0}', trOrig: 'Mostrar solo el original', trSong: 'Letra en {0}', trUnknown: 'Idioma no identificado', trLoading: 'Traduciendo…', trErr: 'No se pudo traducir ahora. Inténtalo de nuevo.', trQuota: 'El traductor gratuito llegó al límite de hoy. Con la clave de Claude (Ajustes → DJ con IA) no hay límite.', trBy: 'Traducción: {0}',
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desactivado: la pantalla de la canción muestra solo la portada y los controles, al centro', lyHide: 'Ocultar la letra', lyShow: 'Mostrar la letra',
     voiceDl: 'Descargando la voz del DJ (solo la primera vez)… {0}%', voiceTest: 'Probar voz', voiceTestLine: '¡Hola! Soy el DJ GH. Elegí unas canciones con tu estilo. ¿Vamos?', voiceErr: 'La voz neuronal no cargó; usando la voz del sistema.', sDjVoiceNote: 'En el PC, la voz neuronal se descarga la primera vez (unos 60 MB) y luego funciona sin internet.',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toca para volver al ajuste automático', lyAutoHint: 'Tiempo de la letra ajustado solo. Usa − o + para cambiarlo', sLySync: 'Sincronización automática de la letra', sLySyncHint: 'En el PC, mientras suena la canción, la app escucha el sonido del ordenador para ajustar el tiempo de la letra. No se graba ni se envía nada', lyAlt: '¿Letra equivocada? Cambiar por otra fuente', lyAltDone: 'Letra cambiada: {0}',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
@@ -961,7 +969,7 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
 const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm' };
-const SET_DEF = { ...LOOK_DEF, lyrics: true, trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
+const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
   prClassic: {},
@@ -1956,6 +1964,23 @@ const LY_CREDIT = /^.{0,24}?(作词|作曲|编曲|制作人|词|曲|lyrics? by|c
 const b64utf8 = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
 const fromJson = text => JSON.parse(text.slice(text.indexOf('{')));
 console.assert(LY_CREDIT.test('Lyrics by：Ed Sheeran') && LY_CREDIT.test('作词 : 某') && !LY_CREDIT.test('The club isn’t the best place') && b64utf8('w6k=') === 'é', 'lyrics helpers');
+const LY_V = 4;
+const VERSION_WORDS = /^(remaster(ed)?|\d{4}|version|versao|versión|live|ao vivo|en vivo|acoustic|acustico|acústico|radio edit|edit|mono|stereo|deluxe|explicit|clean|single|album|original|mix|feat|ft|with)( |$)/;
+// título da fonte serve se for igual, ou igual mais um sufixo de versão ("Song - Remastered 2011", "Song (Ao Vivo)")
+function titleFits(found, want) {
+  const a = simTitle(found || ''), b = simTitle(want || '');
+  if (!a || !b) { // títulos em outra escrita (grego, japonês…) somem na normalização: compara o texto como está
+    const x = (found || '').toLowerCase().replace(/\s+/g, ' ').trim(), y = (want || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    return !a && !b && (x === y || x.startsWith(y) || y.startsWith(x));
+  }
+  if (a === b) return true;
+  if (!a.startsWith(b)) return false;
+  return VERSION_WORDS.test(norm(found).slice(norm(want).length).replace(/[^\p{L}\p{N} ]/gu, ' ').trim());
+}
+// semelhança entre duas letras (palavras em comum), para ver se duas fontes falam da mesma música
+const lyWords = r => new Set(norm((r.synced ? r.synced.map(l => l.text).join(' ') : r.plain) || '').split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2));
+function lySim(a, b) { const A = lyWords(a), B = lyWords(b); if (!A.size || !B.size) return 0; let i = 0; for (const w of A) if (B.has(w)) i++; return i / Math.min(A.size, B.size); }
+console.assert(titleFits('Song - Remastered 2011', 'Song') && titleFits('Song (Ao Vivo)', 'Song') && !titleFits('Love Story', 'Love') && !titleFits('Lovely', 'Love') && titleFits('Τα μαύρα μάτια σου', 'Τα Μαύρα Μάτια Σου') && !titleFits('Другая песня', 'Τα μαύρα μάτια σου'), 'titleFits');
 async function findLyrics(t) {
   const enc = encodeURIComponent, title = cleanTitle(t.title), artist = firstArtist(t.artist);
   const dur = t.duration && !(t.preview && t.duration === 30) ? t.duration : 0;
@@ -1964,15 +1989,16 @@ async function findLyrics(t) {
   const ask = async url => { const r = await fetch(url); if (r.ok || r.status === 404) net = true; if (!r.ok) throw new Error(r.status); return r.json(); };
   const askText = async url => { const r = await getText(url); net = true; return r; };
   const near = (secs, tol = 3) => !dur || Math.abs(secs - dur) <= tol;
-  const sameSong = (name, who, secs) => simTitle(name) === simTitle(title) && (artistLike(who, artist) || (dur && near(secs)));
+  const sameSong = (name, who, secs) => titleFits(name, title) && (artistLike(who, artist) || (dur && near(secs, 1.5) && simTitle(name) === simTitle(title))) && (!dur || near(secs, 12));
   const ent = s => s.replace(/&(apos|#39);/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   const clean = lines => lines.map(x => ({ ...x, text: ent(x.text) })).filter(x => x.text && !LY_CREDIT.test(x.text) && !(x.t < 1 && norm(x.text).includes(norm(title)) && norm(x.text).includes(norm(artist))));
 
   const lrclib = async () => {
-    const okTitle = x => simTitle(x.trackName) === simTitle(title) || simTitle(x.trackName).includes(simTitle(title));
+    const okTitle = x => titleFits(x.trackName, title);
     const fit = x => (dur ? Math.abs((x.duration || 0) - dur) : 0);
     const score = x => (x.syncedLyrics ? 0 : 1000) + fit(x) + (x.instrumental ? 500 : 0) + (artistLike(x.artistName, artist) ? 0 : 300);
-    const pick = list => list.filter(x => (x.syncedLyrics || x.plainLyrics || x.instrumental) && okTitle(x) && (artistLike(x.artistName, artist) || (dur && fit(x) <= 3))).sort((a, b) => score(a) - score(b))[0];
+    // outra versão (ao vivo, remix, clipe longo) tem outro tempo: com letra sincronizada, só até 12 s de diferença
+    const pick = list => list.filter(x => (x.syncedLyrics || x.plainLyrics || x.instrumental) && okTitle(x) && (artistLike(x.artistName, artist) || (dur && fit(x) <= 2 && simTitle(x.trackName) === simTitle(title))) && !(x.syncedLyrics && dur && fit(x) > 12 && !x.plainLyrics)).sort((a, b) => score(a) - score(b))[0];
     let best = null;
     for (const url of [
       `https://lrclib.net/api/search?track_name=${enc(title)}&artist_name=${enc(artist)}`,
@@ -2019,22 +2045,28 @@ async function findLyrics(t) {
   };
   const got = p => p.then(v => v, () => undefined);
   const [lr, ne, kg] = await Promise.all([got(lrclib()), app ? got(netease()) : undefined, app ? got(kugou()) : undefined]);
-  if (lr?.instrumental) return { instrumental: true, v: 3 };
-  if (lr?.syncedLyrics) return { synced: parseLrc(lr.syncedLyrics), plain: lr.plainLyrics || '', v: 3 };
-  if (ne) return { synced: ne, plain: '', v: 3, src: 'NetEase' };
-  if (kg) return { synced: kg, plain: '', v: 3, src: 'Kugou' };
-  if (lr?.plainLyrics) return { synced: null, plain: lr.plainLyrics, v: 3 };
-  const [gn, ov] = await Promise.all([app ? got(genius()) : undefined, got(ovh())]);
-  if (gn) return { synced: null, plain: gn, v: 3, src: 'Genius' };
-  if (ov) return { synced: null, plain: ov, v: 3, src: 'lyrics.ovh' };
-  if (!net) throw new Error('sem internet');
-  return { none: true, v: 3 };
+  if (lr?.instrumental) return { instrumental: true, v: LY_V };
+  const cands = [];
+  if (lr?.syncedLyrics) cands.push({ synced: parseLrc(lr.syncedLyrics), plain: lr.plainLyrics || '', src: 'LRCLIB' });
+  if (ne) cands.push({ synced: ne, plain: '', src: 'NetEase' });
+  if (kg) cands.push({ synced: kg, plain: '', src: 'Kugou' });
+  // se a primeira discorda das outras duas, que concordam entre si, ela provavelmente é de outra música
+  if (cands.length === 3 && lySim(cands[0], cands[1]) < .25 && lySim(cands[0], cands[2]) < .25 && lySim(cands[1], cands[2]) > .5) cands.push(cands.shift());
+  if (!cands.length && lr?.plainLyrics) cands.push({ synced: null, plain: lr.plainLyrics, src: 'LRCLIB' });
+  if (!cands.length) {
+    const [gn, ov] = await Promise.all([app ? got(genius()) : undefined, got(ovh())]);
+    if (gn) cands.push({ synced: null, plain: gn, src: 'Genius' });
+    if (ov) cands.push({ synced: null, plain: ov, src: 'lyrics.ovh' });
+  }
+  if (!cands.length) { if (!net) throw new Error('sem internet'); return { none: true, v: LY_V }; }
+  return { ...cands[0], alts: cands.slice(1, 4), v: LY_V };
 }
 async function getLyrics(t) {
   if (lyMem.has(t.id)) return lyMem.get(t.id);
   const saved = await idb.kvGet('ly:' + t.id).catch(() => null);
-  if (saved && !(saved.none && saved.v !== 3)) { lyMem.set(t.id, saved); return saved; } // "não achou" antigo: tenta de novo com as fontes novas
-  const res = await findLyrics(t);
+  if (saved && (saved.v === LY_V || saved.picked || !navigator.onLine)) { lyMem.set(t.id, saved); return saved; }
+  let res; // guardada com regras antigas: busca de novo com a validação nova (sem internet, fica a antiga)
+  try { res = await findLyrics(t); } catch (e) { if (saved && !saved.none) { lyMem.set(t.id, saved); return saved; } throw e; }
   lyMem.set(t.id, res);
   idb.kvPut('ly:' + t.id, res).catch(() => {});
   return res;
@@ -2049,7 +2081,7 @@ async function loadLyrics(t) {
   lyTr = null; lyLang = ''; $('trbtn').hidden = true; trMenu(false);
   if (!set.lyrics) { lyFor = null; ly = null; lyLines = []; return; } // letras desligadas: nem busca
   lyFor = t.id; ly = null; lyIdx = -1; lyManual = 0;
-  lyOff = lyOffs[t.id] || 0; $('lyoff').textContent = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's';
+  lyOff = lyOffFor(t); lyOffLabel(); $('lyalt').hidden = true;
   lyMsg(T('lyLoading'));
   let res;
   try { res = await getLyrics(t); } catch { if (lyFor === t.id) lyMsg(navigator.onLine ? T('lyNone') : T('lyOffline')); return; }
@@ -2058,6 +2090,7 @@ async function loadLyrics(t) {
   if (res.none) return lyMsg(T('lyNone'));
   if (res.instrumental) return lyMsg(T('lyInstr'), T('lySource'));
   lySynced();
+  $('lyalt').hidden = !res.alts?.length; $('lyalt').title = T('lyAlt'); $('lyalt').setAttribute('aria-label', T('lyAlt'));
   trSetup(t);
 }
 // (Re)desenha as linhas: sincronizada quando dá, senão o texto corrido.
@@ -2092,7 +2125,12 @@ function setLyActive(i) {
 function lyPlace() {
   const box = $('ly'), cur = lyLines[Math.max(lyIdx, 0)];
   if (!cur) return;
-  const y = box.clientHeight * .38 - (cur.el.offsetTop + cur.el.offsetHeight / 2) + (lyIdx < 0 ? cur.el.offsetHeight : 0) + lyManual;
+  const anchor = box.clientHeight * .38, mid = l => l.el.offsetTop + l.el.offsetHeight / 2;
+  const base = anchor - mid(cur) + (lyIdx < 0 ? cur.el.offsetHeight : 0);
+  // rolar com o dedo/mouse: no máximo até o primeiro verso descer ao centro ou o último subir até ele
+  const yMax = anchor - mid(lyLines[0]) + cur.el.offsetHeight, yMin = anchor - mid(lyLines.at(-1));
+  const y = Math.min(yMax, Math.max(yMin, base + lyManual));
+  lyManual = y - base;
   $('lyin').style.transform = `translate3d(0,${y}px,0)`;
 }
 // Tempo suave: entre as leituras do player, avança pelo relógio da tela.
@@ -2136,7 +2174,7 @@ function lyFrame(now) {
   box.addEventListener('touchmove', e => { if (y0 == null) return; const y = e.touches[0].clientY; lyManual += y - y0; y0 = y; lyHold = performance.now() + 3000; lyPlace(); }, { passive: true });
   box.addEventListener('touchend', () => { y0 = null; $('lyin').classList.remove('drag'); });
 }
-const setLyOff = d => { const t = queue[idx]; if (!t) return; lyOff = Math.round((lyOff + d) * 10) / 10; lyOffs[t.id] = lyOff; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs)); $('lyoff').textContent = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's'; };
+const setLyOff = d => { const t = queue[idx]; if (!t) return; lyOff = Math.round((lyOff + d) * 10) / 10; lyOffs[t.id] = lyOff; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs)); lyOffLabel(); syncStop(); }; // ajuste manual: vale o que você escolheu
 $('lyminus').onclick = () => setLyOff(-.5);
 $('lyplus').onclick = () => setLyOff(.5);
 let npSeeking = false;
@@ -2212,7 +2250,7 @@ async function trApply(to, auto) {
   trPaint();
 }
 async function translateLyrics(t, lines, src, to) {
-  const key = `tr:${t.id}:${to}`, saved = await idb.kvGet(key).catch(() => null);
+  const key = `tr:${t.id}:${to}` + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
   if (saved?.map) return { map: new Map(saved.map), by: saved.by };
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = 'Claude';
@@ -2272,6 +2310,113 @@ function applyLyOn() {
 }
 $('lytog').onclick = () => { set.lyrics = !set.lyrics; saveSet(); applyLyOn(); };
 applyLyOn();
+
+// ---------- Sincronia automática da letra ----------
+// A letra de cada fonte foi marcada numa versão da música; o áudio que toca (vídeo do YouTube, arquivo) pode começar
+// um pouco antes ou depois. No PC, enquanto a música toca, o app ouve o som que sai do computador, mede quando há voz
+// (energia na faixa da voz) e compara com os momentos em que a letra diz que há canto. O deslocamento que mais combina
+// vira o ajuste da letra (só o atraso/adiantamento; a música não muda). Nada é gravado: a análise é feita na memória.
+// O ajuste fica guardado por música; os botões − e + continuam valendo como ajuste seu, e tocar no valor volta ao automático.
+let lyAuto = (() => { try { const o = JSON.parse(localStorage.getItem('ghm-lyauto') || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } })();
+const saveAuto = () => { const k = Object.keys(lyAuto); for (const x of k.slice(0, Math.max(0, k.length - 3000))) delete lyAuto[x]; localStorage.setItem('ghm-lyauto', JSON.stringify(lyAuto)); };
+const lyOffFor = t => lyOffs[t.id] ?? lyAuto[t.id] ?? 0;
+function lyOffLabel() {
+  const t = queue[idx], b = $('lyoff'), manual = !!t && (lyOffs[t.id] != null || (!(window.ghm && set.lySync) && lyAuto[t.id] == null)); // sem medição (celular) e sem valor vindo do PC: mostra o número puro
+  const v = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's';
+  b.textContent = manual ? v : T('lyAutoLbl', v);
+  b.title = manual ? T('lyBackAuto') : T('lyAutoHint');
+  b.classList.toggle('auto', !manual); b.classList.toggle('busy', !manual && SY.on && SY.id === t?.id);
+}
+$('lyoff').onclick = () => { // volta ao automático
+  const t = queue[idx]; if (!t || lyOffs[t.id] == null) return;
+  delete lyOffs[t.id]; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs));
+  lyOff = lyOffFor(t); lyOffLabel(); SY.done.delete(t.id);
+};
+const SY = { on: false, starting: false, stream: null, ctx: null, an: null, fd: null, timer: 0, id: '', samples: [], last: null, first: null, from0: false, done: new Set(), estAt: 0 };
+let djTalking = false;
+const syncWanted = () => !!window.ghm && set.lySync && idx >= 0 && !isPaused() && lyLines.length > 4 && lyCanSync() && lyOffs[queue[idx].id] == null && !SY.done.has(queue[idx].id) && !document.hidden;
+function syncStop() {
+  clearInterval(SY.timer); SY.timer = 0;
+  SY.stream?.getTracks().forEach(t => t.stop()); SY.ctx?.close().catch(() => {});
+  Object.assign(SY, { on: false, stream: null, ctx: null, an: null });
+  if (idx >= 0) lyOffLabel();
+}
+async function syncStart() {
+  if (SY.on || SY.starting) return;
+  SY.starting = true;
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream.getVideoTracks().forEach(t => t.stop()); // só o som; a imagem da janela é descartada na hora
+    const ctx = new AudioContext(), an = ctx.createAnalyser();
+    an.fftSize = 2048; an.smoothingTimeConstant = 0;
+    ctx.createMediaStreamSource(stream).connect(an);
+    Object.assign(SY, { on: true, stream, ctx, an, fd: new Float32Array(1024) });
+    SY.timer = setInterval(syncSample, 50);
+  } catch (e) { console.warn('sincronia', e); set.lySync && (SY.failed = (SY.failed || 0) + 1); }
+  SY.starting = false;
+  lyOffLabel();
+}
+function syncSample() {
+  const t = queue[idx];
+  if (!t || !syncWanted()) return;
+  if (SY.id !== t.id) Object.assign(SY, { id: t.id, samples: [], first: null, from0: curTime() < .8, estAt: 0, last: null });
+  if (djTalking || ytInAd() || isPaused()) return;
+  const s = curTime(); if (!(s >= 0)) return;
+  SY.an.getFloatFrequencyData(SY.fd);
+  const hz = SY.ctx.sampleRate / 2048, lo = Math.round(250 / hz), hi = Math.round(3500 / hz);
+  let band = 0, all = 0;
+  for (let k = 2; k < 512; k++) { const e = 10 ** (SY.fd[k] / 10); all += e; if (k >= lo && k < hi) band += e; }
+  // começo da música: se o áudio demora a soar (silêncio no início do vídeo), a letra já começa atrasada na medida certa
+  if (SY.first == null && all > 1e-9) {
+    SY.first = s;
+    if (SY.from0 && s > .4 && s < 6 && lyAuto[t.id] == null) { lyOff = -Math.round((s - .15) * 10) / 10; lyOffLabel(); }
+  }
+  if (all > 1e-7) SY.samples.push([s, Math.log10(band + 1e-12)]);
+  if (performance.now() - SY.estAt > 5000) { SY.estAt = performance.now(); syncEstimate(t); }
+}
+// Pearson entre a "voz" medida e a máscara da letra, para cada deslocamento de −8 a +8 s
+function syncEstimate(t) {
+  const BIN = .1, bins = new Map();
+  for (const [s, v] of SY.samples) { const k = Math.round(s / BIN), b = bins.get(k); if (b) { b[0] += v; b[1]++; } else bins.set(k, [v, 1]); }
+  if (bins.size < 300) return; // ~30 s de música
+  const ks = [...bins.keys()].sort((a, b) => a - b), raw = ks.map(k => bins.get(k)[0] / bins.get(k)[1]);
+  const avg = (a, w) => a.map((_, i) => { let x = 0, n = 0; for (let j = Math.max(0, i - w); j <= Math.min(a.length - 1, i + w); j++) { x += a[j]; n++; } return x / n; });
+  const s1 = avg(raw, 2), s2 = avg(raw, 40), v = s1.map((x, i) => x - s2[i]);
+  const L = lyLines, STEP = .05, end = (L.at(-1)?.t || 0) + 20, M = new Uint8Array(Math.ceil(end / STEP) + 1);
+  L.forEach((l, i) => { const next = L[i + 1]?.t ?? l.t + 6, d = Math.min(next - l.t - .15, .4 + .075 * l.text.replace(/\s/g, '').length, 7); for (let x = Math.max(0, Math.round(l.t / STEP)); x < Math.min(M.length, Math.round((l.t + d) / STEP)); x++) M[x] = 1; });
+  const n = v.length; let mv = 0; for (const x of v) mv += x; mv /= n; let vv = 0; for (const x of v) vv += (x - mv) ** 2;
+  const res = [];
+  for (let o = -8; o <= 8.001; o += STEP) {
+    let sm = 0, smm = 0, svm = 0;
+    for (let i = 0; i < n; i++) { const j = Math.round((ks[i] * BIN + o) / STEP), m = j >= 0 && j < M.length ? M[j] : 0; sm += m; smm += m; svm += (v[i] - mv) * m; }
+    const mm = sm / n, varM = smm - n * mm * mm; // m é 0/1: Σm² = Σm
+    res.push([o, varM > 0 ? svm / Math.sqrt(vv * varM) : 0]);
+  }
+  const best = res.reduce((a, b) => b[1] > a[1] ? b : a), second = res.filter(r => Math.abs(r[0] - best[0]) > .6).reduce((a, b) => b[1] > a[1] ? b : a, [0, -1]);
+  const sure = best[1] >= .15 && best[1] - second[1] >= .05;
+  if (!sure) return;
+  const o = Math.round(best[0] * 20) / 20;
+  if (SY.last != null && Math.abs(SY.last - o) <= .25) { // duas medições seguidas concordam
+    const val = Math.round((SY.last + o) / 2 * 10) / 10;
+    lyAuto[t.id] = val; saveAuto();
+    if (lyOffs[t.id] == null && queue[idx]?.id === t.id) { lyOff = val; lyOffLabel(); }
+    if (bins.size >= 1200) { SY.done.add(t.id); syncStop(); } // 2 minutos de música bastam: para de ouvir
+  }
+  SY.last = o;
+}
+console.assert(typeof syncEstimate === 'function', 'sync');
+setInterval(() => { if (syncWanted()) syncStart(); else if (SY.on) syncStop(); }, 1000);
+
+// Letra errada: troca pela próxima fonte encontrada (e lembra a escolha nesta música)
+$('lyalt').onclick = async () => {
+  const t = queue[idx]; if (!t || !ly?.alts?.length) return;
+  const [next, ...rest] = ly.alts, cur = { ...ly }; delete cur.alts;
+  const res = { ...next, alts: [...rest, cur], v: cur.v };
+  lyMem.set(t.id, res); idb.kvPut('ly:' + t.id, res).catch(() => {});
+  delete lyAuto[t.id]; saveAuto(); SY.done.delete(t.id); SY.id = ''; // outra letra, outro tempo: mede de novo
+  await loadLyrics(t);
+  toast(T('lyAltDone', res.src || 'LRCLIB'));
+};
 
 // Fundo: a capa desfocada, trocando com fade e girando devagar.
 let bgFlip = 0;
@@ -2447,7 +2592,7 @@ function fadeLevel(to, ms) {
   const from = audio.volume, t0 = performance.now();
   duckT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); setLevel(from + (to - from) * k * (2 - k)); if (k >= 1) clearInterval(duckT); }, 30);
 }
-const duck = () => fadeLevel(savedVol() * .28, 450), unduck = () => fadeLevel(savedVol(), 1100);
+const duck = () => { djTalking = true; fadeLevel(savedVol() * .28, 450); }, unduck = () => { djTalking = false; fadeLevel(savedVol(), 1100); };
 const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.append(s); });
 const bytesOf = u8 => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
 function piperReady() {
@@ -3027,6 +3172,7 @@ function renderSettings() {
   const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
   row('sVolume', vol);
   row('sLyOn', sw(set.lyrics, on => { set.lyrics = on; saveSet(); applyLyOn(); }), 'sLyOnHint');
+  if (window.ghm) row('sLySync', sw(set.lySync, on => { set.lySync = on; saveSet(); if (!on) syncStop(); }), 'sLySyncHint');
   row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
   row('sVideo', sw(!$('ytbox').classList.contains('off'), on => setVid(on)));
   const fb = el('button', 'btn'); fb.innerHTML = ic('key') + T('configure'); fb.onclick = () => { $('settings').close(); openFull(); };
@@ -3072,6 +3218,7 @@ const b64e = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b +
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const makeCode = () => 'GHM2:' + b64e(JSON.stringify({
   f: favs.filter(f => !f.local).map(f => f.id), k: ytKey,
+  o: Object.fromEntries(Object.entries({ ...lyAuto, ...lyOffs }).filter(([id, v]) => ID_RE.test(id) && Math.abs(v) >= .1).slice(-600).map(([id, v]) => [id, Math.round(v * 10) / 10])),
   p: playlists.filter(p => !p.localPl).map(p => ({ n: p.name, s: p.spotify || '', t: p.tracks.filter(t => !t.local).map(t => t.id) })),
 }));
 const KEY_RE = /^[A-Za-z0-9_-]{0,80}$/;
@@ -3086,6 +3233,7 @@ function parseCode(s) {
     const ids = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && ID_RE.test(x)) : [];
     return {
       f: ids(d.f), k: typeof d.k === 'string' && KEY_RE.test(d.k) ? d.k : '',
+      o: Object.fromEntries(Object.entries(d.o && typeof d.o === 'object' ? d.o : {}).filter(([id, v]) => ID_RE.test(id) && typeof v === 'number' && isFinite(v) && Math.abs(v) <= 30).slice(0, 2000)),
       p: (Array.isArray(d.p) ? d.p : []).filter(p => p && typeof p === 'object').map(p => ({
         n: typeof p.n === 'string' ? p.n.slice(0, 80) : '', s: typeof p.s === 'string' && /^[A-Za-z0-9]{22}$/.test(p.s) ? p.s : '', t: ids(p.t),
       })),
@@ -3116,6 +3264,8 @@ $('import').onclick = async () => {
   say(T('importing'));
   try {
     if (code.k && !ytKey) setKey(code.k);
+    for (const [id, v] of Object.entries(code.o || {})) if (lyOffs[id] == null) lyAuto[id] = v; // tempos da letra vindos do outro aparelho
+    saveAuto();
     const needFavs = code.f.filter(id => !favs.some(f => f.id === id));
     favs = [...favs, ...await tracksByIds(needFavs, (d, n) => say(T('favsProg', d, n)))];
     saveFavs();
@@ -3161,7 +3311,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.4.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.5.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

@@ -171,6 +171,15 @@ app.whenReady().then(() => {
       { role: 'selectAll', label: 'Selecionar tudo' },
     ]).popup();
   });
+  // Sincronia automática da letra: enquanto a música do app toca, ele "ouve" o som que sai do PC para achar quando a voz
+  // entra e acertar o tempo da letra. Só a página principal do app pode pedir. A imagem pedida é a da própria janela
+  // (descartada na hora), nunca a tela. Nada é gravado nem enviado: a análise é feita na memória, ao vivo.
+  // (A captura só da janela silenciaria o som do app nesta versão do Electron; por isso o som de saída, que não silencia nada.)
+  win.webContents.session.setDisplayMediaRequestHandler((req, cb) => {
+    const main = win.webContents.mainFrame;
+    if (req.frame !== main || !req.audioRequested) return cb(null);
+    cb({ video: main, audio: 'loopback' });
+  });
   win.loadFile('index.html');
   watchOtherMedia(win);
 });
