@@ -34,6 +34,8 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+        <!-- Sincronia automática da letra: ouve só o som do próprio app enquanto mede o tempo da letra -->
+        <service android:name=".SyncCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
     </application>
 
     <!-- Permissions -->
@@ -42,6 +44,8 @@
     <!-- Tocar com a tela apagada / fora do app (serviço de mídia em primeiro plano, Android 14+) e mostrar a notificação de mídia -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Atualizar de dentro do app (baixa o APK novo do GitHub e instala por cima) -->

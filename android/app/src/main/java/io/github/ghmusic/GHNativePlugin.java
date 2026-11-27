@@ -1,6 +1,17 @@
 package io.github.ghmusic;
 
+import android.Manifest;
+import android.app.Activity;
 import android.app.PendingIntent;
+import android.media.projection.MediaProjectionConfig;
+import android.media.projection.MediaProjectionManager;
+import androidx.activity.result.ActivityResult;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
@@ -24,7 +35,7 @@ import java.net.URL;
 import java.util.Locale;
 
 // Instalar a atualização de dentro do app (a página sozinha não consegue).
-@CapacitorPlugin(name = "GHNative")
+@CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }) })
 public class GHNativePlugin extends Plugin {
     static GHNativePlugin instance;
     // Só aceita APKs publicados no repositório do GHMusic.
@@ -139,6 +150,65 @@ public class GHNativePlugin extends Plugin {
     protected void handleOnDestroy() {
         if (tts != null) tts.shutdown();
         tts = null;
+        getContext().stopService(new Intent(getContext(), SyncCaptureService.class));
+    }
+
+    // ---------- Sincronia automática da letra ----------
+    // O Android só deixa ouvir o som do próprio app com a autorização de "captura" do sistema (uma vez por sessão)
+    // e a permissão de áudio. O microfone não é usado: a captura é só do som que o GHMusic toca.
+    @PluginMethod
+    public void syncStart(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) { call.reject("precisa do Android 10 ou mais novo"); return; }
+        if (SyncCaptureService.running) { JSObject o = new JSObject(); o.put("on", true); call.resolve(o); return; }
+        if (getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAlias("mic", call, "micResult"); return; }
+        askProjection(call);
+    }
+
+    @PermissionCallback
+    private void micResult(PluginCall call) {
+        if (getPermissionState("mic") == PermissionState.GRANTED) askProjection(call);
+        else call.reject("permissão negada");
+    }
+
+    private void askProjection(PluginCall call) {
+        MediaProjectionManager m = getContext().getSystemService(MediaProjectionManager.class);
+        Intent i = Build.VERSION.SDK_INT >= 34 ? m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) : m.createScreenCaptureIntent();
+        startActivityForResult(call, i, "projResult");
+    }
+
+    @ActivityCallback
+    private void projResult(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { call.reject("recusado"); return; }
+        Intent s = new Intent(getContext(), SyncCaptureService.class).putExtra("code", r.getResultCode()).putExtra("data", r.getData());
+        ContextCompat.startForegroundService(getContext(), s);
+        JSObject o = new JSObject(); o.put("on", true); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void syncStop(PluginCall call) {
+        getContext().stopService(new Intent(getContext(), SyncCaptureService.class));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void syncStatus(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("on", SyncCaptureService.running);
+        o.put("supported", Build.VERSION.SDK_INT >= 29);
+        call.resolve(o);
+    }
+
+    void syncFrames(float[] f) {
+        JSArray a = new JSArray();
+        try { for (float x : f) a.put(Float.isFinite(x) ? (double) x : 0d); } catch (org.json.JSONException e) { return; }
+        JSObject o = new JSObject(); o.put("f", a);
+        notifyListeners("syncFrames", o);
+    }
+
+    void syncState(boolean on, String why) {
+        JSObject o = new JSObject(); o.put("on", on); o.put("why", why == null ? "" : why);
+        notifyListeners("syncState", o);
     }
 
     void installFailed(String msg) {
