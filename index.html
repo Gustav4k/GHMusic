@@ -320,6 +320,14 @@
   .npbar .ib { color:#fffc; }
   .npbar .ib:hover { color:#fff; }
   .npbar .sp { flex:1; }
+  /* Celular: a barra não cabe numa linha. Some o "Tocando agora" (a seta já diz), "Traduzir" vira só o ícone
+     (mostra o idioma quando está traduzindo) e, se ainda faltar espaço, o ajuste de tempo desce para uma segunda linha. */
+  @media (max-width:700px) {
+    .npbar { flex-wrap:wrap; row-gap:2px; padding:0 10px; gap:4px; }
+    .npbar .npk { display:none; }
+    .npbar .trb:not([aria-pressed=true]) .trl { display:none; }
+    .npbar .offs { margin-left:auto; }
+  }
   .offs { display:flex; align-items:center; gap:2px; color:#fffa; letter-spacing:0; text-transform:none; font-weight:600; }
   .offs .ib { width:32px; height:32px; }
   .lyoffb { padding:4px 8px; border-radius:999px; font-weight:700; color:#fffc; min-width:56px; }
@@ -715,7 +723,7 @@
   <div class="npbg"><img alt=""><img alt=""></div>
   <div class="npbar">
     <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
-    <span data-i18n="nowPlaying"></span><span class="sp"></span>
+    <span class="npk" data-i18n="nowPlaying"></span><span class="sp"></span>
     <span class="trwrap"><button class="ib trb" id="trbtn" hidden aria-haspopup="menu" aria-expanded="false"></button><div class="trmenu" id="trmenu" role="menu" hidden></div></span>
     <button class="ib" id="lyalt" hidden data-icon="refresh"></button>
     <button class="ib" id="lytog"></button>
@@ -2297,7 +2305,7 @@ function lyP(s) { const p = el('p', 'lyl', s || ' '); const tr = s && lyTrOf(s);
 const lyCredit = () => (ly?.src ? 'Letra: ' + ly.src : T('lySource')) + (lyTr?.map ? ' · ' + T('trBy', lyTr.by) : '');
 function trPaint() {
   const b = $('trbtn'), on = !!lyTr?.to;
-  b.innerHTML = ic('translate'); b.append(on ? lyTr.to.toUpperCase() : T('trBtn'));
+  b.innerHTML = ic('translate'); b.append(el('span', 'trl', on ? lyTr.to.toUpperCase() : T('trBtn')));
   b.classList.toggle('busy', !!lyTr?.busy); b.setAttribute('aria-pressed', on);
   b.setAttribute('aria-label', T('trBtn')); b.title = T('trBtn');
 }
@@ -3541,7 +3549,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
