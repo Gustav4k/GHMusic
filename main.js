@@ -8,7 +8,9 @@ ipcMain.handle('update', async (e, url, ver) => {
   const ok = UPDATE_REPO && url.startsWith(`https://github.com/${UPDATE_REPO}/releases/download/`) && /^\d+\.\d+\.\d+$/.test(ver);
   if (!ok) throw new Error('endereço de atualização não permitido');
   const fs = require('fs'), { spawn } = require('child_process');
-  const dir = path.dirname(process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe'));
+  // portátil: ao lado do .exe aberto; instalado: numa pasta de downloads que o app limpa depois
+  const dir = isInstalled() ? path.join(INSTALL_ROOT, 'updates') : path.dirname(process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe'));
+  fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(dir, `GHMusic-${ver}.exe`), tmp = dest + '.part';
   const r = await net.fetch(url);
   if (!r.ok) throw new Error(String(r.status));
@@ -149,7 +151,7 @@ app.whenReady().then(() => {
   const win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 380, minHeight: 500,
     title: 'GHMusic', icon: path.join(__dirname, 'icon.png'),
-    backgroundColor: '#0b0b0b', autoHideMenuBar: true,
+    backgroundColor: '#0b0b0b', autoHideMenuBar: true, show: false, // aparece já desenhada (sem a tela preta)
     // Sem a barra de título branca do Windows: o próprio app vira a barra (arrastável) e os botões ficam por cima.
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 40 },
     // backgroundThrottling: false mantém a música tocando com a janela minimizada.
@@ -180,8 +182,11 @@ app.whenReady().then(() => {
     if (req.frame !== main || !req.audioRequested) return cb(null);
     cb({ video: main, audio: 'loopback' });
   });
+  win.once('ready-to-show', () => win.show());
+  setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
   win.loadFile('index.html');
   refreshIcon(win);
+  selfInstall(win);
   watchOtherMedia(win);
   setupMini(win);
 });
@@ -266,6 +271,64 @@ function setupMini(win) {
 }
 app.on('window-all-closed', () => app.quit());
 
+// ---------- Instalação rápida ----------
+// O .exe portátil descompacta ~390 MB numa pasta temporária toda vez que abre (uns 7 s) e apaga essa pasta ao fechar,
+// e um atalho fixado na barra de tarefas apontava para ela (quebrava). Na primeira abertura de cada versão, o app copia
+// essa pasta para %LOCALAPPDATA%\GHMusic\app-<versão> e aponta os atalhos do GHMusic para lá: daí em diante abre na hora.
+// As playlists, favoritas e configurações continuam onde sempre ficaram.
+const INSTALL_ROOT = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'GHMusic');
+const isInstalled = () => path.dirname(process.execPath).toLowerCase().startsWith(INSTALL_ROOT.toLowerCase() + path.sep);
+function launchExe() { // o .exe que os atalhos devem abrir
+  const fs = require('fs'), inst = path.join(INSTALL_ROOT, `app-${app.getVersion()}`);
+  if (fs.existsSync(path.join(inst, '.ok'))) return path.join(inst, 'GHMusic.exe');
+  return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+}
+function appDetails(win, ico) { // ícone da barra de tarefas e o que o Windows abre ao fixar o app
+  if (win.isDestroyed()) return;
+  const exe = launchExe();
+  win.setAppDetails({ appId: 'io.github.ghmusic', appIconPath: ico || exe, appIconIndex: 0, relaunchCommand: `"${exe}"`, relaunchDisplayName: 'GHMusic' });
+}
+// Atalho é "do GHMusic" quando abre um GHMusic*.exe (o da pasta temporária, um .exe portátil antigo ou a cópia instalada)
+function isOurShortcut(lnk) { try { return /(^|[\\/])GHMusic[^\\/]*\.exe$/i.test(require('electron').shell.readShortcutLink(lnk).target); } catch { return false; } }
+function pointShortcuts(exe, first) {
+  const { shell } = require('electron'), fs = require('fs'), ad = app.getPath('appData');
+  const opts = { target: exe, cwd: path.dirname(exe), icon: exe, iconIndex: 0, appUserModelId: 'io.github.ghmusic', description: 'GHMusic' };
+  const fix = (lnk, create) => { try { if (fs.existsSync(lnk)) { if (isOurShortcut(lnk)) shell.writeShortcutLink(lnk, 'replace', opts); } else if (create) shell.writeShortcutLink(lnk, 'create', opts); } catch {} };
+  fix(path.join(app.getPath('desktop'), 'GHMusic.lnk'), first); // área de trabalho: cria só na primeira instalação
+  fix(path.join(ad, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'GHMusic.lnk'), true); // menu Iniciar
+  const pinned = path.join(ad, 'Microsoft', 'Internet Explorer', 'Quick Launch', 'User Pinned', 'TaskBar');
+  try { for (const f of fs.readdirSync(pinned)) if (/\.lnk$/i.test(f)) fix(path.join(pinned, f), false); } catch {}
+}
+function cleanOldInstalls() { // versões antigas (a que está aberta nunca) e downloads de atualização já usados
+  const fs = require('original-fs'), keep = `app-${app.getVersion()}`, running = path.dirname(process.execPath).toLowerCase();
+  try {
+    for (const d of fs.readdirSync(INSTALL_ROOT)) {
+      const full = path.join(INSTALL_ROOT, d);
+      if ((/^app-/.test(d) && d !== keep && full.toLowerCase() !== running) || d === 'updates') fs.rm(full, { recursive: true, force: true }, () => {});
+    }
+  } catch {}
+}
+async function selfInstall(win) {
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  const fs = require('original-fs'); // sem o "fs" do Electron, que trataria o app.asar como pasta
+  if (isInstalled()) { pointShortcuts(process.execPath, false); setTimeout(cleanOldInstalls, 20000); return; }
+  if (!process.env.PORTABLE_EXECUTABLE_FILE) return;
+  const dest = path.join(INSTALL_ROOT, `app-${app.getVersion()}`), tmp = dest + '.part';
+  let first = true; try { first = !fs.readdirSync(INSTALL_ROOT).some(d => /^app-[\d.]+$/.test(d)); } catch {}
+  try {
+    if (!fs.existsSync(path.join(dest, '.ok'))) {
+      await fs.promises.rm(tmp, { recursive: true, force: true });
+      await fs.promises.cp(path.dirname(process.execPath), tmp, { recursive: true }); // em segundo plano: o app já está aberto
+      await fs.promises.writeFile(path.join(tmp, '.ok'), app.getVersion());
+      await fs.promises.rm(dest, { recursive: true, force: true });
+      await fs.promises.rename(tmp, dest);
+    }
+    pointShortcuts(path.join(dest, 'GHMusic.exe'), first);
+    appDetails(win, path.join(app.getPath('userData'), `icon-${app.getVersion()}.ico`));
+    setTimeout(cleanOldInstalls, 20000);
+  } catch (e) { console.warn('instalação rápida', e); fs.promises.rm(tmp, { recursive: true, force: true }).catch(() => {}); }
+}
+
 // Ícone novo depois de atualizar: a atualização põe o .exe novo no mesmo caminho do antigo, e o Windows continua
 // mostrando o ícone guardado em cache. Na primeira abertura de cada versão: a barra de tarefas usa uma cópia do
 // ícone com nome novo (sem cache) e o cache de ícones do Windows é atualizado (ie4uinit, do próprio Windows).
@@ -275,7 +338,7 @@ function refreshIcon(win) {
   const ico = path.join(dir, `icon-${ver}.ico`);
   try {
     if (!fs.existsSync(ico)) fs.copyFileSync(path.join(__dirname, 'icon.ico'), ico);
-    win.setAppDetails({ appId: 'io.github.ghmusic', appIconPath: ico, appIconIndex: 0 });
+    appDetails(win, ico);
   } catch {}
   const mark = path.join(dir, 'icon-version.txt');
   let last = ''; try { last = fs.readFileSync(mark, 'utf8'); } catch {}
