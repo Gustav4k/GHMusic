@@ -351,7 +351,7 @@
     .npbar .offs { margin-left:auto; }
     /* o menu de tradução se alinha pela barra (não pelo botão, que fica no meio): sempre inteiro dentro da tela */
     .npbar .trwrap { position:static; }
-    .npbar .trmenu { top:calc(100% + 4px); left:10px; right:10px; min-width:0; max-width:360px; margin-left:auto; }
+    .npbar .trmenu { top:calc(100% + 4px); left:10px; right:auto; width:max-content; min-width:200px; max-width:calc(100% - 20px); } /* o app põe embaixo do botão (trMenu) */
   }
   .offs { display:flex; align-items:center; gap:2px; color:#fffa; letter-spacing:0; text-transform:none; font-weight:600; }
   .offs .ib { width:32px; height:32px; }
@@ -2343,6 +2343,12 @@ function trMenu(open) {
   if (!open) return;
   const item = (label, to) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', (lyTr?.to || '') === to); x.onclick = () => { trMenu(false); trApply(to); }; return x; };
   m.replaceChildren(el('small', null, lyLang ? T('trSong', langName(lyLang)) : T('trUnknown')), ...trTargets(lyLang).map(c => item(T('trTo', langName(c)), c)), item(T('trOrig'), ''));
+  // celular: a caixa (do tamanho do texto) abre embaixo do botão e é empurrada para dentro da tela se passar da borda
+  m.style.left = '';
+  if (getComputedStyle(b.parentElement).position === 'static') {
+    const bar = b.closest('.npbar'), w = m.offsetWidth, max = bar.clientWidth - w - 10;
+    m.style.left = Math.max(10, Math.min(b.offsetLeft, max)) + 'px';
+  }
 }
 $('trbtn').onclick = e => { e.stopPropagation(); trMenu(); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.trwrap')) trMenu(false); });
@@ -3576,7 +3582,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.4', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.5', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
