@@ -191,9 +191,8 @@ app.whenReady().then(() => {
 // e (no modo padrão) só quando a janela principal não está na frente. Dá para arrastar; o lugar fica salvo.
 function setupMini(win) {
   const { screen } = require('electron'), fs = require('fs');
-  const W = 380, H = 56, posFile = path.join(app.getPath('userData'), 'mini.json');
-  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closedFor = '';
-  const keyOf = s => s ? s.title + '\u0000' + s.artist : '';
+  const W = 400, H = 56, posFile = path.join(app.getPath('userData'), 'mini.json');
+  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false;
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
   const clean = s => ({ // o estado vem da página: só passa o que o mini usa, com tamanho e formato conferidos
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
@@ -214,7 +213,7 @@ function setupMini(win) {
     const p = startPos();
     mini = new BrowserWindow({
       x: p.x, y: p.y, width: W, height: H, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
-      fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false, show: false, hasShadow: false, title: 'GHMusic',
+      fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, title: 'GHMusic',
       icon: path.join(__dirname, 'icon.png'), backgroundColor: '#00000000',
       webPreferences: { preload: path.join(__dirname, 'mini-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
     });
@@ -230,7 +229,7 @@ function setupMini(win) {
   function update() {
     if (win.isDestroyed()) return;
     const front = win.isVisible() && !win.isMinimized() && win.isFocused();
-    const want = armed && st?.has && mode !== 'off' && keyOf(st) !== closedFor && (mode === 'always' || !front);
+    const want = armed && st?.has && mode !== 'off' && !closed && (mode === 'always' || !front);
     if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); return; }
     if (!mini) return make();
     if (!ready) return;
@@ -241,13 +240,19 @@ function setupMini(win) {
     if (e.sender !== win.webContents) return;
     st = clean(s); mode = ['bg', 'always', 'off'].includes(m) ? m : 'bg';
     if (st.playing) armed = true; // "ativa só depois que você entra no app e toca uma música"
-    if (closedFor && keyOf(st) !== closedFor) closedFor = ''; // escondido no ×: volta na próxima música
     update();
   });
+  const savePos = () => { if (mini && !mini.isDestroyed()) { const [x, y] = mini.getPosition(); fs.promises.writeFile(posFile, JSON.stringify({ x, y })).catch(() => {}); } };
+  ipcMain.on('miniMove', (e, dx, dy) => {
+    if (!mini || e.sender !== mini.webContents || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    const [x, y] = mini.getPosition();
+    mini.setPosition(Math.round(x + Math.max(-4000, Math.min(4000, dx))), Math.round(y + Math.max(-4000, Math.min(4000, dy))));
+  });
+  ipcMain.on('miniMoved', e => { if (mini && e.sender === mini.webContents) savePos(); });
   ipcMain.on('miniCmd', (e, c) => {
     if (!mini || e.sender !== mini.webContents) return;
     if (c === 'open') { if (win.isMinimized()) win.restore(); win.show(); win.focus(); return; }
-    if (c === 'close') { closedFor = keyOf(st); update(); return; }
+    if (c === 'close') { closed = true; update(); return; } // × esconde até o app ser aberto de novo (desligar de vez: Configurações → Widget)
     if (['play', 'next', 'prev', 'fav'].includes(c)) win.webContents.send('miniCmd', c);
   });
   for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, update);

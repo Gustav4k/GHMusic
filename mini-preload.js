@@ -3,4 +3,6 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('mini', {
   onState: fn => ipcRenderer.on('miniState', (_e, s) => fn(s)),
   cmd: c => ipcRenderer.send('miniCmd', String(c)),
+  move: (dx, dy) => ipcRenderer.send('miniMove', +dx, +dy),
+  moved: () => ipcRenderer.send('miniMoved'),
 });

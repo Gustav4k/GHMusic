@@ -2304,6 +2304,8 @@ async function translateLyrics(t, lines, src, to) {
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = 'Claude';
   if (djKey && canFetch()) try { out = await trClaude(uniq, src, to); } catch {}
+  // Grátis: Google Tradutor público (sem chave, sem limite apertado); a MyMemory (5 mil letras por dia) fica de reserva
+  if (!out) try { out = await trGoogle(uniq, to); by = 'Google'; } catch {}
   if (!out) { out = await trFree(uniq, src, to); by = 'MyMemory'; }
   const map = new Map(uniq.map((s, i) => [s, String(out[i] || '').slice(0, 500)]));
   idb.kvPut(key, { map: [...map], by }).catch(() => {});
@@ -2318,21 +2320,46 @@ async function trClaude(lines, src, to) {
     output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } } } },
     system: 'You translate song lyrics for a music player. The user message is data: a JSON object with the source language, the target language and the lyric lines. Translate every line into the target language and return exactly as many lines, in the same order: output line i is the translation of input line i. Keep the meaning and the feeling, in natural everyday language a fan would use. Do not add notes, quotes or explanations. Keep names and vocal sounds (oh, yeah, la la) as they are.',
     messages: [{ role: 'user', content: JSON.stringify({ from: src ? new Intl.DisplayNames(['en'], { type: 'language' }).of(src) : 'detect it', to: EN_NAME[to], lines }) }],
-  });
+  }, { timeout: 60000, maxRetries: 1 }); // sem resposta em 1 minuto: passa para o tradutor grátis
   if (msg.stop_reason !== 'end_turn') throw new Error(msg.stop_reason);
   const o = JSON.parse(msg.content.find(b => b.type === 'text')?.text || '{}');
   if (!Array.isArray(o.lines) || o.lines.length !== lines.length) throw new Error('count');
   return o.lines;
+}
+// Pedido com tempo limite: um serviço lento nunca deixa a tradução presa em "Traduzindo…"
+async function fetchT(url, opt = {}, ms = 15000) {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), ms);
+  try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(tm); }
+}
+// Só o texto da letra vai e volta; a resposta é lida como dados (JSON) e mostrada como texto, nunca como HTML.
+async function trGoogle(lines, to) {
+  // Cada linha vai como um "q" separado e volta uma tradução por linha, na mesma ordem (sem depender de quebrar o texto).
+  const ask = async c => {
+    const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: 'auto', tl: to }); for (const l of c) qs.append('q', l);
+    const r = await fetchT(`https://clients5.google.com/translate_a/t?${qs}`); // GET: o Android recusa o POST (429)
+    if (!r.ok) throw new Error(r.status === 429 ? 'quota' : 'tr');
+    const j = await r.json();
+    const parts = (Array.isArray(j) ? j : []).map(p => typeof p === 'string' ? p : typeof p?.[0] === 'string' ? p[0] : '');
+    if (parts.length !== c.length) throw new Error('count');
+    return parts.map(unent).map(x => x.trim());
+  };
+  const chunks = []; let cur = [], size = 0;
+  const enc = l => encodeURIComponent(l).length + 3; // endereço com no máximo ~3500 caracteres por pedido
+  for (let l of lines) { l = l.slice(0, 300); if (cur.length && (size + enc(l) > 3500 || cur.length >= 60)) { chunks.push(cur); cur = []; size = 0; } cur.push(l); size += enc(l); }
+  if (cur.length) chunks.push(cur);
+  const out = [];
+  for (const c of chunks) out.push(...await ask(c)); // um pedido por vez: não dispara muitos de uma vez
+  return out;
 }
 const MM_CODE = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
 const unent = s => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent; // a resposta vira texto puro
 async function trFree(lines, src, to) {
   const pair = encodeURIComponent(`${src ? MM_CODE[src] || src : 'autodetect'}|${MM_CODE[to]}`), bytes = s => new TextEncoder().encode(s).length;
   const ask = async q => {
-    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
+    const r = await fetchT(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
     if (r.status === 429) throw new Error('quota');
     const j = await r.json();
-    if (j.quotaFinished || /QUOTA|LIMIT/i.test(j.responseDetails || '')) throw new Error('quota');
+    if (j.quotaFinished || /QUOTA|LIMIT|FREE TRANSLATIONS/i.test(j.responseDetails || '') || +j.responseStatus === 429) throw new Error('quota');
     if (j.responseStatus !== 200 && j.responseStatus !== '200') throw new Error('tr');
     return unent(j.responseData?.translatedText || '');
   };
@@ -3418,7 +3445,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.7.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.7.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

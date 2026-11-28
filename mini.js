@@ -12,6 +12,22 @@ const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[k]}<
 const $ = id => document.getElementById(id);
 $('prev').innerHTML = ic('prev'); $('next').innerHTML = ic('next'); $('x').innerHTML = ic('close');
 document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => window.mini.cmd(b.dataset.cmd));
+// Arrastar: segure qualquer parte fora dos botões e mova (a janela acompanha o ponteiro).
+let drag = null;
+const bar = $('bar');
+bar.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.target.closest('button')) return;
+  drag = { x: e.screenX, y: e.screenY, moved: false }; bar.setPointerCapture(e.pointerId); document.body.classList.add('drag');
+});
+bar.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.screenX - drag.x, dy = e.screenY - drag.y;
+  if (!dx && !dy) return;
+  drag.x = e.screenX; drag.y = e.screenY; drag.moved = true;
+  window.mini.move(dx, dy);
+});
+const dragEnd = () => { if (drag?.moved) window.mini.moved(); drag = null; document.body.classList.remove('drag'); };
+bar.addEventListener('pointerup', dragEnd); bar.addEventListener('pointercancel', dragEnd);
 window.mini.onState(s => {
   document.documentElement.classList.toggle('light', !!s.light);
   document.documentElement.style.setProperty('--hot', s.hot);
