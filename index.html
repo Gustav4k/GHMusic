@@ -492,6 +492,9 @@
   .rwk { font-size:13px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.8; }
   .rwbig { font:400 clamp(72px,17vw,240px)/.82 var(--serif); letter-spacing:-.05em; overflow-wrap:anywhere; padding-bottom:.08em; }
   .rwmid { font:400 clamp(40px,7.5vw,104px)/.92 var(--serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  /* Títulos grandes nunca quebram uma palavra no meio: o app diminui a fonte (fitTitles). Só uma palavra gigante, que não cabe nem no tamanho mínimo, pode quebrar. */
+  :is(h1, .hrw h2, .hbig, .rwbig, .rwmid) { overflow-wrap:normal; word-break:normal; max-width:100%; min-width:0; }
+  :is(h1, .hrw h2, .hbig, .rwbig, .rwmid).fitbreak { overflow-wrap:anywhere; }
   .rwtxt { font-size:clamp(16px,2vw,22px); line-height:1.4; opacity:.88; max-width:36ch; }
   .rwyear span { display:inline-block; }
   .rwslide.on .rwyear span { animation:rwdrop 1s cubic-bezier(.2,1.5,.3,1) both; animation-delay:calc(var(--j) * 110ms + 500ms); }
@@ -1062,7 +1065,7 @@ function applySettings() {
   document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = T(e.dataset.i18nPh));
   document.querySelectorAll('[data-i18n-al]').forEach(e => { e.setAttribute('aria-label', T(e.dataset.i18nAl)); e.title = T(e.dataset.i18nAl); });
 }
-const saveSet = () => { localStorage.setItem('ghm-set', JSON.stringify(set)); applySettings(); if (typeof widgetPush === 'function') widgetPush(); };
+const saveSet = () => { localStorage.setItem('ghm-set', JSON.stringify(set)); applySettings(); if (typeof widgetPush === 'function') widgetPush(); fitTitles(); };
 darkMQ.addEventListener?.('change', () => set.theme === 'auto' && applySettings());
 document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = ic(e.dataset.icon));
 applySettings();
@@ -3549,7 +3552,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
@@ -3598,6 +3601,36 @@ $('updgo').onclick = installUpdate;
 let updAt = 0;
 const updTick = () => { if (Date.now() - updAt > 10 * 60e3) { updAt = Date.now(); checkUpdate(false); } };
 setTimeout(updTick, 4000);
+// ---------- Títulos que cabem ----------
+// Cada título grande fica em no máximo 2 linhas e sem palavra cortada ao meio: se não couber, a fonte diminui aos poucos.
+// Refaz só quando o texto, a largura, a fonte ou o tamanho do texto mudam.
+const FIT_SEL = 'h1, .hrw h2, .hbig, .rwbig, .rwmid';
+function fitTitle(e) {
+  const w = e.clientWidth, h = document.documentElement;
+  if (!w || !e.isConnected) return;
+  const key = [e.textContent, w, h.dataset.font, set.size, set.lang].join('|');
+  if (e._fit === key) return;
+  e.style.fontSize = ''; e.classList.remove('fitbreak');
+  let fs = parseFloat(getComputedStyle(e).fontSize);
+  const min = Math.min(fs, 20);
+  for (let i = 0; i < 12; i++) {
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || fs;
+    const lines = Math.round((e.scrollHeight - parseFloat(getComputedStyle(e).paddingBottom || 0)) / lh);
+    const wide = e.scrollWidth > e.clientWidth + 1;
+    if (!wide && lines <= 2) break;
+    if (fs <= min) { if (wide) e.classList.add('fitbreak'); break; }
+    fs = Math.max(min, Math.floor(fs * (wide ? Math.min(.94, e.clientWidth / e.scrollWidth) : .9)));
+    e.style.fontSize = fs + 'px';
+  }
+  e._fit = key;
+}
+var fitQ = 0;
+function fitTitles() { if (fitQ) return; fitQ = setTimeout(() => { fitQ = 0; document.querySelectorAll('h1, .hrw h2, .hbig, .rwbig, .rwmid').forEach(fitTitle); }, 30); } // setTimeout: roda mesmo com a janela em segundo plano
+new MutationObserver(fitTitles).observe(document.body, { childList: true, subtree: true, characterData: true });
+addEventListener('resize', fitTitles);
+document.fonts?.ready.then(() => { document.querySelectorAll(FIT_SEL).forEach(e => e._fit = ''); fitTitles(); });
+document.fonts?.addEventListener?.('loadingdone', () => { document.querySelectorAll(FIT_SEL).forEach(e => e._fit = ''); fitTitles(); });
+fitTitles();
 // Idioma pelo país: instalação nova (ou "Automático" nas configurações) confere o país pelo IP ao abrir.
 if (set.langAuto) setTimeout(() => setLang('auto'), 300);
 else if (!I18N[set.lang]) ensureLang(set.lang).then(b => b && relang()).catch(() => {});
