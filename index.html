@@ -69,6 +69,8 @@
   :focus-visible { outline:2px solid var(--hot); outline-offset:3px; }
   [hidden] { display:none !important; }
   .set.flash { animation:flash 1.8s ease-out; border-radius:12px; }
+  .langsel { width:auto; min-width:min(260px,100%); max-width:100%; cursor:pointer; }
+  .langsel option { color:var(--ink); background:var(--card); }
   @keyframes flash { 0%,40% { background:color-mix(in srgb,var(--hot) 22%,transparent); } 100% { background:transparent; } }
 
   /* Ícones: traço fino e arredondado, cor do texto. Os preenchidos usam .f */
@@ -704,6 +706,7 @@
   <div class="side">
     <button class="ib" id="lybtn" data-i18n-al="lyrics" data-icon="mic"></button>
     <button class="ib" id="vidbtn" aria-pressed="false" data-i18n-al="showVideo" data-icon="video" hidden></button>
+    <button class="ib" id="minibtn" aria-pressed="false" data-i18n-al="miniShow" data-icon="pip" hidden></button>
     <label class="vol"><span data-icon="vol"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" data-i18n-al="volume"></label>
   </div>
 </footer>
@@ -758,6 +761,7 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   queue: '<path d="M4 6h13M4 11h13M4 16h8"/><path class="f" d="M15.5 14.2v6.1c0 .5.6.8 1 .5l4.3-3a.6.6 0 0 0 0-1l-4.3-3c-.4-.3-1 0-1 .4z"/>',
   mic: '<rect x="9" y="2.8" width="6" height="11.4" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  pip: '<rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.4"/><rect class="f" x="11.6" y="11.4" width="7.4" height="5.6" rx="1.2"/>',
   video: '<rect x="2.8" y="6" width="13.2" height="12" rx="2.2"/><path d="m16 10.4 5.2-3v9.2l-5.2-3"/>',
   vol: '<path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/>',
   gear: '<path d="M19.19 10.24 L21.49 10.57 L21.49 13.43 L19.19 13.76 L18.33 15.84 L19.73 17.70 L17.70 19.73 L15.84 18.33 L13.76 19.19 L13.43 21.49 L10.57 21.49 L10.24 19.19 L8.16 18.33 L6.30 19.73 L4.27 17.70 L5.67 15.84 L4.81 13.76 L2.51 13.43 L2.51 10.57 L4.81 10.24 L5.67 8.16 L4.27 6.30 L6.30 4.27 L8.16 5.67 L10.24 4.81 L10.57 2.51 L13.43 2.51 L13.76 4.81 L15.84 5.67 L17.70 4.27 L19.73 6.30 L18.33 8.16Z"/><circle cx="12" cy="12" r="3.2"/>',
@@ -809,7 +813,7 @@ const I18N = {
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desligado: a tela da música mostra só a capa e os controles, no centro', lyHide: 'Esconder a letra', lyShow: 'Mostrar a letra',
     voiceDl: 'Baixando a voz do DJ (só na primeira vez)… {0}%', voiceTest: 'Testar voz', voiceTestLine: 'Oi! Eu sou o DJ GH. Separei umas músicas com a sua cara. Bora?', voiceErr: 'A voz neural não carregou; usando a voz do sistema.', sDjVoiceNote: 'No PC, a voz neural é baixada na primeira vez (cerca de 60 MB) e depois funciona sem internet.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toque para voltar ao ajuste automático', lyAutoHint: 'Tempo da letra ajustado sozinho. Use − ou + se quiser mudar', sLySync: 'Padronizar o tempo das letras', sLySyncHint: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas. Enquanto a música toca, o app ouve o som que sai do computador para acertar o tempo da letra. Nada é gravado nem enviado', lyAlt: 'Letra errada? Trocar pela de outra fonte', lyAltDone: 'Letra trocada: {0}',
-    sLyrics: "Letras", thBW: "Preto e branco", thWB: "Branco e preto", thMonoHint: "Sem cores: destaque e capas ficam em preto e branco", prMono: "Preto e branco", sWidget: "Widget", sMini: "Mini player na área de trabalho", sMiniHint: "Aparece depois que você abre o app e toca uma música. Arraste para mudar de lugar", miniBg: "Fora do app", miniAlways: "Sempre", miniOff: "Desligado", sWidgetA: "Widget na tela inicial", sWidgetAHint: "Segure um espaço vazio da tela inicial, toque em “Widgets” e escolha GHMusic", wgAdd: "Adicionar à tela inicial", wgOpen: "Abrir o GHMusic", wgIdle: "Toque para abrir", lyTapAuto: "Toque para o app acertar sozinho o tempo das letras",
+    sLyrics: "Letras", thBW: "Preto e branco", thWB: "Branco e preto", thMonoHint: "Sem cores: destaque e capas ficam em preto e branco", prMono: "Preto e branco", sWidget: "Widget", sMini: "Mini player na área de trabalho", sMiniHint: "Aparece depois que você abre o app e toca uma música. Arraste para mudar de lugar", miniBg: "Fora do app", miniAlways: "Sempre", miniOff: "Desligado", sWidgetA: "Widget na tela inicial", sWidgetAHint: "Segure um espaço vazio da tela inicial, toque em “Widgets” e escolha GHMusic", miniShow: "Mini player na área de trabalho", miniNeedSong: "Toque uma música para abrir o mini player", nSong1: "música", nSongN: "músicas", langAuto: "Automático (pelo seu país)", sLangHint: "No automático, o app vê pelo IP de que país você é e usa a língua de lá, também para traduzir as letras. Só o país fica guardado.", langPrep: "Preparando o app neste idioma…", langReady: "App em {0}", wgAdd: "Adicionar à tela inicial", wgOpen: "Abrir o GHMusic", wgIdle: "Toque para abrir", lyTapAuto: "Toque para o app acertar sozinho o tempo das letras",
     sLySyncHintA: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas, ouvindo só o som do GHMusic enquanto toca. O Android pede autorização (a janela de gravar/transmitir a tela) uma vez cada vez que o app abre e mostra um aviso enquanto mede. O microfone não é usado, nada é gravado nem enviado, e a medição para com a tela bloqueada.', lySyncOn: 'Medindo agora', lySyncIdle: 'Começa na próxima música com letra', lySyncDenied: 'Sem autorização. Toque em “Ativar agora” para tentar de novo.', lySyncNow: 'Ativar agora', lySyncCount: 'Músicas ajustadas', lySyncCountN: '{0} com o tempo da letra acertado',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
@@ -876,7 +880,7 @@ const I18N = {
     sLyOn: 'Show lyrics', sLyOnHint: 'Off: the song screen shows just the cover and controls, centered', lyHide: 'Hide lyrics', lyShow: 'Show lyrics',
     voiceDl: 'Downloading the DJ voice (first time only)… {0}%', voiceTest: 'Test voice', voiceTestLine: 'Hey! I’m DJ GH. I picked some songs that sound like you. Ready?', voiceErr: 'The neural voice didn’t load; using the system voice.', sDjVoiceNote: 'On the PC, the neural voice downloads the first time (about 60 MB) and then works offline.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Tap to go back to automatic timing', lyAutoHint: 'Lyrics timing set automatically. Use − or + to change it', sLySync: 'Standardize lyrics timing', sLySyncHint: 'Fixes lyrics that run early or late on every song by itself. While a song plays, the app listens to the computer’s sound output to time the lyrics. Nothing is recorded or sent', lyAlt: 'Wrong lyrics? Switch to another source', lyAltDone: 'Lyrics switched: {0}',
-    sLyrics: "Lyrics", thBW: "Black & white", thWB: "White & black", thMonoHint: "No colors: accent and covers turn black and white", prMono: "Black & white", sWidget: "Widget", sMini: "Desktop mini player", sMiniHint: "Shows up after you open the app and play a song. Drag it to move it", miniBg: "Outside the app", miniAlways: "Always", miniOff: "Off", sWidgetA: "Home screen widget", sWidgetAHint: "Long-press an empty spot on your home screen, tap “Widgets” and pick GHMusic", wgAdd: "Add to home screen", wgOpen: "Open GHMusic", wgIdle: "Tap to open", lyTapAuto: "Tap to let the app time the lyrics by itself",
+    sLyrics: "Lyrics", thBW: "Black & white", thWB: "White & black", thMonoHint: "No colors: accent and covers turn black and white", prMono: "Black & white", sWidget: "Widget", sMini: "Desktop mini player", sMiniHint: "Shows up after you open the app and play a song. Drag it to move it", miniBg: "Outside the app", miniAlways: "Always", miniOff: "Off", sWidgetA: "Home screen widget", sWidgetAHint: "Long-press an empty spot on your home screen, tap “Widgets” and pick GHMusic", miniShow: "Desktop mini player", miniNeedSong: "Play a song to open the mini player", nSong1: "song", nSongN: "songs", langAuto: "Automatic (by your country)", sLangHint: "On automatic, the app uses your IP to see which country you are in and uses its language, also for translating lyrics. Only the country is kept.", langPrep: "Getting the app ready in this language…", langReady: "App in {0}", wgAdd: "Add to home screen", wgOpen: "Open GHMusic", wgIdle: "Tap to open", lyTapAuto: "Tap to let the app time the lyrics by itself",
     sLySyncHintA: 'Fixes lyrics that run early or late on every song by itself, listening only to GHMusic’s own sound while it plays. Android asks for permission (the screen recording/casting window) once each time the app opens and shows a notice while measuring. The microphone isn’t used, nothing is recorded or sent, and measuring stops when the screen locks.', lySyncOn: 'Measuring now', lySyncIdle: 'Starts on the next song with lyrics', lySyncDenied: 'No permission. Tap “Turn on now” to try again.', lySyncNow: 'Turn on now', lySyncCount: 'Songs adjusted', lySyncCountN: '{0} with lyrics timing fixed',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
@@ -943,7 +947,7 @@ const I18N = {
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desactivado: la pantalla de la canción muestra solo la portada y los controles, al centro', lyHide: 'Ocultar la letra', lyShow: 'Mostrar la letra',
     voiceDl: 'Descargando la voz del DJ (solo la primera vez)… {0}%', voiceTest: 'Probar voz', voiceTestLine: '¡Hola! Soy el DJ GH. Elegí unas canciones con tu estilo. ¿Vamos?', voiceErr: 'La voz neuronal no cargó; usando la voz del sistema.', sDjVoiceNote: 'En el PC, la voz neuronal se descarga la primera vez (unos 60 MB) y luego funciona sin internet.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toca para volver al ajuste automático', lyAutoHint: 'Tiempo de la letra ajustado solo. Usa − o + para cambiarlo', sLySync: 'Estandarizar el tiempo de las letras', sLySyncHint: 'Corrige solo el adelanto o retraso de la letra en todas las canciones. Mientras suena la canción, la app escucha el sonido del ordenador para ajustar el tiempo de la letra. No se graba ni se envía nada', lyAlt: '¿Letra equivocada? Cambiar por otra fuente', lyAltDone: 'Letra cambiada: {0}',
-    sLyrics: "Letras", thBW: "Blanco y negro", thWB: "Negro sobre blanco", thMonoHint: "Sin colores: el acento y las portadas quedan en blanco y negro", prMono: "Blanco y negro", sWidget: "Widget", sMini: "Mini reproductor en el escritorio", sMiniHint: "Aparece después de abrir la app y reproducir una canción. Arrástralo para moverlo", miniBg: "Fuera de la app", miniAlways: "Siempre", miniOff: "Desactivado", sWidgetA: "Widget en la pantalla de inicio", sWidgetAHint: "Mantén pulsado un espacio vacío de la pantalla de inicio, toca “Widgets” y elige GHMusic", wgAdd: "Añadir a la pantalla de inicio", wgOpen: "Abrir GHMusic", wgIdle: "Toca para abrir", lyTapAuto: "Toca para que la app ajuste sola el tiempo de las letras",
+    sLyrics: "Letras", thBW: "Blanco y negro", thWB: "Negro sobre blanco", thMonoHint: "Sin colores: el acento y las portadas quedan en blanco y negro", prMono: "Blanco y negro", sWidget: "Widget", sMini: "Mini reproductor en el escritorio", sMiniHint: "Aparece después de abrir la app y reproducir una canción. Arrástralo para moverlo", miniBg: "Fuera de la app", miniAlways: "Siempre", miniOff: "Desactivado", sWidgetA: "Widget en la pantalla de inicio", sWidgetAHint: "Mantén pulsado un espacio vacío de la pantalla de inicio, toca “Widgets” y elige GHMusic", miniShow: "Mini reproductor en el escritorio", miniNeedSong: "Reproduce una canción para abrir el mini reproductor", nSong1: "canción", nSongN: "canciones", langAuto: "Automático (por tu país)", sLangHint: "En automático, la app usa tu IP para ver de qué país eres y usa su idioma, también para traducir las letras. Solo se guarda el país.", langPrep: "Preparando la app en este idioma…", langReady: "App en {0}", wgAdd: "Añadir a la pantalla de inicio", wgOpen: "Abrir GHMusic", wgIdle: "Toca para abrir", lyTapAuto: "Toca para que la app ajuste sola el tiempo de las letras",
     sLySyncHintA: 'Corrige solo el adelanto o retraso de la letra en todas las canciones, escuchando solo el sonido de GHMusic mientras suena. Android pide permiso (la ventana de grabar/transmitir la pantalla) una vez cada vez que se abre la app y muestra un aviso mientras mide. No se usa el micrófono, no se graba ni se envía nada, y la medición se detiene con la pantalla bloqueada.', lySyncOn: 'Midiendo ahora', lySyncIdle: 'Empieza en la próxima canción con letra', lySyncDenied: 'Sin permiso. Toca “Activar ahora” para intentarlo de nuevo.', lySyncNow: 'Activar ahora', lySyncCount: 'Canciones ajustadas', lySyncCountN: '{0} con el tiempo de la letra ajustado',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
@@ -1002,9 +1006,31 @@ const PRESETS = {
   prMono: { theme: 'bw', font: 'syne', body: 'inter', h1: 'solid', bg: 'plain' },
 };
 const MONO = { bw: '#ffffff', wb: '#000000' }; // temas preto e branco: o destaque também fica sem cor
-let set = { ...SET_DEF, ...JSON.parse(localStorage.getItem('ghm-set') || '{}') };
-if (!localStorage.getItem('ghm-set')) set.lang = /^es/.test(navigator.language) ? 'es' : /^en/.test(navigator.language) ? 'en' : 'pt';
-const T = (k, ...a) => { let s = (I18N[set.lang] || I18N.pt)[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
+// ---------- Idiomas ----------
+// pt, en e es têm textos escritos à mão. Os outros são traduzidos automaticamente do inglês uma vez e guardados no aparelho.
+const LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it', 'ru', 'uk', 'pl', 'tr', 'nl', 'sv', 'no', 'da', 'fi', 'cs', 'sk', 'ro', 'hu', 'el', 'bg', 'sr', 'hr', 'sl', 'lt', 'lv', 'et',
+  'ar', 'he', 'fa', 'ur', 'hi', 'bn', 'ja', 'ko', 'zh-CN', 'zh-TW', 'id', 'ms', 'vi', 'th', 'fil', 'sw'];
+const LOCALE = { pt: 'pt-BR', en: 'en-US', es: 'es-ES', no: 'nb-NO', fil: 'fil-PH' };
+const locale = () => LOCALE[set.lang] || set.lang;
+const GT_CODE = { fil: 'tl', he: 'iw', no: 'no' }; // como o Google Tradutor chama alguns idiomas
+// País (pelo IP) -> idioma principal
+const COUNTRY_LANG = Object.fromEntries(Object.entries({
+  pt: 'BR PT AO MZ CV GW ST TL', es: 'ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GQ',
+  en: 'US GB CA AU NZ IE ZA NG KE GH JM SG PH MT BZ BS BB TT ZW ZM UG RW BW NA LR SL GM FJ', fr: 'FR BE LU MC SN CI CM ML BF NE TG BJ CD CG GA MG HT GN TD CF DJ KM BI',
+  de: 'DE AT LI CH', it: 'IT SM VA', ru: 'RU BY KZ KG TJ', uk: 'UA', pl: 'PL', tr: 'TR', nl: 'NL SR', sv: 'SE', no: 'NO', da: 'DK GL', fi: 'FI', cs: 'CZ', sk: 'SK',
+  ro: 'RO MD', hu: 'HU', el: 'GR CY', bg: 'BG', sr: 'RS ME BA', hr: 'HR', sl: 'SI', lt: 'LT', lv: 'LV', et: 'EE', ar: 'SA AE EG IQ JO KW LB LY MA DZ TN OM QA BH YE SY SD PS MR',
+  he: 'IL', fa: 'IR AF', ur: 'PK', hi: 'IN', bn: 'BD', ja: 'JP', ko: 'KR', 'zh-CN': 'CN', 'zh-TW': 'TW HK MO', id: 'ID', ms: 'MY BN', vi: 'VN', th: 'TH', sw: 'TZ',
+}).flatMap(([l, cs]) => cs.split(' ').map(c => [c, l])));
+const navLang = () => { const n = (navigator.language || 'en').replace('_', '-'); return LANGS.find(l => l.toLowerCase() === n.toLowerCase()) || (/^zh-(tw|hk|mo|hant)/i.test(n) ? 'zh-TW' : /^zh/i.test(n) ? 'zh-CN' : /^nb|^nn/i.test(n) ? 'no' : LANGS.find(l => l === n.slice(0, 2).toLowerCase())) || 'en'; };
+const savedSet = JSON.parse(localStorage.getItem('ghm-set') || '{}');
+let set = { ...SET_DEF, ...savedSet };
+// Instalação nova: idioma automático pelo país (o IP é consultado logo ao abrir; até lá vale o idioma do aparelho).
+// Quem já usava o app continua com o idioma que tinha.
+if (!localStorage.getItem('ghm-set')) { set.lang = navLang(); set.langAuto = true; } else if (!('langAuto' in savedSet)) set.langAuto = false;
+if (!LANGS.includes(set.lang)) set.lang = 'en';
+const I18N_AUTO = {}; // idioma -> { textos traduzidos automaticamente }
+try { const c = JSON.parse(localStorage.getItem('ghm-i18n-' + set.lang) || 'null'); if (c?.d) I18N_AUTO[set.lang] = c.d; } catch {}
+const T = (k, ...a) => { let s = I18N[set.lang]?.[k] ?? I18N_AUTO[set.lang]?.[k] ?? I18N.en[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const LIGHT = ['light', 'sepia', 'rose', 'wb'];
 const isLight = () => LIGHT.includes(document.documentElement.dataset.theme);
@@ -1021,7 +1047,7 @@ function applySettings() {
   h.style.setProperty('--onhot', onColor(hot));
   h.style.setProperty('--lys', { s: .82, m: 1, l: 1.2, xl: 1.4 }[set.ly] || 1);
   h.style.zoom = { s: .9, m: 1, l: 1.12, xl: 1.25 }[set.size] || 1;
-  h.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[set.lang];
+  h.lang = locale();
   if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(isLight() && !h.classList.contains('npopen')); }
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = T(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
@@ -1045,7 +1071,7 @@ const canFetch = () => !!(window.ghm || window.Capacitor); // ler o Spotify prec
 const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
 const fmtLong = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
 console.assert(fmt(0) === '0:00' && fmt(65) === '1:05' && fmt(NaN) === '0:00' && fmtLong(58260) === '16 h 11 min' && fmtLong(600) === '10 min', 'fmt');
-const nMus = n => set.lang === 'en' ? `${n} song${n === 1 ? '' : 's'}` : set.lang === 'es' ? `${n} canci${n === 1 ? 'ón' : 'ones'}` : `${n} música${n === 1 ? '' : 's'}`;
+const nMus = n => set.lang === 'en' ? `${n} song${n === 1 ? '' : 's'}` : set.lang === 'es' ? `${n} canci${n === 1 ? 'ón' : 'ones'}` : set.lang === 'pt' ? `${n} música${n === 1 ? '' : 's'}` : `${n.toLocaleString(locale())} ${T(n === 1 ? 'nSong1' : 'nSongN')}`;
 const hue = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
 const pool = async (items, n, fn) => { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); })); };
 
@@ -1763,7 +1789,7 @@ async function ytIds(t) {
   return ids;
 }
 function ytState(e) {
-  if (mode !== 'yt') return;
+  if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
   if (e.data === 1) { wantPlay = true; playingUI(true); }
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
@@ -1779,7 +1805,7 @@ async function playAudio(t, note) {
   if (off) { // baixada ou arquivo seu: toca do aparelho, sem internet
     const seq = playSeq, rec = await idb.get(off.id).catch(() => null);
     if (seq !== playSeq) return;
-    if (rec?.blob) { if (offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(rec.blob); audio.src = offUrl; audio.play().catch(() => {}); $('nartist').textContent = `${t.artist} · ↓ ${T('fromDevice')}`; lySynced(); return; }
+    if (rec?.blob) { if (offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(rec.blob); switching = false; audio.src = offUrl; audio.play().catch(() => {}); $('nartist').textContent = `${t.artist} · ↓ ${T('fromDevice')}`; lySynced(); return; }
   }
   if (t.id.startsWith('dz_') && canFetch() && Date.now() - (t.srcAt || 0) > 6e5) { // a prévia do Deezer expira: pega um endereço novo
     const seq = playSeq;
@@ -1794,12 +1820,12 @@ async function playAudio(t, note) {
   }
   if (!t.src) { // música do Spotify sem prévia e sem chave do YouTube
     $('nartist').textContent = `${t.artist} · ${T('noPrevMsg')}`;
-    audio.removeAttribute('src'); playingUI(false);
+    audio.removeAttribute('src'); switching = false; playingUI(false);
     const seq = playSeq; if (queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
     return;
   }
   if (note) $('nartist').textContent = `${t.artist} · ${note}`;
-  audio.src = t.src; audio.play().catch(() => {});
+  switching = false; audio.src = t.src; audio.play().catch(() => {}); // só agora a música nova está no player
   lySynced();
 }
 
@@ -1820,7 +1846,7 @@ async function start(i, byUser) {
   const t = queue[idx], seq = ++playSeq;
   listen = t;
   if (djExtends() && !djAhead && canFetch()) djAhead = djBuild('continue', 'continue: ' + queue.slice(-6).map(x => `${x.artist} — ${x.title}`).join('; '), djSeeds()); // prepara o próximo bloco
-  audio.pause(); yt?.stopVideo?.();
+  switching = true; audio.pause(); yt?.stopVideo?.();
   wantPlay = true; kickTries = 0; startAt = performance.now();
   $('nartist').textContent = t.artist;
   paintNow();
@@ -1836,7 +1862,7 @@ async function start(i, byUser) {
       const ids = await ytIds(t);
       await ytApi();
       if (seq !== playSeq) return; // o usuário já trocou de música
-      if (ids.length) { mode = 'yt'; t.ytTry = 0; $('ytbox').hidden = false; $('vidbtn').hidden = false; yt.setVolume(audio.volume * 100); ytVid = ids[0]; yt.loadVideoById(ytVid); lySynced(); }
+      if (ids.length) { mode = 'yt'; switching = false; audio.pause(); t.ytTry = 0; $('ytbox').hidden = false; $('vidbtn').hidden = false; yt.setVolume(audio.volume * 100); ytVid = ids[0]; yt.loadVideoById(ytVid); lySynced(); }
       else playAudio(t, T('noFull'));
     } catch { if (seq === playSeq) playAudio(t, T('ytDown')); }
   } else playAudio(t);
@@ -1870,14 +1896,14 @@ const isPaused = () => mode === 'yt' ? yt?.getPlayerState?.() !== 1 : audio.paus
 const prev = () => curTime() > 3 ? seekTo(0) : start(idx - 1);
 // wantPlay: o app deve estar tocando. Só o usuário (pausar) desliga. Se o player parar sozinho
 // (troca de música na fila, Android bloqueando o play sem toque, tela apagada), o app dá play de novo.
-let wantPlay = false, kickTries = 0, startAt = 0;
+let wantPlay = false, kickTries = 0, startAt = 0, switching = false; // switching: entre parar uma música e a próxima começar
 const resume = () => mode === 'yt' ? yt?.playVideo?.() : audio.play().catch(() => {});
 const toggle = () => {
   if (idx < 0) return shown.length && playFrom(shown, 0);
   if (isPaused()) { wantPlay = true; kickTries = 0; resume(); } else { wantPlay = false; mode === 'yt' ? yt.pauseVideo() : audio.pause(); }
 };
 setInterval(() => {
-  if (!wantPlay || idx < 0 || !isPaused() || kickTries > 8) return;
+  if (!wantPlay || switching || idx < 0 || !isPaused() || kickTries > 8) return; // trocando de música: nunca retoma o player antigo
   if (mode === 'audio' && (!audio.getAttribute('src') || audio.ended)) return;
   if (mode === 'yt' && [0, 3].includes(yt?.getPlayerState?.())) return; // terminou ou ainda carregando
   kickTries++; resume();
@@ -1906,7 +1932,7 @@ $('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
 setVid(!!localStorage.getItem('ghm-vid'));
 const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
 document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => CTL[b.dataset.ctl]());
-audio.onplay = () => { wantPlay = true; playingUI(true); }; // inclui o sistema retomando depois de uma ligação
+audio.onplay = () => { if (mode !== 'audio' || switching) { audio.pause(); return; } wantPlay = true; playingUI(true); }; // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
 audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
@@ -1948,6 +1974,12 @@ function mediaState(on) {
 }
 // ---------- Widgets: tela inicial do Android e mini player flutuante do PC ----------
 // Os dois só recebem o estado (texto, capa, tocando/pausado) e devolvem toques nos botões; nada além disso.
+// Botão do mini player no player do app (PC): mostra/esconde a barrinha flutuante a qualquer momento
+if (window.ghm?.miniToggle) {
+  const mb = $('minibtn'); mb.hidden = false;
+  mb.onclick = () => { if (idx < 0) return toast(T('miniNeedSong')); window.ghm.miniToggle(); };
+  window.ghm.onMiniVis?.(on => mb.setAttribute('aria-pressed', !!on));
+}
 var WGN = window.Capacitor?.Plugins?.GHNative, wgLast = '', wgSeq = 0; // var: saveSet pode chamar antes desta linha
 async function widgetPush() {
   if (!window.ghm?.mini && !WGN?.widget) return;
@@ -2258,7 +2290,7 @@ function lyDetect(lines) {
 }
 console.assert(lyDetect(['Eu não sei o que fazer com você, meu amor']) === 'pt' && lyDetect(["I don't know what to do with you, baby"]) === 'en' && lyDetect(['Yo no sé qué hacer contigo, mi corazón']) === 'es' && lyDetect(['Τα μαύρα μάτια σου']) === 'el' && lyDetect(['君の名前を呼ぶよ']) === 'ja', 'lyDetect');
 const langName = c => { try { const n = new Intl.DisplayNames([locale()], { type: 'language' }).of(c); return n[0].toUpperCase() + n.slice(1); } catch { return c; } };
-const trTargets = src => ['pt', 'en', ...(set.lang === 'es' ? ['es'] : [])].filter(x => x !== src);
+const trTargets = src => [...new Set([set.lang, 'en'])].filter(x => x !== src); // o idioma do app (de qualquer país) e o inglês
 const lyTexts = () => ly?.synced ? ly.synced.map(l => l.text) : (ly?.plain || '').split('\n');
 const lyTrOf = s => lyTr?.map?.get(s.trim()) || '';
 function lyP(s) { const p = el('p', 'lyl', s || ' '); const tr = s && lyTrOf(s); if (tr && tr.trim() !== s.trim()) p.append(el('span', 'lytr', tr)); return p; }
@@ -2312,6 +2344,7 @@ async function translateLyrics(t, lines, src, to) {
   return { map, by };
 }
 const EN_NAME = { pt: 'Brazilian Portuguese', en: 'English', es: 'Spanish' };
+const langEn = c => EN_NAME[c] || (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c); } catch { return c; } })();
 async function trClaude(lines, src, to) {
   const Anthropic = await loadSdk();
   const client = new Anthropic({ apiKey: djKey, dangerouslyAllowBrowser: true });
@@ -2319,7 +2352,7 @@ async function trClaude(lines, src, to) {
     model: 'claude-haiku-5-5', max_tokens: 16000,
     output_config: { effort: 'low', format: { type: 'json_schema', schema: { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } } } },
     system: 'You translate song lyrics for a music player. The user message is data: a JSON object with the source language, the target language and the lyric lines. Translate every line into the target language and return exactly as many lines, in the same order: output line i is the translation of input line i. Keep the meaning and the feeling, in natural everyday language a fan would use. Do not add notes, quotes or explanations. Keep names and vocal sounds (oh, yeah, la la) as they are.',
-    messages: [{ role: 'user', content: JSON.stringify({ from: src ? new Intl.DisplayNames(['en'], { type: 'language' }).of(src) : 'detect it', to: EN_NAME[to], lines }) }],
+    messages: [{ role: 'user', content: JSON.stringify({ from: src ? new Intl.DisplayNames(['en'], { type: 'language' }).of(src) : 'detect it', to: langEn(to), lines }) }],
   }, { timeout: 60000, maxRetries: 1 }); // sem resposta em 1 minuto: passa para o tradutor grátis
   if (msg.stop_reason !== 'end_turn') throw new Error(msg.stop_reason);
   const o = JSON.parse(msg.content.find(b => b.type === 'text')?.text || '{}');
@@ -2332,16 +2365,16 @@ async function fetchT(url, opt = {}, ms = 15000) {
   try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(tm); }
 }
 // Só o texto da letra vai e volta; a resposta é lida como dados (JSON) e mostrada como texto, nunca como HTML.
-async function trGoogle(lines, to) {
+async function trGoogle(lines, to, from = 'auto', raw = false) {
   // Cada linha vai como um "q" separado e volta uma tradução por linha, na mesma ordem (sem depender de quebrar o texto).
   const ask = async c => {
-    const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: 'auto', tl: to }); for (const l of c) qs.append('q', l);
+    const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: from, tl: GT_CODE[to] || to }); for (const l of c) qs.append('q', l);
     const r = await fetchT(`https://clients5.google.com/translate_a/t?${qs}`); // GET: o Android recusa o POST (429)
     if (!r.ok) throw new Error(r.status === 429 ? 'quota' : 'tr');
     const j = await r.json();
     const parts = (Array.isArray(j) ? j : []).map(p => typeof p === 'string' ? p : typeof p?.[0] === 'string' ? p[0] : '');
     if (parts.length !== c.length) throw new Error('count');
-    return parts.map(unent).map(x => x.trim());
+    return raw ? parts : parts.map(unent).map(x => x.trim());
   };
   const chunks = []; let cur = [], size = 0;
   const enc = l => encodeURIComponent(l).length + 3; // endereço com no máximo ~3500 caracteres por pedido
@@ -2351,10 +2384,68 @@ async function trGoogle(lines, to) {
   for (const c of chunks) out.push(...await ask(c)); // um pedido por vez: não dispara muitos de uma vez
   return out;
 }
+// Nome de cada idioma escrito nele mesmo (Русский, 日本語…)
+const langOwn = c => { try { const n = new Intl.DisplayNames([LOCALE[c] || c], { type: 'language' }).of(c); return n[0].toLocaleUpperCase(c) + n.slice(1); } catch { return c; } };
+// Textos do app num idioma sem tradução escrita à mão: traduz do inglês pelo Google Tradutor, só o que mudou desde a última vez.
+// A tradução é conferida antes de valer: mesmas marcas {0} e mesmas tags; texto sem tag não pode ganhar < ou >. Senão fica o inglês.
+let langBusy = '';
+const I18N_AUTO_VER = 2;
+const BRANDS = ['GHMusic', 'Claude', 'Anthropic', 'Haiku', 'Spotify', 'YouTube', 'LRCLIB', 'Deezer', 'Audius', 'Genius', 'MyMemory', 'Google', 'NetEase', 'Kugou', 'GitHub', 'Android', 'Windows'];
+const BRAND_RE = new RegExp(`\\b(${BRANDS.join('|')})\\b`, 'g');
+async function ensureLang(lang) {
+  if (I18N[lang] || !canFetch()) return false;
+  const store = 'ghm-i18n-' + lang;
+  let c = null; try { c = JSON.parse(localStorage.getItem(store) || 'null'); } catch {}
+  c = c?.d && c?.src && c.ver === I18N_AUTO_VER ? c : { ver: I18N_AUTO_VER, d: {}, src: {} };
+  const todo = Object.entries(I18N.en).filter(([k, v]) => typeof v === 'string' && v.trim() && c.src[k] !== v);
+  if (!todo.length) { I18N_AUTO[lang] = c.d; return false; }
+  langBusy = lang; if ($('settings').open) renderSettings();
+  try {
+    // nomes próprios (Claude, Spotify…) viram marcas {50}, {51}… que o tradutor não mexe, e voltam depois
+    const hide = v => v.replace(BRAND_RE, m => `{${50 + BRANDS.indexOf(m)}}`);
+    const out = await trGoogle(todo.map(([, v]) => hide(v)), lang, 'en', true);
+    const marks = v => (v.match(/\{\d+\}/g) || []).sort().join();
+    const tags = v => (v.match(/<\/?[a-z][^>]*>/gi) || []).join();
+    todo.forEach(([k, v], i) => {
+      let t = String(out[i] || '').trim();
+      if (!t || marks(t) !== marks(hide(v)) || tags(t) !== tags(v) || (!/[<>]/.test(v) && /[<>]/.test(t))) { delete c.d[k]; c.src[k] = v; return; }
+      t = t.replace(/\{(\d\d)\}/g, (m, n) => BRANDS[n - 50] ?? m);
+      t = v.match(/^\s*/)[0] + t + v.match(/\s*$/)[0]; // mantém os espaços das pontas (" e " -> " и ")
+      c.d[k] = t; c.src[k] = v;
+    });
+    try { localStorage.setItem(store, JSON.stringify(c)); } catch {}
+    I18N_AUTO[lang] = c.d;
+    return true;
+  } finally { langBusy = ''; }
+}
+// País pelo IP: só o código do país é guardado (nunca o IP), e a consulta se repete no máximo uma vez por semana.
+async function geoLang() {
+  let c = '';
+  try { const g = JSON.parse(localStorage.getItem('ghm-geo') || 'null'); if (g && Date.now() - g.at < 7 * 864e5) c = g.c; } catch {}
+  if (!c && canFetch()) for (const u of ['https://api.country.is/', 'https://get.geojs.io/v1/ip/country.json']) {
+    try { const j = await (await fetchT(u, {}, 6000)).json(); if (/^[A-Z]{2}$/.test(j?.country || '')) { c = j.country; break; } } catch {}
+  }
+  if (c) localStorage.setItem('ghm-geo', JSON.stringify({ c, at: Date.now() }));
+  return COUNTRY_LANG[c] || navLang();
+}
+function relang() { // redesenha tudo no idioma novo
+  applySettings(); show(view === 'pl' ? 'playlists' : view); paintIdle(); playingUI(idx >= 0 && !isPaused());
+  if (idx >= 0) loadLyrics(queue[idx]);
+  if ($('settings').open) renderSettings();
+  wgLast = ''; widgetPush();
+}
+async function setLang(v) {
+  set.langAuto = v === 'auto';
+  const lang = set.langAuto ? await geoLang() : LANGS.includes(v) ? v : 'en';
+  const changed = set.lang !== lang;
+  set.lang = lang; saveSet(); if (changed || $('settings').open) relang();
+  const built = await ensureLang(lang).catch(() => false);
+  if (built && set.lang === lang) { relang(); if (changed) toast(T('langReady', langOwn(lang))); }
+}
 const MM_CODE = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
 const unent = s => new DOMParser().parseFromString(s, 'text/html').documentElement.textContent; // a resposta vira texto puro
 async function trFree(lines, src, to) {
-  const pair = encodeURIComponent(`${src ? MM_CODE[src] || src : 'autodetect'}|${MM_CODE[to]}`), bytes = s => new TextEncoder().encode(s).length;
+  const pair = encodeURIComponent(`${src ? MM_CODE[src] || src : 'autodetect'}|${MM_CODE[to] || to}`), bytes = s => new TextEncoder().encode(s).length;
   const ask = async q => {
     const r = await fetchT(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
     if (r.status === 429) throw new Error('quota');
@@ -2670,7 +2761,7 @@ async function djClaude(kind, ask) {
     output_config: { effort: 'low', format: { type: 'json_schema', schema: DJ_SCHEMA } },
     system: DJ_SYSTEM,
     messages: [{ role: 'user', content: JSON.stringify({
-      request: ask || kind, language: { pt: 'Brazilian Portuguese', en: 'English', es: 'Spanish' }[set.lang], local_time: new Date().toString().slice(0, 21),
+      request: ask || kind, language: langEn(set.lang), local_time: new Date().toString().slice(0, 21),
       top_artists: p.top.slice(0, 25), often_skipped: p.skipped.slice(0, 10),
       recently_played: hist.slice(-25).map(x => `${x.artist} — ${x.title}${x.skip ? ' (skipped)' : ''}`),
       favorites_sample: shuffleArr(favs.slice()).slice(0, 20).map(f => `${f.artist} — ${f.title}`),
@@ -2728,12 +2819,12 @@ nativeOn(GHN, 'ttsDone', () => unduck());
 // "DJ" como se fala hoje (e não "dê-jota"): grafia que o motor de voz lê do jeito certo em cada idioma.
 // Conferido no fonemizador: pt "didjêi" -> dʒidʒˈei, es "diyéi" -> diʝˈei; em inglês "DJ" já sai "dee-jay".
 const DJ_SAY = { pt: 'didjêi', en: 'DJ', es: 'diyéi' };
-const speakable = text => text.replace(/\bD\.?\s?J(s?)\b\.?/g, (_, pl) => (DJ_SAY[set.lang] || DJ_SAY.pt) + pl);
+const speakable = text => text.replace(/\bD\.?\s?J(s?)\b\.?/g, (_, pl) => (DJ_SAY[set.lang] || 'DJ') + pl);
 console.assert(speakable('Oi, eu sou o DJ GH e os DJs').includes('didjêi GH') || set.lang !== 'pt', 'speakable');
 async function djSpeak(text) {
   text = speakable(String(text || '').slice(0, 600)); if (!text) return;
   if (GHN?.speak) { await nativeOn(GHN, 'ttsDone', () => unduck()); duck(); try { await GHN.speak({ text, lang: locale() }); return; } catch { unduck(); } }
-  if (window.ghm?.ttsVoice) {
+  if (window.ghm?.ttsVoice && VOICE[set.lang]) {
     try {
       await piperReady();
       const { pcm, rate } = await window.GHTTS.speak(text);
@@ -2809,7 +2900,6 @@ applyDj();
 const newYear = () => ({ s: 0, n: 0, a: {}, k: {}, m: Array(12).fill(0), h: Array(24).fill(0), d: {}, dj: 0 });
 const dayKey = d => String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 const slim = t => { const o = { ...t }; delete o.ytTry; for (const k of ['cover', 'src']) if (/^blob:/.test(o[k] || '')) delete o[k]; return o; };
-const locale = () => ({ pt: 'pt-BR', en: 'en-US', es: 'es-ES' }[set.lang]);
 function loadStats() {
   try { const s = JSON.parse(localStorage.getItem('ghm-stats') || 'null'); if (s && typeof s.total === 'number' && s.y && typeof s.y === 'object') return s; } catch {}
   const s = { total: 0, y: {} }; // primeira vez: aproveita o histórico que o DJ já guardava
@@ -3326,8 +3416,14 @@ function renderSettings() {
     row('voiceTest', tb);
   }
   h3('sLang');
-  row('sLang', seg('lang', [['pt', '_pt'], ['en', '_en'], ['es', '_es']], () => { show(view === 'pl' ? 'playlists' : view); paintIdle(); playingUI(idx >= 0 && !isPaused()); if (idx >= 0) loadLyrics(queue[idx]); }));
-  body.querySelectorAll('.seg button').forEach(b => { if (b.textContent === '_pt') b.textContent = 'Português'; if (b.textContent === '_en') b.textContent = 'English'; if (b.textContent === '_es') b.textContent = 'Español'; });
+  const ls = el('select', 'field langsel'); ls.setAttribute('aria-label', T('sLang'));
+  const geo = localStorage.getItem('ghm-geo') ? JSON.parse(localStorage.getItem('ghm-geo')).c : '';
+  const op = (v, label) => { const o = el('option', null, label); o.value = v; ls.append(o); };
+  op('auto', T('langAuto') + (set.langAuto ? ` · ${langOwn(set.lang)}` + (geo ? ` (${geo})` : '') : ''));
+  for (const l of LANGS) op(l, langOwn(l));
+  ls.value = set.langAuto ? 'auto' : set.lang;
+  ls.onchange = () => setLang(ls.value);
+  row('sLang', ls, langBusy ? 'langPrep' : 'sLangHint');
   h3('sData');
   const sb = el('button', 'btn'); sb.innerHTML = ic('sync') + T('open'); sb.onclick = () => { $('settings').close(); openSync(); };
   row('sSync', sb, 'sSyncHint');
@@ -3445,7 +3541,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.7.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
@@ -3494,6 +3590,9 @@ $('updgo').onclick = installUpdate;
 let updAt = 0;
 const updTick = () => { if (Date.now() - updAt > 10 * 60e3) { updAt = Date.now(); checkUpdate(false); } };
 setTimeout(updTick, 4000);
+// Idioma pelo país: instalação nova (ou "Automático" nas configurações) confere o país pelo IP ao abrir.
+if (set.langAuto) setTimeout(() => setLang('auto'), 300);
+else if (!I18N[set.lang]) ensureLang(set.lang).then(b => b && relang()).catch(() => {});
 setInterval(updTick, 15 * 60e3);
 document.addEventListener('visibilitychange', () => !document.hidden && updTick());
 addEventListener('focus', updTick); // PC: a janela fica aberta o dia todo; procura também quando você volta para ela

@@ -192,7 +192,7 @@ app.whenReady().then(() => {
 function setupMini(win) {
   const { screen } = require('electron'), fs = require('fs');
   const W = 400, H = 56, posFile = path.join(app.getPath('userData'), 'mini.json');
-  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false;
+  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false, pinned = false, shown = null;
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
   const clean = s => ({ // o estado vem da página: só passa o que o mini usa, com tamanho e formato conferidos
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
@@ -226,16 +226,22 @@ function setupMini(win) {
     mini.webContents.once('did-finish-load', () => { ready = true; update(); });
     mini.loadFile('mini.html');
   }
+  // pinned: aberto pelo botão do player do app; fica na tela mesmo com o app na frente, até o × ou o botão de novo
   function update() {
     if (win.isDestroyed()) return;
     const front = win.isVisible() && !win.isMinimized() && win.isFocused();
-    const want = armed && st?.has && mode !== 'off' && !closed && (mode === 'always' || !front);
-    if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); return; }
-    if (!mini) return make();
-    if (!ready) return;
-    mini.webContents.send('miniState', st);
-    if (!mini.isVisible()) mini.showInactive();
+    const want = armed && st?.has && !closed && (pinned || (mode !== 'off' && (mode === 'always' || !front)));
+    if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); }
+    else if (!mini) make();
+    else if (ready) { mini.webContents.send('miniState', st); if (!mini.isVisible()) mini.showInactive(); }
+    const vis = !!(want && mini && ready); // o botão do app acende quando o mini está na tela
+    if (vis !== shown) { shown = vis; win.webContents.send('miniVis', vis); }
   }
+  ipcMain.on('miniToggle', e => {
+    if (e.sender !== win.webContents) return;
+    if (shown) { closed = true; pinned = false; } else { closed = false; pinned = true; armed = true; }
+    update();
+  });
   ipcMain.on('mini', (e, s, m) => {
     if (e.sender !== win.webContents) return;
     st = clean(s); mode = ['bg', 'always', 'off'].includes(m) ? m : 'bg';
@@ -252,7 +258,7 @@ function setupMini(win) {
   ipcMain.on('miniCmd', (e, c) => {
     if (!mini || e.sender !== mini.webContents) return;
     if (c === 'open') { if (win.isMinimized()) win.restore(); win.show(); win.focus(); return; }
-    if (c === 'close') { closed = true; update(); return; } // × esconde até o app ser aberto de novo (desligar de vez: Configurações → Widget)
+    if (c === 'close') { closed = true; pinned = false; update(); return; } // × esconde; volta pelo botão do mini no player do app
     if (['play', 'next', 'prev', 'fav'].includes(c)) win.webContents.send('miniCmd', c);
   });
   for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, update);
