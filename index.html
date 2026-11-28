@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark" data-anim="full" data-font="serif">
+<html lang="pt-BR" data-theme="dark" data-anim="full" data-font="serif" data-lyfx="fill">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GHMusic</title>
 <link rel="icon" href="icon.png">
@@ -81,6 +82,43 @@
   [data-h1=grad] h1 { background:linear-gradient(100deg,var(--ink) 30%,var(--hot)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   [data-h1=grad] h1 em { color:transparent; }
   [data-anim=reduced] { --lt:.25s; }
+  /* ---------- Animações extras: só movimento e transparência (a placa de vídeo faz, 60 fps) ---------- */
+  /* Entrada das telas: os itens entram um depois do outro (--i vem da lista) */
+  [data-pfx=fade] { --pfx:pfFade; } [data-pfx=rise] { --pfx:pfRise; } [data-pfx=zoom] { --pfx:pfZoom; } [data-pfx=slide] { --pfx:pfSlide; } [data-pfx=blur] { --pfx:pfBlur; }
+  [data-anim=full] main.enter :is(#head, #top, #list, #below) > * { animation:var(--pfx, none) .45s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 24ms); }
+  @keyframes pfFade { from { opacity:0; } }
+  @keyframes pfRise { from { opacity:0; transform:translateY(22px); } }
+  @keyframes pfZoom { from { opacity:0; transform:scale(.94); } }
+  @keyframes pfSlide { from { opacity:0; transform:translateX(34px); } }
+  @keyframes pfBlur { from { opacity:0; filter:blur(10px); } }
+  /* Letra: como a linha atual entra */
+  [data-anim=full][data-lyfx=pop] .lyl.on { animation:lyPop .55s cubic-bezier(.2,1.5,.4,1); }
+  [data-anim=full][data-lyfx=slide] .lyl.on { animation:lySlide .5s cubic-bezier(.2,.9,.2,1); }
+  [data-anim=full][data-lyfx=rise] .lyl.on { animation:lyRise .5s cubic-bezier(.2,.9,.2,1); }
+  [data-lyfx=glow] .lyl.on { text-shadow:0 0 18px color-mix(in srgb,var(--hot) 75%,transparent), 0 0 46px color-mix(in srgb,var(--hot) 45%,transparent); }
+  @keyframes lyPop { from { transform:scale(.88); } 60% { transform:scale(1.045); } to { transform:scale(1); } }
+  @keyframes lySlide { from { transform:translateX(-26px) scale(.97); opacity:.55; } }
+  @keyframes lyRise { from { transform:translateY(16px) scale(.97); opacity:.5; } }
+  /* Capa na tela da música enquanto toca */
+  [data-anim=full][data-cfx=breathe] #np:not(.paused) .npcover { animation:cBreathe 3.6s ease-in-out infinite alternate; }
+  [data-anim=full][data-cfx=float] #np:not(.paused) .npcover { animation:cFloat 3.2s ease-in-out infinite alternate; }
+  [data-anim=full][data-cfx=tilt] #np:not(.paused) .npcover { animation:cTilt 6s ease-in-out infinite alternate; }
+  [data-cfx=spin] .npcover { border-radius:50% !important; }
+  [data-anim=full][data-cfx=spin] .npcover { animation:spin 14s linear infinite; }
+  [data-anim=full][data-cfx=spin] #np.paused .npcover { animation-play-state:paused; }
+  @keyframes cBreathe { from { transform:scale(1); } to { transform:scale(1.04); } }
+  @keyframes cFloat { from { transform:translateY(0); } to { transform:translateY(-12px); } }
+  @keyframes cTilt { from { transform:perspective(900px) rotateY(-7deg) rotateX(3deg); } to { transform:perspective(900px) rotateY(7deg) rotateX(-3deg); } }
+  /* Barras de som no player */
+  .eqbars { display:none; gap:2px; align-items:flex-end; height:12px; margin-right:8px; flex:none; }
+  .eqbars i { width:3px; height:100%; border-radius:2px; background:var(--hot); transform-origin:50% 100%; transform:scaleY(.3); }
+  [data-eq=on] footer.playing .eqbars { display:inline-flex; }
+  [data-anim=full][data-eq=on] footer.playing .eqbars i { animation:eq .9s ease-in-out infinite alternate; }
+  .eqbars i:nth-child(2) { animation-duration:.7s !important; animation-delay:-.3s !important; }
+  .eqbars i:nth-child(3) { animation-duration:1.1s !important; animation-delay:-.6s !important; }
+  .eqbars i:nth-child(4) { animation-duration:.8s !important; animation-delay:-.15s !important; }
+  @keyframes eq { from { transform:scaleY(.25); } to { transform:scaleY(1); } }
+  @media (prefers-reduced-motion:reduce) { main.enter :is(#head, #top, #list, #below) > *, .lyl.on, .npcover, .eqbars i { animation:none !important; } }
   [data-anim=off] *, [data-anim=off] *::before, [data-anim=off] *::after { animation:none !important; transition:none !important; }
   * { box-sizing:border-box; margin:0; }
   html { -webkit-text-size-adjust:100%; }
@@ -185,6 +223,13 @@
   /* Página de playlist (estilo lista) */
   .plhead { display:grid; grid-template-columns:220px minmax(0,1fr); gap:32px; align-items:end; margin-bottom:28px; }
   .plhead .art { box-shadow:0 18px 50px #0008; border-radius:8px; }
+  .plhead.artistp .art { border-radius:50%; overflow:hidden; }
+  .pagesec { font:400 30px/1.1 var(--serif); letter-spacing:-.02em; margin:8px 0 14px; }
+  #below .hsec { margin-top:36px; }
+  .taste { display:grid; gap:8px; margin-bottom:24px; }
+  .taste form { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+  .taste .field { flex:1 1 220px; }
+  .linkb { padding:0; font-weight:700; color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
   .back { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:700; color:var(--dim); padding:0; margin-bottom:12px; }
   .back .ic { width:18px; height:18px; }
   .back:hover { color:var(--ink); }
@@ -290,6 +335,14 @@
   dialog { margin:auto; max-height:calc(100% - 32px); overflow:auto; border:0; border-radius:16px; padding:32px; width:min(560px,calc(100% - 32px)); background:var(--card); color:var(--ink); box-shadow:0 30px 80px #000a, 0 0 0 1px var(--line); }
   dialog::backdrop { background:#000b; backdrop-filter:blur(4px); }
   dialog .a { white-space:normal; }
+  .wiz { padding-left:20px; display:grid; gap:16px; margin:18px 0 8px; }
+  .wiz li { display:grid; gap:6px; }
+  .wiz li::marker { font-weight:800; color:var(--hot); }
+  .wizb { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .wizb .field { flex:1 1 200px; }
+  .wizsafe { font-size:12px; color:var(--dim); }
+  #wizmsg:not(:empty) { font-weight:700; }
+  .chk { display:flex; gap:8px; align-items:center; margin:10px 0; font-size:13px; color:var(--dim); cursor:pointer; }
   dialog h2 { font:400 40px/1 var(--serif); letter-spacing:-.03em; margin-bottom:6px; padding-right:40px; }
   dialog h2 em { color:var(--hot); }
   dialog h3 { font-size:12px; text-transform:uppercase; letter-spacing:.12em; margin:24px 0 10px; color:var(--dim); }
@@ -382,7 +435,7 @@
   .lyl.past { color:#ffffff80; filter:blur(.7px); }
   .lyl.on { transform:scale(1); filter:none; color:#fff; }
   /* linha atual "acende" da esquerda para a direita, acompanhando o tempo */
-  [data-anim=full] .lyl.on.fill { color:transparent; background:linear-gradient(90deg,#fff calc(var(--p,0) * 1%), #ffffff73 calc(var(--p,0) * 1% + 8%)); -webkit-background-clip:text; background-clip:text; }
+  [data-anim=full][data-lyfx=fill] .lyl.on.fill { color:transparent; background:linear-gradient(90deg,#fff calc(var(--p,0) * 1%), #ffffff73 calc(var(--p,0) * 1% + 8%)); -webkit-background-clip:text; background-clip:text; }
   [data-anim=reduced] .lyl, [data-anim=off] .lyl { filter:none; }
   .ly.plain .lyl { color:#ffffffd9; filter:none; transform:none; font-size:calc(clamp(20px,2.4vw,32px) * var(--lys,1)); cursor:default; }
   .ly.plain { overflow-y:auto; cursor:auto; }
@@ -668,6 +721,7 @@
   <p class="a" data-i18n="syncIntro"></p>
   <h3 data-i18n="sync1"></h3>
   <button class="btn" id="copy" data-i18n="copyCode"></button>
+  <label class="chk"><input type="checkbox" id="withkey"> <span data-i18n="withKey"></span></label>
   <textarea id="mycode" readonly rows="2" data-i18n-al="yourCode"></textarea>
   <p class="a" data-i18n="sendYourself"></p>
   <h3 data-i18n="sync2"></h3>
@@ -678,7 +732,21 @@
   <p class="a" data-i18n="ytIntro"></p>
   <input type="password" id="ytkey" placeholder="AIza…" data-i18n-al="ytKey" autocomplete="off">
   <button class="btn hot" id="ytsave" data-i18n="saveKey"></button>
-  <a class="addkey" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener" data-i18n="howKey"></a>
+  <button class="addkey" id="ytwizopen" data-i18n="howKey"></button>
+</dialog>
+
+<!-- Assistente da chave do YouTube: o login é feito pela pessoa, no site do Google; o app não vê senha nem e-mail -->
+<dialog id="ytwiz" aria-labelledby="ytwizt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="ytwizt" data-i18n="wizT"></h2>
+  <p class="a" data-i18n="wizIntro"></p>
+  <ol class="wiz">
+    <li><b data-i18n="wiz1"></b><span class="a" data-i18n="wiz1h"></span><span class="wizb"><button class="btn hot" id="wizgo1" data-i18n="wiz1b"></button><button class="addkey" id="wizout1" data-i18n="wizOut" hidden></button></span></li>
+    <li><b data-i18n="wiz2"></b><span class="a" data-i18n="wiz2h"></span><span class="wizb"><button class="btn hot" id="wizgo2" data-i18n="wiz2b"></button><button class="addkey" id="wizout2" data-i18n="wizOut" hidden></button></span></li>
+    <li><b data-i18n="wiz3"></b><span class="a" data-i18n="wiz3h"></span><span class="wizb"><input type="password" class="field" id="wizkey" placeholder="AIza…" autocomplete="off" spellcheck="false" data-i18n-al="ytKey"><button class="btn" id="wizsave" data-i18n="saveKey"></button></span></li>
+  </ol>
+  <p class="a" id="wizmsg" role="status" aria-live="polite"></p>
+  <p class="a wizsafe" data-i18n="wizSafe"></p>
 </dialog>
 
 <dialog id="addto" aria-labelledby="addtot">
@@ -722,12 +790,13 @@
   <div class="head" id="head"><h1 id="title"></h1><div class="bar" id="bar"></div></div>
   <div id="top"></div>
   <div id="list" class="grid" role="list"></div>
+  <div id="below"></div>
 </main>
 
 <footer>
   <button class="disc" id="npopen" data-i18n-al="openNp"><img id="ncover" alt=""></button>
   <div class="info">
-    <div class="trow"><button class="t" id="ntitle"></button><button class="ib" id="nfav" hidden></button></div>
+    <div class="trow"><span class="eqbars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="t" id="ntitle"></button><button class="ib" id="nfav" hidden></button></div>
     <div class="a" id="nartist"></div>
     <div class="prog"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1" data-i18n-al="position"><span id="dur">0:00</span></div>
   </div>
@@ -848,7 +917,7 @@ const I18N = {
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desligado: a tela da música mostra só a capa e os controles, no centro', lyHide: 'Esconder a letra', lyShow: 'Mostrar a letra',
     voiceDl: 'Baixando a voz do DJ (só na primeira vez)… {0}%', voiceTest: 'Testar voz', voiceTestLine: 'Oi! Eu sou o DJ GH. Separei umas músicas com a sua cara. Bora?', voiceErr: 'A voz neural não carregou; usando a voz do sistema.', sDjVoiceNote: 'No PC, a voz neural é baixada na primeira vez (cerca de 60 MB) e depois funciona sem internet.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toque para voltar ao ajuste automático', lyAutoHint: 'Tempo da letra ajustado sozinho. Use − ou + se quiser mudar', sLySync: 'Padronizar o tempo das letras', sLySyncHint: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas. Enquanto a música toca, o app ouve o som que sai do computador para acertar o tempo da letra. Nada é gravado nem enviado', lyAlt: 'Letra errada? Trocar pela de outra fonte', lyAltDone: 'Letra trocada: {0}',
-    sLyrics: "Letras", thBW: "Preto e branco", thWB: "Branco e preto", thMonoHint: "Sem cores: destaque e capas ficam em preto e branco", prMono: "Preto e branco", sWidget: "Widget", sMini: "Mini player na área de trabalho", sMiniHint: "Aparece depois que você abre o app e toca uma música. Arraste para mudar de lugar", miniBg: "Fora do app", miniAlways: "Sempre", miniOff: "Desligado", sWidgetA: "Widget na tela inicial", sWidgetAHint: "Segure um espaço vazio da tela inicial, toque em “Widgets” e escolha GHMusic", miniShow: "Mini player na área de trabalho", miniNeedSong: "Toque uma música para abrir o mini player", nSong1: "música", nSongN: "músicas", langAuto: "Automático (pelo seu país)", sLangHint: "No automático, o app vê pelo IP de que país você é e usa a língua de lá, também para traduzir as letras. Só o país fica guardado.", langPrep: "Preparando o app neste idioma…", langReady: "App em {0}", wgAdd: "Adicionar à tela inicial", wgOpen: "Abrir o GHMusic", wgIdle: "Toque para abrir", lyTapAuto: "Toque para o app acertar sozinho o tempo das letras",
+    sLyrics: "Letras", thBW: "Preto e branco", thWB: "Branco e preto", thMonoHint: "Sem cores: destaque e capas ficam em preto e branco", prMono: "Preto e branco", sWidget: "Widget", sMini: "Mini player na área de trabalho", sMiniHint: "Aparece depois que você abre o app e toca uma música. Arraste para mudar de lugar", miniBg: "Fora do app", miniAlways: "Sempre", miniOff: "Desligado", sWidgetA: "Widget na tela inicial", sWidgetAHint: "Segure um espaço vazio da tela inicial, toque em “Widgets” e escolha GHMusic", miniShow: "Mini player na área de trabalho", miniNeedSong: "Toque uma música para abrir o mini player", nSong1: "música", nSongN: "músicas", langAuto: "Automático (pelo seu país)", sLangHint: "No automático, o app vê pelo IP de que país você é e usa a língua de lá, também para traduzir as letras. Só o país fica guardado.", langPrep: "Preparando o app neste idioma…", langReady: "App em {0}", artistsK: "Artistas", albumsK: "Álbuns", singlesK: "Singles e EPs", artistK: "Artista", albumK: "Álbum", singleK: "Single", topTracks: "Mais tocadas", fans: "{0} fãs", nAlbums: "{0} álbuns", artistRadio: "Rádio do artista", saveAsPl: "Salvar como playlist", backSearch: "Voltar", hAlbums: "Álbuns dos seus artistas", sHomeAlbums: "Álbuns dos seus artistas", tasteT: "Conte seu gosto para o DJ", tasteHelp: "Pesquise um artista ou uma música de que você gosta e toque. A cada música, favorita ou playlist, o DJ entende melhor o que sugerir.", tastePh: "Um artista ou música que você curte", tasteAsk: "Para o DJ conhecer seu gosto, pesquise um artista ou música de que você gosta e toque", sPfx: "Entrada das telas", sPfxHint: "Como as músicas e seções aparecem ao trocar de aba", fxNone: "Nenhuma", pfFade: "Aparecer", pfRise: "Subir", pfZoom: "Zoom", pfSlide: "Deslizar", pfBlur: "Desfoque", sLyfx: "Animação da letra", lyFill: "Acender", lyGlow: "Brilho", lyPop: "Salto", lySlide: "Deslizar", lyRise: "Subir", sCfx: "Capa tocando", cStill: "Parada", cBreathe: "Respirar", cFloat: "Flutuar", cTilt: "Inclinar 3D", cSpin: "Vinil girando", sEq: "Barras de som", sEqHint: "Barrinhas dançando no player enquanto a música toca", eqOn: "Ligadas", withKey: "Levar minha chave do YouTube junto (só use entre os seus aparelhos)", wizT: "Músicas inteiras, de graça", wizIntro: "O GHMusic toca as músicas completas pelo YouTube usando uma chave grátis, criada na sua conta Google. Leva uns 2 minutos e é feito uma vez só.", wiz1: "Entre no Google e ative o YouTube", wiz1h: "Faça login com a sua conta (o login é feito no site do Google; o GHMusic não vê seu e-mail nem sua senha). Aceite os termos e toque em “Ativar”.", wiz1b: "Abrir o Google Cloud", wiz2: "Crie a chave", wiz2h: "Toque em “Criar credenciais” → “Chave de API” e depois em copiar. Não precisa restringir.", wiz2b: "Abrir a página de chaves", wiz3: "Pronto: volte aqui", wiz3h: "O app percebe a chave copiada sozinho, testa com o YouTube e guarda. Se preferir, cole aqui.", wizOut: "Abrir no navegador", wizSafe: "A chave é guardada criptografada só neste aparelho e nunca aparece de novo na tela. Ela é sua: o uso grátis do Google é por conta, sem cartão.", wizChecking: "Testando a chave com o YouTube…", wizOk: "Chave salva: músicas inteiras ligadas!", wizOff: "A chave existe, mas o YouTube ainda não foi ativado nela: faça o passo 1 e tente de novo.", wizBad: "Essa chave não funcionou. Copie a chave inteira (começa com AIza) e tente de novo.", wizHave: "Você já tem uma chave salva ({0}). Pode criar outra se quiser.", wgAdd: "Adicionar à tela inicial", wgOpen: "Abrir o GHMusic", wgIdle: "Toque para abrir", lyTapAuto: "Toque para o app acertar sozinho o tempo das letras",
     sLySyncHintA: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas, ouvindo só o som do GHMusic enquanto toca. O Android pede autorização (a janela de gravar/transmitir a tela) uma vez cada vez que o app abre e mostra um aviso enquanto mede. O microfone não é usado, nada é gravado nem enviado, e a medição para com a tela bloqueada.', lySyncOn: 'Medindo agora', lySyncIdle: 'Começa na próxima música com letra', lySyncDenied: 'Sem autorização. Toque em “Ativar agora” para tentar de novo.', lySyncNow: 'Ativar agora', lySyncCount: 'Músicas ajustadas', lySyncCountN: '{0} com o tempo da letra acertado',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
@@ -915,7 +984,7 @@ const I18N = {
     sLyOn: 'Show lyrics', sLyOnHint: 'Off: the song screen shows just the cover and controls, centered', lyHide: 'Hide lyrics', lyShow: 'Show lyrics',
     voiceDl: 'Downloading the DJ voice (first time only)… {0}%', voiceTest: 'Test voice', voiceTestLine: 'Hey! I’m DJ GH. I picked some songs that sound like you. Ready?', voiceErr: 'The neural voice didn’t load; using the system voice.', sDjVoiceNote: 'On the PC, the neural voice downloads the first time (about 60 MB) and then works offline.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Tap to go back to automatic timing', lyAutoHint: 'Lyrics timing set automatically. Use − or + to change it', sLySync: 'Standardize lyrics timing', sLySyncHint: 'Fixes lyrics that run early or late on every song by itself. While a song plays, the app listens to the computer’s sound output to time the lyrics. Nothing is recorded or sent', lyAlt: 'Wrong lyrics? Switch to another source', lyAltDone: 'Lyrics switched: {0}',
-    sLyrics: "Lyrics", thBW: "Black & white", thWB: "White & black", thMonoHint: "No colors: accent and covers turn black and white", prMono: "Black & white", sWidget: "Widget", sMini: "Desktop mini player", sMiniHint: "Shows up after you open the app and play a song. Drag it to move it", miniBg: "Outside the app", miniAlways: "Always", miniOff: "Off", sWidgetA: "Home screen widget", sWidgetAHint: "Long-press an empty spot on your home screen, tap “Widgets” and pick GHMusic", miniShow: "Desktop mini player", miniNeedSong: "Play a song to open the mini player", nSong1: "song", nSongN: "songs", langAuto: "Automatic (by your country)", sLangHint: "On automatic, the app uses your IP to see which country you are in and uses its language, also for translating lyrics. Only the country is kept.", langPrep: "Getting the app ready in this language…", langReady: "App in {0}", wgAdd: "Add to home screen", wgOpen: "Open GHMusic", wgIdle: "Tap to open", lyTapAuto: "Tap to let the app time the lyrics by itself",
+    sLyrics: "Lyrics", thBW: "Black & white", thWB: "White & black", thMonoHint: "No colors: accent and covers turn black and white", prMono: "Black & white", sWidget: "Widget", sMini: "Desktop mini player", sMiniHint: "Shows up after you open the app and play a song. Drag it to move it", miniBg: "Outside the app", miniAlways: "Always", miniOff: "Off", sWidgetA: "Home screen widget", sWidgetAHint: "Long-press an empty spot on your home screen, tap “Widgets” and pick GHMusic", miniShow: "Desktop mini player", miniNeedSong: "Play a song to open the mini player", nSong1: "song", nSongN: "songs", langAuto: "Automatic (by your country)", sLangHint: "On automatic, the app uses your IP to see which country you are in and uses its language, also for translating lyrics. Only the country is kept.", langPrep: "Getting the app ready in this language…", langReady: "App in {0}", artistsK: "Artists", albumsK: "Albums", singlesK: "Singles & EPs", artistK: "Artist", albumK: "Album", singleK: "Single", topTracks: "Most played", fans: "{0} fans", nAlbums: "{0} albums", artistRadio: "Artist radio", saveAsPl: "Save as playlist", backSearch: "Back", hAlbums: "Albums from your artists", sHomeAlbums: "Albums from your artists", tasteT: "Tell the DJ your taste", tasteHelp: "Search for an artist or song you like and play it. With every song, favorite or playlist, the DJ learns what to suggest.", tastePh: "An artist or song you like", tasteAsk: "So the DJ can learn your taste, search for an artist or song you like and play it", sPfx: "Screen entrance", sPfxHint: "How songs and sections appear when you switch tabs", fxNone: "None", pfFade: "Fade", pfRise: "Rise", pfZoom: "Zoom", pfSlide: "Slide", pfBlur: "Blur", sLyfx: "Lyrics animation", lyFill: "Fill", lyGlow: "Glow", lyPop: "Pop", lySlide: "Slide", lyRise: "Rise", sCfx: "Cover while playing", cStill: "Still", cBreathe: "Breathe", cFloat: "Float", cTilt: "3D tilt", cSpin: "Spinning vinyl", sEq: "Sound bars", sEqHint: "Little bars dancing in the player while music plays", eqOn: "On", withKey: "Include my YouTube key (only use between your own devices)", wizT: "Full songs, for free", wizIntro: "GHMusic plays full songs through YouTube with a free key created in your Google account. It takes about 2 minutes, only once.", wiz1: "Sign in to Google and turn on YouTube", wiz1h: "Sign in with your account (sign-in happens on Google’s site; GHMusic never sees your email or password). Accept the terms and tap “Enable”.", wiz1b: "Open Google Cloud", wiz2: "Create the key", wiz2h: "Tap “Create credentials” → “API key”, then copy it. No restrictions needed.", wiz2b: "Open the keys page", wiz3: "Done: come back here", wiz3h: "The app notices the copied key by itself, tests it with YouTube and saves it. Or paste it here.", wizOut: "Open in browser", wizSafe: "The key is stored encrypted on this device only and never shown on screen again. It’s yours: Google’s free usage is per account, no card needed.", wizChecking: "Testing the key with YouTube…", wizOk: "Key saved: full songs are on!", wizOff: "The key exists, but YouTube isn’t enabled on it yet: do step 1 and try again.", wizBad: "That key didn’t work. Copy the whole key (it starts with AIza) and try again.", wizHave: "You already have a saved key ({0}). You can create another one if you want.", wgAdd: "Add to home screen", wgOpen: "Open GHMusic", wgIdle: "Tap to open", lyTapAuto: "Tap to let the app time the lyrics by itself",
     sLySyncHintA: 'Fixes lyrics that run early or late on every song by itself, listening only to GHMusic’s own sound while it plays. Android asks for permission (the screen recording/casting window) once each time the app opens and shows a notice while measuring. The microphone isn’t used, nothing is recorded or sent, and measuring stops when the screen locks.', lySyncOn: 'Measuring now', lySyncIdle: 'Starts on the next song with lyrics', lySyncDenied: 'No permission. Tap “Turn on now” to try again.', lySyncNow: 'Turn on now', lySyncCount: 'Songs adjusted', lySyncCountN: '{0} with lyrics timing fixed',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
@@ -982,7 +1051,7 @@ const I18N = {
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desactivado: la pantalla de la canción muestra solo la portada y los controles, al centro', lyHide: 'Ocultar la letra', lyShow: 'Mostrar la letra',
     voiceDl: 'Descargando la voz del DJ (solo la primera vez)… {0}%', voiceTest: 'Probar voz', voiceTestLine: '¡Hola! Soy el DJ GH. Elegí unas canciones con tu estilo. ¿Vamos?', voiceErr: 'La voz neuronal no cargó; usando la voz del sistema.', sDjVoiceNote: 'En el PC, la voz neuronal se descarga la primera vez (unos 60 MB) y luego funciona sin internet.',
     lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toca para volver al ajuste automático', lyAutoHint: 'Tiempo de la letra ajustado solo. Usa − o + para cambiarlo', sLySync: 'Estandarizar el tiempo de las letras', sLySyncHint: 'Corrige solo el adelanto o retraso de la letra en todas las canciones. Mientras suena la canción, la app escucha el sonido del ordenador para ajustar el tiempo de la letra. No se graba ni se envía nada', lyAlt: '¿Letra equivocada? Cambiar por otra fuente', lyAltDone: 'Letra cambiada: {0}',
-    sLyrics: "Letras", thBW: "Blanco y negro", thWB: "Negro sobre blanco", thMonoHint: "Sin colores: el acento y las portadas quedan en blanco y negro", prMono: "Blanco y negro", sWidget: "Widget", sMini: "Mini reproductor en el escritorio", sMiniHint: "Aparece después de abrir la app y reproducir una canción. Arrástralo para moverlo", miniBg: "Fuera de la app", miniAlways: "Siempre", miniOff: "Desactivado", sWidgetA: "Widget en la pantalla de inicio", sWidgetAHint: "Mantén pulsado un espacio vacío de la pantalla de inicio, toca “Widgets” y elige GHMusic", miniShow: "Mini reproductor en el escritorio", miniNeedSong: "Reproduce una canción para abrir el mini reproductor", nSong1: "canción", nSongN: "canciones", langAuto: "Automático (por tu país)", sLangHint: "En automático, la app usa tu IP para ver de qué país eres y usa su idioma, también para traducir las letras. Solo se guarda el país.", langPrep: "Preparando la app en este idioma…", langReady: "App en {0}", wgAdd: "Añadir a la pantalla de inicio", wgOpen: "Abrir GHMusic", wgIdle: "Toca para abrir", lyTapAuto: "Toca para que la app ajuste sola el tiempo de las letras",
+    sLyrics: "Letras", thBW: "Blanco y negro", thWB: "Negro sobre blanco", thMonoHint: "Sin colores: el acento y las portadas quedan en blanco y negro", prMono: "Blanco y negro", sWidget: "Widget", sMini: "Mini reproductor en el escritorio", sMiniHint: "Aparece después de abrir la app y reproducir una canción. Arrástralo para moverlo", miniBg: "Fuera de la app", miniAlways: "Siempre", miniOff: "Desactivado", sWidgetA: "Widget en la pantalla de inicio", sWidgetAHint: "Mantén pulsado un espacio vacío de la pantalla de inicio, toca “Widgets” y elige GHMusic", miniShow: "Mini reproductor en el escritorio", miniNeedSong: "Reproduce una canción para abrir el mini reproductor", nSong1: "canción", nSongN: "canciones", langAuto: "Automático (por tu país)", sLangHint: "En automático, la app usa tu IP para ver de qué país eres y usa su idioma, también para traducir las letras. Solo se guarda el país.", langPrep: "Preparando la app en este idioma…", langReady: "App en {0}", artistsK: "Artistas", albumsK: "Álbumes", singlesK: "Sencillos y EP", artistK: "Artista", albumK: "Álbum", singleK: "Sencillo", topTracks: "Más escuchadas", fans: "{0} fans", nAlbums: "{0} álbumes", artistRadio: "Radio del artista", saveAsPl: "Guardar como playlist", backSearch: "Volver", hAlbums: "Álbumes de tus artistas", sHomeAlbums: "Álbumes de tus artistas", tasteT: "Cuéntale tu gusto al DJ", tasteHelp: "Busca un artista o una canción que te guste y reprodúcela. Con cada canción, favorita o playlist, el DJ entiende mejor qué sugerir.", tastePh: "Un artista o canción que te guste", tasteAsk: "Para que el DJ conozca tu gusto, busca un artista o canción que te guste y reprodúcela", sPfx: "Entrada de las pantallas", sPfxHint: "Cómo aparecen las canciones y secciones al cambiar de pestaña", fxNone: "Ninguna", pfFade: "Aparecer", pfRise: "Subir", pfZoom: "Zoom", pfSlide: "Deslizar", pfBlur: "Desenfoque", sLyfx: "Animación de la letra", lyFill: "Encender", lyGlow: "Brillo", lyPop: "Salto", lySlide: "Deslizar", lyRise: "Subir", sCfx: "Portada sonando", cStill: "Quieta", cBreathe: "Respirar", cFloat: "Flotar", cTilt: "Inclinar 3D", cSpin: "Vinilo girando", sEq: "Barras de sonido", sEqHint: "Barritas bailando en el reproductor mientras suena la música", eqOn: "Activadas", withKey: "Incluir mi clave de YouTube (úsalo solo entre tus dispositivos)", wizT: "Canciones completas, gratis", wizIntro: "GHMusic reproduce las canciones completas por YouTube con una clave gratuita creada en tu cuenta de Google. Tarda unos 2 minutos y se hace una sola vez.", wiz1: "Entra en Google y activa YouTube", wiz1h: "Inicia sesión con tu cuenta (el inicio de sesión ocurre en el sitio de Google; GHMusic no ve tu correo ni tu contraseña). Acepta los términos y toca “Habilitar”.", wiz1b: "Abrir Google Cloud", wiz2: "Crea la clave", wiz2h: "Toca “Crear credenciales” → “Clave de API” y luego copiar. No hace falta restringirla.", wiz2b: "Abrir la página de claves", wiz3: "Listo: vuelve aquí", wiz3h: "La app detecta sola la clave copiada, la prueba con YouTube y la guarda. Si prefieres, pégala aquí.", wizOut: "Abrir en el navegador", wizSafe: "La clave se guarda cifrada solo en este dispositivo y no vuelve a aparecer en pantalla. Es tuya: el uso gratuito de Google es por cuenta, sin tarjeta.", wizChecking: "Probando la clave con YouTube…", wizOk: "Clave guardada: ¡canciones completas activadas!", wizOff: "La clave existe, pero YouTube aún no está habilitado en ella: haz el paso 1 e inténtalo de nuevo.", wizBad: "Esa clave no funcionó. Copia la clave completa (empieza por AIza) e inténtalo de nuevo.", wizHave: "Ya tienes una clave guardada ({0}). Puedes crear otra si quieres.", wgAdd: "Añadir a la pantalla de inicio", wgOpen: "Abrir GHMusic", wgIdle: "Toca para abrir", lyTapAuto: "Toca para que la app ajuste sola el tiempo de las letras",
     sLySyncHintA: 'Corrige solo el adelanto o retraso de la letra en todas las canciones, escuchando solo el sonido de GHMusic mientras suena. Android pide permiso (la ventana de grabar/transmitir la pantalla) una vez cada vez que se abre la app y muestra un aviso mientras mide. No se usa el micrófono, no se graba ni se envía nada, y la medición se detiene con la pantalla bloqueada.', lySyncOn: 'Midiendo ahora', lySyncIdle: 'Empieza en la próxima canción con letra', lySyncDenied: 'Sin permiso. Toca “Activar ahora” para intentarlo de nuevo.', lySyncNow: 'Activar ahora', lySyncCount: 'Canciones ajustadas', lySyncCountN: '{0} con el tiempo de la letra ajustado',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
@@ -1028,16 +1097,16 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
-const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm' };
-const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
+const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm', pfx: 'none', lyfx: 'fill', cfx: 'still', eq: 'off' };
+const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
   prClassic: {},
-  prVinyl: { theme: 'sepia', accent: '#c2410c', font: 'fraunces', covers: 'round', bg: 'grain', h1: 'solid' },
-  prNeon: { theme: 'midnight', accent: '#ff4f9a', font: 'syne', body: 'grotesk', bg: 'aurora', h1: 'grad' },
-  prBrutal: { theme: 'light', accent: '#ff3b3b', font: 'bebas', body: 'mono', corners: 'sharp', grid: 'list', bar: 'dock', h1: 'outline' },
+  prVinyl: { theme: 'sepia', accent: '#c2410c', font: 'fraunces', covers: 'round', bg: 'grain', h1: 'solid', pfx: 'fade', cfx: 'spin' },
+  prNeon: { theme: 'midnight', accent: '#ff4f9a', font: 'syne', body: 'grotesk', bg: 'aurora', h1: 'grad', pfx: 'zoom', lyfx: 'glow', cfx: 'breathe', eq: 'on' },
+  prBrutal: { theme: 'light', accent: '#ff3b3b', font: 'bebas', body: 'mono', corners: 'sharp', grid: 'list', bar: 'dock', h1: 'outline', pfx: 'slide', lyfx: 'pop' },
   prMinimal: { theme: 'amoled', accent: '#ffffff', font: 'sans', body: 'inter', grid: 'compact', bar: 'mini', bg: 'plain' },
-  prForest: { theme: 'forest', accent: '#a3e635', font: 'grotesk', bg: 'glow', covers: 'round' },
+  prForest: { theme: 'forest', accent: '#a3e635', font: 'grotesk', bg: 'glow', covers: 'round', pfx: 'rise', lyfx: 'rise', cfx: 'float' },
   prMono: { theme: 'bw', font: 'syne', body: 'inter', h1: 'solid', bg: 'plain' },
 };
 const MONO = { bw: '#ffffff', wb: '#000000' }; // temas preto e branco: o destaque também fica sem cor
@@ -1076,7 +1145,7 @@ let coverHot = ''; // cor tirada da capa (opção "Cor da capa")
 function applySettings() {
   const h = document.documentElement;
   h.dataset.theme = set.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : set.theme;
-  for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1']) h.dataset[k] = set[k];
+  for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1', 'pfx', 'lyfx', 'cfx', 'eq']) h.dataset[k] = set[k];
   const hot = MONO[h.dataset.theme] || (set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f');
   h.style.setProperty('--hot', hot);
   h.style.setProperty('--onhot', onColor(hot));
@@ -1523,7 +1592,7 @@ function render(tracks, empty) {
   const list = $('list'); list.className = 'grid';
   if (!tracks.length) { list.innerHTML = `<p class="msg">${empty}</p>`; return; }
   list.replaceChildren(...tracks.map((t, i) => {
-    const card = el('div', 'card' + (queue[idx]?.id === t.id ? ' on' : ''));
+    const card = el('div', 'card' + (queue[idx]?.id === t.id ? ' on' : '')); if (i < 20) card.style.setProperty('--i', i);
     card.setAttribute('role', 'listitem');
     card.dataset.swipe = T('swipeQueue');
     card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><button class="fav"></button>
@@ -1555,7 +1624,7 @@ function renderRows(tracks, p) {
   if (!tracks.length) { list.innerHTML = `<p class="msg">${T('plEmpty')}</p>`; return; }
   const head = el('div', 'rhead'); head.innerHTML = `<span style="text-align:right">#</span><span>${T('titleCol')}</span><span>${ic('clock')}</span><span></span><span></span>`;
   list.replaceChildren(head, ...tracks.map((t, i) => {
-    const row = el('div', 'row' + (queue[idx]?.id === t.id ? ' on' : ''));
+    const row = el('div', 'row' + (queue[idx]?.id === t.id ? ' on' : '')); if (i < 20) row.style.setProperty('--i', i);
     row.setAttribute('role', 'listitem');
     row.dataset.swipe = T('swipeQueue');
     row.innerHTML = `<span class="n">${i + 1}</span><button class="rplay"><span class="art"></span><span style="min-width:0"><div class="t"></div><div class="a"></div></span></button><span class="d"></span><button class="fav"></button><button class="more">${ic('more')}</button>`;
@@ -1606,24 +1675,34 @@ async function load(path, emptyKey) {
   catch { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
 }
 let searchSeq = 0;
+let lastQ = '';
 async function search(q) {
+  lastQ = q;
   const seq = ++searchSeq; // ignora respostas de buscas antigas que chegam atrasadas
   $('list').className = 'grid';
   $('list').innerHTML = `<p class="msg">${T('searching')}</p>`;
   const enc = encodeURIComponent(q);
-  const [it, au] = await Promise.allSettled([
+  const [it, au, ar, al] = await Promise.allSettled([
     itunes(`https://itunes.apple.com/search?term=${enc}&media=music&entity=song&limit=25&country=BR`),
-    audius(`/tracks/search?query=${enc}`),
+    audius(`/tracks/search?query=${enc}`), itj(`search?term=${enc}&media=music&entity=musicArtist&limit=8`), itj(`search?term=${enc}&media=music&entity=album&limit=14`),
   ]);
   if (seq !== searchSeq) return;
-  if (it.status === 'rejected' && au.status === 'rejected') { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; return; }
+  const top = []; // artistas e álbuns aparecem antes das músicas
+  const { arts, albums } = searchPicks(q, ar.value || [], al.value || []);
+  if (arts.length === 1) tasteAdd(arts[0].artistName, 1); // pesquisou um artista: o DJ anota
+  if (arts.length) top.push(hSection('artistsK', null, artistRow(arts)));
+  if (albums.length) top.push(hSection('albumsK', null, albumRow(albums)));
+  $('top').replaceChildren(...top);
+  if (it.status === 'rejected' && au.status === 'rejected' && !top.length) { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; return; }
   render([...(it.value || []), ...(au.value || [])], T('noResults'));
 }
 
+let enterT = 0;
+function pageEnter() { const m = document.querySelector('main'); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); clearTimeout(enterT); enterT = setTimeout(() => m.classList.remove('enter'), 2500); }
 function show(v) {
-  view = v;
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === (v === 'pl' ? 'playlists' : v)));
-  $('head').hidden = v === 'pl'; $('top').replaceChildren();
+  view = v; pageEnter();
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === ({ pl: 'playlists', artist: 'search', album: 'search' }[v] || v)));
+  $('head').hidden = ['pl', 'artist', 'album'].includes(v); $('top').replaceChildren(); $('below').replaceChildren();
   const bar = $('bar'); bar.innerHTML = '';
   window.scrollTo(0, 0);
   if (v === 'home') showHome();
@@ -1633,8 +1712,7 @@ function show(v) {
     bar.innerHTML = `<input type="search" id="q" placeholder="${T('searchPh')}" aria-label="${T('navSearch')}">`;
     let timer;
     $('q').oninput = e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => q && search(q), 350); };
-    $('q').focus();
-    render([], T('searchHint'));
+    if (lastQ) { $('q').value = lastQ; search(lastQ); } else { $('q').focus(); render([], T('searchHint')); }
   }
   if (v === 'playlists') showLibrary();
   if (v === 'queue') { setTitle('tQueue'); render([...upNext, ...queue.slice(idx + 1)], T('queueEmpty')); }
@@ -1795,7 +1873,7 @@ function addToQueue(t) {
 // Música completa: o player oficial do YouTube toca a faixa comercial dentro do app.
 let ytKey = localStorage.getItem('ghm-ytkey') || '', yt = null, ytApiP = null, mode = 'audio', playSeq = 0;
 const ytCache = JSON.parse(localStorage.getItem('ghm-yt') || '{}'); // trackId -> videoIds: busca só uma vez por música
-const openFull = () => { $('sync').showModal(); $('ytkey').value = ytKey; $('fullh').scrollIntoView(); $('ytkey').focus(); };
+const openFull = () => openWiz();
 const ytApi = () => ytApiP ||= new Promise((res, rej) => {
   window.onYouTubeIframeAPIReady = () => { yt = new YT.Player('yt', { width: '100%', height: '100%', playerVars: { playsinline: 1, autoplay: 1, rel: 0 }, events: { onReady: res, onStateChange: ytState, onError: ytError } }); };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytApiP = null; rej(); }; document.head.append(s);
@@ -1825,6 +1903,7 @@ async function ytIds(t) {
 }
 function ytState(e) {
   if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
+  if (e.data === 1 && !wantPlay && document.hidden) { yt.pauseVideo(); return; } // o sistema retomou sozinho depois de outro app tocar: continua pausado
   if (e.data === 1) { wantPlay = true; playingUI(true); }
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
@@ -1967,7 +2046,7 @@ $('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
 setVid(!!localStorage.getItem('ghm-vid'));
 const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
 document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => CTL[b.dataset.ctl]());
-audio.onplay = () => { if (mode !== 'audio' || switching) { audio.pause(); return; } wantPlay = true; playingUI(true); }; // inclui o sistema retomando depois de uma ligação
+audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
 audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
@@ -2177,12 +2256,36 @@ async function findLyrics(t) {
   if (!cands.length) { if (!net) throw new Error('sem internet'); return { none: true, v: LY_V }; }
   return { ...cands[0], alts: cands.slice(1, 4), v: LY_V };
 }
+// Cérebro local do DJ ajudando a letra: títulos de vídeo ("(Official Video)", "ft."), canais "VEVO"/"- Topic"…
+// O catálogo da Apple dá o nome oficial; entre candidatos parecidos, ganha um artista que você já ouve.
+async function canonicalTrack(t) {
+  let artist = firstArtist(t.artist).replace(/\s*-\s*topic$/i, '').replace(/vevo$/i, '').trim();
+  const raw = t.title.replace(/\s*[([][^)\]]*(official|oficial|video|vídeo|audio|áudio|lyric|letra|clipe|visualizer|hd|4k)[^)\]]*[)\]]/ig, '').trim();
+  const m = raw.match(/^(.+?)\s+[-–—]\s+(.+)$/), squash = s => norm(s).replace(/ /g, ''); // vídeo: "Artista - Música"
+  const vid = m && (artistLike(m[1], artist) || squash(m[1]) === squash(artist) || squash(artist).includes(squash(m[1])));
+  if (vid) artist = m[1].trim();
+  const title = cleanTitle(vid ? m[2] : t.title);
+  if (!artist || !title || t.local) return null;
+  const r = await itj(`search?term=${encodeURIComponent(artist + ' ' + title)}&media=music&entity=song&limit=10`);
+  const dur = t.duration && !(t.preview && t.duration === 30) ? t.duration : 0, mine = new Set(djProfile().top.slice(0, 40).map(norm));
+  const ok = r.filter(x => x.trackName && x.artistName && titleFits(x.trackName, title) && (artistLike(x.artistName, artist) || mine.has(norm(firstArtist(x.artistName))))
+    && (!dur || Math.abs(x.trackTimeMillis / 1000 - dur) <= 12));
+  const best = ok.sort((a, b) => (mine.has(norm(firstArtist(b.artistName))) - mine.has(norm(firstArtist(a.artistName)))) || ((simTitle(b.trackName) === simTitle(title)) - (simTitle(a.trackName) === simTitle(title))))[0];
+  if (!best) return null;
+  const c = { ...t, title: best.trackName, artist: best.artistName, duration: dur || best.trackTimeMillis / 1000, preview: false };
+  return norm(c.title) !== norm(t.title) || norm(c.artist) !== norm(t.artist) ? c : null;
+}
 async function getLyrics(t) {
   if (lyMem.has(t.id)) return lyMem.get(t.id);
   const saved = await idb.kvGet('ly:' + t.id).catch(() => null);
   if (saved && (saved.v === LY_V || saved.picked || !navigator.onLine)) { lyMem.set(t.id, saved); return saved; }
   let res; // guardada com regras antigas: busca de novo com a validação nova (sem internet, fica a antiga)
   try { res = await findLyrics(t); } catch (e) { if (saved && !saved.none) { lyMem.set(t.id, saved); return saved; } throw e; }
+  if (res.none) { // não achou pelo nome que veio: tenta com o nome oficial da música
+    const c = await canonicalTrack(t).catch(() => null);
+    const r2 = c && await findLyrics(c).catch(() => null);
+    if (r2 && !r2.none) res = r2;
+  }
   lyMem.set(t.id, res);
   idb.kvPut('ly:' + t.id, res).catch(() => {});
   return res;
@@ -2451,6 +2554,7 @@ async function ensureLang(lang) {
       let t = String(out[i] || '').trim();
       if (!t || marks(t) !== marks(hide(v)) || tags(t) !== tags(v) || (!/[<>]/.test(v) && /[<>]/.test(t))) { delete c.d[k]; c.src[k] = v; return; }
       t = t.replace(/\{(\d\d)\}/g, (m, n) => BRANDS[n - 50] ?? m);
+      if (!v.includes('"')) t = t.replace(/"/g, '”'); // alguns textos entram em atributos HTML: aspas retas só se o original tiver
       t = v.match(/^\s*/)[0] + t + v.match(/\s*$/)[0]; // mantém os espaços das pontas (" e " -> " и ")
       c.d[k] = t; c.src[k] = v;
     });
@@ -2717,6 +2821,15 @@ function fadeStop(ms, msg) {
   }, 40);
 }
 window.ghm?.onOtherMedia?.(() => fadeStop(2500, T('otherApp')));
+// Android: outro app tocando junto (ex.: TikTok só abaixa o volume dos outros, então o sistema não pausa a música).
+// O vigia nativo conta os players de mídia tocando no aparelho; com a música do app tocando e mais um por 1,5 s, para aos poucos.
+if (GHN?.watchAudio) {
+  let otherSince = 0;
+  const onPlayers = ({ n } = {}) => { otherSince = n >= 2 && idx >= 0 && !isPaused() && !switching && !djTalking ? otherSince || Date.now() : 0; };
+  setInterval(() => { if (otherSince && Date.now() - otherSince > 1500) { otherSince = 0; if (!isPaused() && !switching && !djTalking) fadeStop(1500, T('otherApp')); } }, 500);
+  const watch = () => nativeOn(GHN, 'audioPlayers', onPlayers).then(() => GHN.watchAudio()).catch(() => {});
+  setTimeout(watch, 2000); document.addEventListener('visibilitychange', watch);
+}
 
 // ---------- DJ com IA ----------
 // Aprende com o que você ouve neste aparelho: músicas completas, puladas, favoritas, playlists e horário.
@@ -2724,6 +2837,78 @@ window.ghm?.onOtherMedia?.(() => fadeStop(2500, T('otherApp')));
 // Com chave da Anthropic: o Claude Haiku 5.5 escolhe o set e apresenta como um DJ de rádio.
 let hist = JSON.parse(localStorage.getItem('ghm-hist') || '[]'), listen = null;
 let djKey = localStorage.getItem('ghm-djkey') || '', djBusy = false, djAhead = null;
+// ---------- Chaves guardadas com segurança ----------
+// PC: proteção do Windows (DPAPI) no main.js. Celular: Android Keystore. Só no navegador (sem app) fica no armazenamento da página.
+const SEC = window.ghm?.secretGet ? { get: n => window.ghm.secretGet(n), set: (n, v) => window.ghm.secretSet(n, v) }
+  : window.Capacitor?.Plugins?.GHNative && window.Capacitor.getPlatform?.() === 'android' ? { get: async n => (await window.Capacitor.Plugins.GHNative.secretGet({ name: n })).value, set: (n, v) => window.Capacitor.Plugins.GHNative.secretSet({ name: n, value: v }) } : null;
+const LS_KEY = { ytkey: 'ghm-ytkey', djkey: 'ghm-djkey' };
+const maskKey = k => k ? k.slice(0, 4) + '…' + '•'.repeat(8) : '';
+async function keySave(name, v) {
+  if (SEC) { try { await SEC.set(name, v); localStorage.removeItem(LS_KEY[name]); return; } catch {} }
+  if (v) localStorage.setItem(LS_KEY[name], v); else localStorage.removeItem(LS_KEY[name]); // sem cofre disponível
+}
+// Abre o cofre: chaves antigas em texto aberto vão para ele (só some do armazenamento depois de guardada lá)
+const keysReady = (async () => {
+  if (!SEC) return;
+  for (const n of ['ytkey', 'djkey']) {
+    try {
+      const old = localStorage.getItem(LS_KEY[n]);
+      if (old) { await SEC.set(n, old); localStorage.removeItem(LS_KEY[n]); }
+      const v = await SEC.get(n);
+      if (typeof v === 'string' && v) { if (n === 'ytkey') { if (v !== ytKey) setKeyMem(v); } else djKey = v; }
+    } catch {}
+  }
+})();
+// ---------- Assistente: chave do YouTube para ouvir as músicas inteiras ----------
+const GKEY_RE = /^AIza[0-9A-Za-z_-]{35}$/;
+let wizTimer = 0, wizTried = '';
+async function ytCheck(k) { // pergunta ao próprio YouTube se a chave funciona
+  try {
+    const r = await fetchT(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&maxResults=1&q=music&key=${encodeURIComponent(k)}`, {}, 12000);
+    if (r.ok) return 'ok';
+    const why = JSON.stringify((await r.json().catch(() => ({}))).error || '');
+    return /quota/i.test(why) ? 'ok' : /accessNotConfigured|has not been used|is disabled|SERVICE_DISABLED/i.test(why) ? 'off' : 'bad';
+  } catch { return 'net'; }
+}
+async function clipKey() { // só uma chave do Google é lida da área de transferência
+  try {
+    const v = window.ghm?.readClipboard ? (await window.ghm.readClipboard() || '').trim() : GHN?.clipKey ? (await GHN.clipKey()).key || '' : '';
+    return GKEY_RE.test(v) ? v : '';
+  } catch { return ''; }
+}
+async function wizTry(k, auto) {
+  const say = m => $('wizmsg').textContent = m;
+  k = (k || '').trim();
+  if (!/^[A-Za-z0-9_-]{30,60}$/.test(k)) { if (!auto) say(T('badKey')); return; }
+  say(T('wizChecking'));
+  const r = await ytCheck(k);
+  if (r === 'ok') {
+    setKey(k); $('wizkey').value = ''; say(T('wizOk'));
+    window.ghm?.clearClipboardIf?.(k); GHN?.clipClear?.({ value: k }).catch?.(() => {}); // tira a chave da área de transferência
+    clearInterval(wizTimer); setTimeout(() => $('ytwiz').close(), 1600); toast(T('wizOk'));
+  } else say(T({ off: 'wizOff', bad: 'wizBad', net: 'offlineNet' }[r]));
+}
+const wizWatch = async () => { if (!$('ytwiz').open) return; const k = await clipKey(); if (k && k !== wizTried) { wizTried = k; $('wizkey').value = k; wizTry(k, true); } };
+function openWiz() {
+  if (!canFetch()) { openSync(); $('fullh').scrollIntoView(); return; } // navegador: só dá para colar a chave
+  localStorage.setItem('ghm-ytwiz', '1');
+  $('wizmsg').textContent = ytKey ? T('wizHave', maskKey(ytKey)) : ''; $('wizkey').value = ''; wizTried = '';
+  $('wizout1').hidden = $('wizout2').hidden = !window.ghm; // no PC: plano B se o Google recusar o login na janela do app
+  if (!$('ytwiz').open) $('ytwiz').showModal();
+  clearInterval(wizTimer); wizTimer = setInterval(wizWatch, 1200);
+}
+const wizOpen = async (which, outside) => {
+  try { if (window.ghm?.openGoogle) await window.ghm.openGoogle(which, outside); else await GHN.openGoogle({ which }); } catch { toast(T('offlineNet')); }
+};
+$('wizgo1').onclick = () => wizOpen('enable'); $('wizgo2').onclick = () => wizOpen('key');
+$('wizout1').onclick = () => wizOpen('enable', true); $('wizout2').onclick = () => wizOpen('key', true);
+$('wizsave').onclick = () => wizTry($('wizkey').value);
+$('wizkey').onpaste = () => setTimeout(() => wizTry($('wizkey').value), 0);
+$('ytwiz').addEventListener('close', () => clearInterval(wizTimer));
+$('ytwizopen').onclick = () => { $('sync').close(); openWiz(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wizWatch(); }); // voltou do Google com a chave copiada
+// Usuário novo, no app: oferece as músicas completas logo na primeira vez (uma vez só; depois fica em Configurações)
+if (canFetch() && !localStorage.getItem('ghm-ytwiz')) keysReady.then(() => setTimeout(() => { if (!ytKey && !localStorage.getItem('ghm-ytwiz') && !document.querySelector('dialog[open]')) openWiz(); }, 3500));
 const period = h => h < 6 ? 0 : h < 12 ? 1 : h < 18 ? 2 : 3;
 function logListen(done) {
   if (!listen) return;
@@ -2733,11 +2918,20 @@ function logListen(done) {
   hist = hist.slice(-600);
   localStorage.setItem('ghm-hist', JSON.stringify(hist));
 }
+// O que você procura também diz seu gosto: artista pesquisado (+1), página de artista aberta (+1,5). Perde força em 60 dias.
+const taste = (() => { try { const t = JSON.parse(localStorage.getItem('ghm-taste') || '{}'); return t && typeof t === 'object' && !Array.isArray(t) ? t : {}; } catch { return {}; } })();
+function tasteAdd(artist, w) {
+  const a = firstArtist(artist || '').slice(0, 120); if (!a) return;
+  const x = taste[a] || { w: 0, at: 0 }; x.w = Math.min(12, x.w + w); x.at = Date.now(); taste[a] = x;
+  const keys = Object.keys(taste); if (keys.length > 300) keys.sort((p, q) => taste[p].at - taste[q].at).slice(0, keys.length - 300).forEach(k => delete taste[k]);
+  try { localStorage.setItem('ghm-taste', JSON.stringify(taste)); } catch {}
+}
 function djProfile() {
   const sc = new Map(), add = (a, w) => { a = firstArtist(a); if (a && a !== T('localArtist')) sc.set(a, (sc.get(a) || 0) + w); };
   const now = Date.now(), hours = [0, 0, 0, 0];
   for (const x of hist) { add(x.artist, (x.skip ? -1.5 : x.done ? 2 : 1) * Math.max(.3, 1 - (now - x.at) / 5184e6)); if (!x.skip) hours[period(x.h)]++; } // últimos 60 dias pesam mais
   for (const f of favs) add(f.artist, 3);
+  for (const [a, x] of Object.entries(taste)) add(a, x.w * Math.max(.2, 1 - (now - x.at) / 5184e6)); // pesquisas e páginas de artista
   for (const p of playlists) for (const t of p.tracks.slice(0, 400)) add(t.artist, .25);
   const ranked = [...sc].sort((a, b) => b[1] - a[1]);
   return { top: ranked.filter(([, s]) => s > 0).map(([a]) => a), skipped: ranked.filter(([, s]) => s < -1).map(([a]) => a).reverse(), hours, n: hist.length };
@@ -2887,6 +3081,7 @@ async function djSpeak(text) {
 }
 async function djSet(kind, ask, how) {
   if (djBusy) return;
+  if (!ask && !djProfile().top.length) { tasteAsk(); return; } // ainda não sabe seu gosto: pede uma pesquisa
   djBusy = true; $('djorb').classList.add('busy'); $('djline').textContent = T('djThinking');
   const res = await djBuild(kind, ask).catch(() => null);
   djBusy = false; $('djorb').classList.remove('busy');
@@ -3147,6 +3342,131 @@ async function artistRadio(name) {
   djBusy = false;
   if (r?.tracks.length) playFrom(r.tracks, 0); else toast(T('djErr'));
 }
+// ---------- Artistas e álbuns (catálogo público do iTunes/Apple Music; funciona no PC, no celular e no navegador) ----------
+// Artista: as mais tocadas no topo (como uma playlist) e, embaixo, os álbuns e singles. Álbum: igual a uma playlist.
+let pageSeq = 0;
+const itCountry = () => { try { return JSON.parse(localStorage.getItem('ghm-geo') || '{}').c || 'BR'; } catch { return 'BR'; } };
+const itj = async path => { const r = await fetchT(`https://itunes.apple.com/${path}&country=${itCountry()}`, {}, 12000); if (!r.ok) throw new Error(r.status); return (await r.json()).results || []; };
+const itArt = (u, n = 600) => (u || '').replace('100x100', `${n}x${n}`);
+const isSingle = a => / - (Single|EP)$/i.test(a.collectionName || '') || (a.trackCount > 0 && a.trackCount < 5); // remixes avulsos também
+const albumName = a => (a.collectionName || '').replace(/ - (Single|EP)$/i, '');
+const avatar = (name, src) => { const av = el('span', 'av'), ini = () => { av.replaceChildren(name[0]?.toUpperCase() || '♪'); av.style.background = `hsl(${hue(name)} 55% 45%)`; };
+  if (src) { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.onerror = ini; i.src = src; av.append(i); } else ini(); return av; };
+function artistRow(list) {
+  const ch = el('div', 'chips2');
+  for (const a of list) {
+    const b = el('button', 'achip'), tx = el('span');
+    tx.append(el('b', null, a.artistName)); if (a.primaryGenreName) tx.append(el('small', null, a.primaryGenreName));
+    b.append(avatar(a.artistName), tx); b.onclick = () => openArtist(a.artistId); ch.append(b);
+  }
+  return ch;
+}
+function albumRow(list) {
+  const s = el('div', 'hscroll');
+  for (const a of list) {
+    const b = el('button', 'mini'), art = el('span', 'art'); fillArt(art, { title: albumName(a), cover: itArt(a.artworkUrl100, 300) });
+    b.append(art, el('div', 't', albumName(a)), el('div', 'a', [a.releaseDate?.slice(0, 4), a.artistName].filter(Boolean).join(' · ')));
+    b.onclick = () => openAlbum(a.collectionId); s.append(b);
+  }
+  return s;
+}
+// Cabeçalho igual ao das playlists: capa, tipo, nome, detalhes e botões de tocar / aleatório + extras
+function pageHead(cover, round, kicker, title, meta, tracks, extra = []) {
+  const h = el('div', 'plhead' + (round ? ' artistp' : ''));
+  h.innerHTML = `<span class="art"></span><div style="min-width:0"><button class="back">${ic('back')}${T('backSearch')}</button><div class="kicker"></div><h1></h1><div class="meta"></div>
+    <div class="plbtns"><button class="bigplay" aria-label="${T('playPl')}">${ic('play')}</button><button class="icon" data-a="shuffle" aria-label="${T('shufflePl')}" title="${T('shufflePl')}">${ic('shuffle')}</button></div></div>`;
+  fillArt(h.querySelector('.art'), { title, cover });
+  h.querySelector('.kicker').textContent = kicker; h.querySelector('h1').textContent = title; h.querySelector('.meta').append(...meta);
+  h.querySelector('.back').onclick = () => show('search');
+  h.querySelector('.bigplay').onclick = () => { if (tracks.length) { setShuffle(false); playFrom(tracks, 0); } };
+  h.querySelector('[data-a=shuffle]').onclick = () => { if (tracks.length) { setShuffle(true); playFrom(tracks, Math.floor(Math.random() * tracks.length)); } };
+  h.querySelector('.plbtns').append(...extra);
+  return h;
+}
+const btnX = (icon, label, fn) => { const b = el('button', 'btn'); b.innerHTML = ic(icon); b.append(label); b.onclick = fn; return b; };
+function pageWait(v) { show(v); $('list').className = 'rows'; $('list').innerHTML = `<p class="msg">${T('searching')}</p>`; return ++pageSeq; }
+const uniqBy = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x); return !seen.has(k) && seen.add(k); }); };
+async function openArtist(id) {
+  const seq = pageWait('artist');
+  try {
+    // a Apple devolve as músicas do artista já na ordem das mais ouvidas
+    const [songs, albums] = await Promise.all([itj(`lookup?id=${id}&entity=song&limit=60`), itj(`lookup?id=${id}&entity=album&limit=200`)]);
+    if (seq !== pageSeq) return;
+    const a = songs.find(x => x.wrapperType === 'artist') || albums.find(x => x.wrapperType === 'artist') || {};
+    const top = uniqBy(songs.filter(x => x.wrapperType === 'track' && x.previewUrl).map(fromItunes), t => simTitle(t.title)).slice(0, 25);
+    const alb = uniqBy(albums.filter(x => x.wrapperType === 'collection'), x => norm(albumName(x))).sort((x, y) => (y.releaseDate || '').localeCompare(x.releaseDate || ''));
+    const main = alb.filter(x => !isSingle(x)), singles = alb.filter(isSingle);
+    const meta = [a.primaryGenreName, main.length ? T('nAlbums', main.length) : ''].filter(Boolean).join(' · ');
+    tasteAdd(a.artistName || top[0]?.artist, 1.5);
+    $('top').replaceChildren(pageHead(itArt(main[0]?.artworkUrl100 || alb[0]?.artworkUrl100), true, T('artistK'), a.artistName || top[0]?.artist || '', [meta], top,
+      [btnX('spark', T('artistRadio'), () => artistRadio(a.artistName || top[0]?.artist))]), el('h3', 'pagesec', T('topTracks')));
+    renderRows(top, null);
+    $('below').replaceChildren(...[main.length && hSection('albumsK', null, albumRow(main)), singles.length && hSection('singlesK', null, albumRow(singles))].filter(Boolean));
+  } catch { if (seq === pageSeq) $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
+}
+// Só sugere artistas que batem com o que foi digitado: o nome exato ("Coldplay" -> só o Coldplay) ou um nome que está
+// dentro da busca ("coldplay yellow" -> Coldplay). Nada de "Coldplay Mindfulness". Álbuns: desse artista ou com o texto no nome.
+function searchPicks(q, artists, albums) {
+  const k = s => norm(s) || (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); // russo, japonês… o norm só guarda letras latinas
+  const nq = k(q), words = ` ${nq} `;
+  if (!nq) return { arts: [], albums: [] };
+  const exact = artists.filter(a => k(a.artistName) === nq);
+  const inside = artists.filter(a => k(a.artistName).length > 2 && words.includes(` ${k(a.artistName)} `)).sort((x, y) => k(y.artistName).length - k(x.artistName).length);
+  const arts = uniqBy(exact.length ? exact : inside.slice(0, 1), a => k(a.artistName)).slice(0, 3); // sem nome exato: só o nome mais longo que está na busca
+  const ids = new Set(arts.map(a => a.artistId));
+  return { arts, albums: albums.filter(x => ids.has(x.artistId) || k(albumName(x)).includes(nq)) };
+}
+console.assert(searchPicks('Coldplay', [{ artistName: 'Coldplay', artistId: 1 }, { artistName: 'ColdPlay Wu', artistId: 2 }, { artistName: 'Coldplay Mindfulness', artistId: 3 }], [{ artistId: 1, collectionName: 'Parachutes' }, { artistId: 3, collectionName: 'Calm' }]).arts.length === 1
+  && searchPicks('coldplay yellow', [{ artistName: 'Yellow', artistId: 2 }, { artistName: 'Coldplay', artistId: 1 }], []).arts.map(a => a.artistId).join() === '1'
+  && searchPicks('blinding lights', [{ artistName: 'Lights', artistId: 9 }, { artistName: 'Blind', artistId: 8 }], [{ artistId: 7, collectionName: 'Blinding Lights - Single' }]).albums.length === 1
+  && searchPicks('Кино', [{ artistName: 'Кино', artistId: 5 }, { artistName: 'Кинопром', artistId: 6 }], [{ artistId: 6, collectionName: 'X' }]).arts.map(a => a.artistId).join() === '5', 'searchPicks');
+async function openArtistNamed(name) {
+  try { const a = (await itj(`search?term=${encodeURIComponent(name)}&media=music&entity=musicArtist&limit=1`))[0]; if (a) return openArtist(a.artistId); } catch {}
+  artistRadio(name);
+}
+async function openAlbum(id) {
+  const seq = pageWait('album');
+  try {
+    const r = await itj(`lookup?id=${id}&entity=song&limit=200`);
+    if (seq !== pageSeq) return;
+    const al = r.find(x => x.wrapperType === 'collection') || {};
+    const tracks = r.filter(x => x.wrapperType === 'track' && x.previewUrl).sort((x, y) => (x.discNumber - y.discNumber) || (x.trackNumber - y.trackNumber)).map(fromItunes);
+    const total = tracks.reduce((s2, t) => s2 + (t.duration || 0), 0);
+    const who = el('button', 'linkb', al.artistName || ''); who.onclick = () => al.artistId && openArtist(al.artistId);
+    const meta = [who, ' · ' + [al.releaseDate?.slice(0, 4), nMus(tracks.length), total ? fmtLong(total) : ''].filter(Boolean).join(' · ')];
+    const name = albumName(al), save = btnX('plus', T('saveAsPl'), () => { const n = `${name} · ${al.artistName || ''}`; addTracks(newPlaylist(n), tracks); toast(T('addedTo', n)); });
+    $('top').replaceChildren(pageHead(itArt(al.artworkUrl100), false, T(isSingle(al) ? 'singleK' : 'albumK'), name, meta, tracks, [save]));
+    renderRows(tracks, null);
+  } catch { if (seq === pageSeq) $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
+}
+// Usuário novo: o DJ pede uma pesquisa para aprender o gosto (cada música tocada, favorita ou playlist ensina)
+function tasteAsk() { $('djp').hidden = true; if ($('np').classList.contains('open')) closeNp(); show('search'); toast(T('tasteAsk')); }
+function tasteCard() {
+  const c = el('section', 'notice taste'), f = el('form'), i = el('input', 'field');
+  i.type = 'search'; i.placeholder = T('tastePh'); i.setAttribute('aria-label', T('tastePh'));
+  const go = el('button', 'btn hot'); go.type = 'submit'; go.innerHTML = ic('spark'); go.append(T('navSearch'));
+  f.append(i, go); f.onsubmit = e => { e.preventDefault(); const q = i.value.trim(); if (!q) return i.focus(); lastQ = q; show('search'); };
+  c.append(el('b', null, T('tasteT')), el('span', 'help', T('tasteHelp')), f);
+  return c;
+}
+// Álbuns dos artistas que você mais ouve (o DJ sabe pelo histórico, favoritas e playlists). Guardado por um dia.
+async function homeAlbums() {
+  const top = djProfile().top.slice(0, 6), key = top.join('|');
+  try { const c = JSON.parse(localStorage.getItem('ghm-halb') || 'null'); if (c?.key === key && Date.now() - c.at < 864e5) return c.list; } catch {}
+  const per = await Promise.all(top.map(async name => {
+    try {
+      const a = (await itj(`search?term=${encodeURIComponent(name)}&media=music&entity=musicArtist&limit=1`))[0];
+      if (!a || norm(a.artistName) !== norm(name)) return [];
+      const al = (await itj(`lookup?id=${a.artistId}&entity=album&limit=30`)).filter(x => x.wrapperType === 'collection' && !isSingle(x));
+      return uniqBy(al, x => norm(albumName(x))).sort((x, y) => (y.releaseDate || '').localeCompare(x.releaseDate || '')).slice(0, 3);
+    } catch { return []; }
+  }));
+  const list = [];
+  for (let i = 0; i < 3; i++) for (const p of per) if (p[i]) list.push(p[i]); // intercala: um de cada artista por vez
+  const keep = list.slice(0, 14).map(x => ({ collectionId: x.collectionId, collectionName: x.collectionName, artistName: x.artistName, artworkUrl100: x.artworkUrl100, releaseDate: x.releaseDate, trackCount: x.trackCount }));
+  if (keep.length) try { localStorage.setItem('ghm-halb', JSON.stringify({ key, at: Date.now(), list: keep })); } catch {}
+  return keep;
+}
 function rwBanner() {
   const Y = new Date().getFullYear(), ready = rwYears(), now = ready.includes(Y), box = el('div');
   const b = el('button', 'hrw' + (now ? '' : ' soon')); b.innerHTML = '<i></i><i></i><i></i>';
@@ -3172,6 +3492,8 @@ function showHome() {
   const wrap = el('div', 'home');
   const c = el('section', 'hcount'), big = el('div', 'hbig'), sub = el('div', 'hsub'); big.id = 'hbig'; sub.id = 'hsub';
   c.append(el('span', 'kicker', T('hTime')), big, sub);
+  const newbie = !djProfile().top.length;
+  if (newbie) wrap.append(tasteCard()); // usuário novo: primeiro descobrir o gosto, nada de sugerir artista pronto
   wrap.append(c, rwBanner());
   if (set.hRecent) { const r = recentTracks(); if (r.length) wrap.append(hSection('hRecent', null, scroller(r))); }
   if (set.hArtists) {
@@ -3184,11 +3506,12 @@ function showHome() {
         const ini = () => { av.replaceChildren(name[0]?.toUpperCase() || '♪'); av.style.background = `hsl(${hue(name)} 55% 45%)`; };
         if (cv) { const i = new Image(); i.alt = ''; i.loading = 'lazy'; i.onerror = ini; i.src = cv; av.append(i); } else ini();
         const tx = el('span'); tx.append(el('b', null, name)); if (secs) tx.append(el('small', null, fmtListen(secs)));
-        b.append(av, tx); b.title = T('hRadio', name); b.onclick = () => artistRadio(name); ch.append(b);
+        b.append(av, tx); b.onclick = () => openArtistNamed(name); ch.append(b);
       }
       wrap.append(hSection('hArtists', null, ch));
     }
   }
+  if (set.hAlbums && !newbie) { const s2 = hSection('hAlbums', null, el('div')); s2.hidden = true; wrap.append(s2); homeAlbums().then(list => { if (seq === homeSeq && list.length) { s2.lastChild.replaceWith(albumRow(list)); s2.hidden = false; } }); }
   if (set.hTrend) wrap.append(hSection('hTrend', ['hAll', () => show('trend')], el('div')));
   $('top').replaceChildren(wrap);
   paintCount(true);
@@ -3423,6 +3746,7 @@ function renderSettings() {
   h3('sHomeSec');
   row('sHomeRecent', sw(set.hRecent, on => { set.hRecent = on; saveSet(); homeAgain(); }));
   row('sHomeArtists', sw(set.hArtists, on => { set.hArtists = on; saveSet(); homeAgain(); }));
+  row('sHomeAlbums', sw(set.hAlbums, on => { set.hAlbums = on; saveSet(); homeAgain(); }));
   row('sHomeTrend', sw(set.hTrend, on => { set.hTrend = on; saveSet(); homeAgain(); }));
   h3('sNotes');
   row('sNoteMile', sw(set.noteMile, on => { set.noteMile = on; saveSet(); }), 'sNoteMileHint');
@@ -3435,6 +3759,10 @@ function renderSettings() {
   }
   h3('sMotion');
   row('sMotion', seg('anim', [['full', 'anFull'], ['reduced', 'anRed'], ['off', 'anOff']]), 'sMotionHint');
+  row('sPfx', seg('pfx', [['none', 'fxNone'], ['fade', 'pfFade'], ['rise', 'pfRise'], ['zoom', 'pfZoom'], ['slide', 'pfSlide'], ['blur', 'pfBlur']], () => show(view === 'pl' ? 'playlists' : view)), 'sPfxHint');
+  row('sLyfx', seg('lyfx', [['fill', 'lyFill'], ['glow', 'lyGlow'], ['pop', 'lyPop'], ['slide', 'lySlide'], ['rise', 'lyRise']]));
+  row('sCfx', seg('cfx', [['still', 'cStill'], ['breathe', 'cBreathe'], ['float', 'cFloat'], ['tilt', 'cTilt'], ['spin', 'cSpin']]));
+  row('sEq', seg('eq', [['off', 'fxNone'], ['on', 'eqOn']]), 'sEqHint');
   h3('sPlayback');
   const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
   row('sVolume', vol);
@@ -3443,12 +3771,12 @@ function renderSettings() {
   row('sFull', fb, ytKey ? 'sFullOn' : 'sFullOff');
   h3('sDj');
   row('sDjOn', sw(set.dj, on => { set.dj = on; saveSet(); applyDj(); }), 'sDjOnHint');
-  const kin = el('input', 'field'); kin.type = 'password'; kin.autocomplete = 'off'; kin.spellcheck = false; kin.placeholder = T('sDjKeyPh'); kin.setAttribute('aria-label', T('sDjKeyPh')); kin.value = djKey;
+  const kin = el('input', 'field'); kin.type = 'password'; kin.autocomplete = 'off'; kin.spellcheck = false; kin.placeholder = djKey ? maskKey(djKey) : T('sDjKeyPh'); kin.setAttribute('aria-label', T('sDjKeyPh')); kin.value = ''; // a chave salva nunca volta para a tela
   const kr = row('sDjKey', kin, 'sDjKeyHint');
   kin.onchange = () => {
     const v = kin.value.trim(), ok = !v || /^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(v);
     kr.querySelector('small').textContent = T(ok ? 'djKeySaved' : 'djKeyBad');
-    if (ok) { djKey = v; localStorage.setItem('ghm-djkey', v); }
+    if (ok) { djKey = v; keySave('djkey', v); kin.value = ''; kin.placeholder = v ? maskKey(v) : T('sDjKeyPh'); }
   };
   if (window.ghm || GHN || window.speechSynthesis) {
     const vr = row('sDjVoice', sw(set.djVoice, on => { set.djVoice = on; saveSet(); }), 'sDjVoiceHint');
@@ -3488,7 +3816,7 @@ function openSettingsAt(id) { renderSettings(); $('settings').showModal(); const
 const b64e = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 const makeCode = () => 'GHM2:' + b64e(JSON.stringify({
-  f: favs.filter(f => !f.local).map(f => f.id), k: ytKey,
+  f: favs.filter(f => !f.local).map(f => f.id), k: $('withkey')?.checked ? ytKey : '', // a chave só vai se você marcar
   o: Object.fromEntries(Object.entries({ ...lyAuto, ...lyOffs }).filter(([id, v]) => ID_RE.test(id) && Math.abs(v) >= .1).slice(-600).map(([id, v]) => [id, Math.round(v * 10) / 10])),
   p: playlists.filter(p => !p.localPl).map(p => ({ n: p.name, s: p.spotify || '', t: p.tracks.filter(t => !t.local).map(t => t.id) })),
 }));
@@ -3517,12 +3845,17 @@ function parseCode(s) {
   console.assert(p.f.join() === 'a1,it_1' && p.p[0].n === 'Legal ♥' && p.p[0].t.length === 1 && p.k === 'AIza-x' && parseCode('GHM2:!!') === null && parseCode('GHM1:a1;37i9dQZF1DXcBWIGoYBM5M').p[0].s === '37i9dQZF1DXcBWIGoYBM5M', 'parseCode');
 }
 
-const setKey = k => { ytKey = k.trim(); localStorage.setItem('ghm-ytkey', ytKey); if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['search', 'playlists', 'favs', 'queue'].includes(view)) show(view); };
+const setKey = k => { setKeyMem(k); keySave('ytkey', ytKey); };
+const setKeyMem = k => { ytKey = k.trim(); paintYtKey(); if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['search', 'playlists', 'favs', 'queue'].includes(view)) show(view); };
 $('ytsave').onclick = () => {
-  if (!/^[A-Za-z0-9_-]{20,}$/.test($('ytkey').value.trim())) { $('syncmsg').textContent = T('badKey'); return; }
-  setKey($('ytkey').value); $('syncmsg').textContent = T('keySaved');
+  const v = $('ytkey').value.trim();
+  if (!v && ytKey) { $('syncmsg').textContent = T('keySaved'); return; } // campo vazio: continua a chave salva
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(v)) { $('syncmsg').textContent = T('badKey'); return; }
+  setKey(v); $('ytkey').value = ''; $('syncmsg').textContent = T('keySaved');
 };
-function openSync() { $('mycode').value = makeCode(); $('ytkey').value = ytKey; $('syncmsg').textContent = ''; $('sync').showModal(); }
+const paintYtKey = () => { const i = $('ytkey'); if (i) i.placeholder = ytKey ? maskKey(ytKey) : 'AIza…'; };
+function openSync() { $('withkey').checked = false; $('mycode').value = makeCode(); $('ytkey').value = ''; paintYtKey(); $('syncmsg').textContent = ''; $('sync').showModal(); }
+$('withkey').onchange = () => { $('mycode').value = makeCode(); };
 $('copy').onclick = async () => {
   $('mycode').select();
   try { await navigator.clipboard.writeText($('mycode').value); } catch { document.execCommand('copy'); }
@@ -3582,7 +3915,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.5', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.6', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
@@ -3598,7 +3931,7 @@ async function checkUpdate(manual) {
     if (!asset) return;
     addNote('upd', [ver], mdText(rel.body).split('\n').filter(Boolean).slice(0, 6).join('\n')); // fica no sino mesmo se tocar em "Agora não"
     if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
-    updInfo = { ver, url: asset.browser_download_url, size: asset.size };
+    updInfo = { ver, url: asset.browser_download_url, size: asset.size, digest: asset.digest || '' };
     $('updt').textContent = T('updTitle');
     $('updver').textContent = T('updVer', ver, APP_VERSION);
     $('updnotes').textContent = mdText(rel.body);
@@ -3620,10 +3953,10 @@ async function installUpdate() {
   $('updgo').disabled = true; updSay(0);
   const fail = () => { $('updmsg').textContent = T('updErr'); $('updgo').disabled = false; };
   if (window.ghm?.update) { // PC: baixa, troca o .exe antigo pelo novo e reabre
-    try { await window.ghm.update(updInfo.url, updInfo.ver); } catch { fail(); }
+    try { await window.ghm.update(updInfo.url, updInfo.ver, updInfo.digest); } catch { fail(); }
   } else if (GHN?.installApk) { // Android: baixa e instala por cima, sem passar pelo navegador nem desinstalar
     await updListen();
-    try { const r = await GHN.installApk({ url: updInfo.url }); if (r?.needPermission) { $('updmsg').textContent = T('updPerm'); $('updgo').disabled = false; } } catch { fail(); }
+    try { const r = await GHN.installApk({ url: updInfo.url, digest: updInfo.digest }); if (r?.needPermission) { $('updmsg').textContent = T('updPerm'); $('updgo').disabled = false; } } catch { fail(); }
   } else { $('updmsg').textContent = T('updOpen'); location.href = updInfo.url; }
 }
 $('updgo').onclick = installUpdate;

@@ -66,14 +66,134 @@ public class GHNativePlugin extends Plugin {
         }
         JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o);
     }
+    // Outro app tocando: o Android não avisa quando o outro app só "abaixa o volume" dos demais (ou pede o foco por instantes).
+    // Este vigia conta os players de mídia tocando agora no aparelho (de todos os apps, sem saber quais) e avisa a página.
+    private android.media.AudioManager.AudioPlaybackCallback audioWatch;
+    @PluginMethod
+    public void watchAudio(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            if (audioWatch == null) {
+                audioWatch = new android.media.AudioManager.AudioPlaybackCallback() {
+                    @Override public void onPlaybackConfigChanged(java.util.List<android.media.AudioPlaybackConfiguration> cs) { audioPlayers(cs); }
+                };
+                am.registerAudioPlaybackCallback(audioWatch, new android.os.Handler(android.os.Looper.getMainLooper()));
+            }
+            audioPlayers(am.getActivePlaybackConfigurations());
+        }
+        call.resolve();
+    }
+    private void audioPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
+        int n = 0;
+        for (android.media.AudioPlaybackConfiguration c : cs) {
+            int u = c.getAudioAttributes().getUsage();
+            // shortcut: o estado do player só aparece no texto (getPlayerState é API interna); se o Android mudar o texto, o vigia para de contar (nada quebra)
+            boolean playing = String.valueOf(c).contains("state:started");
+            if (playing && (u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_GAME || u == AudioAttributes.USAGE_UNKNOWN)) n++;
+        }
+        JSObject o = new JSObject(); o.put("n", n); notifyListeners("audioPlayers", o);
+    }
+    // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
+    // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.
+    private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey"));
+    private javax.crypto.SecretKey secretKey() throws Exception {
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
+        if (!ks.containsAlias("ghm_secrets")) {
+            javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
+            kg.init(new android.security.keystore.KeyGenParameterSpec.Builder("ghm_secrets", android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE).build());
+            kg.generateKey();
+        }
+        return (javax.crypto.SecretKey) ks.getKey("ghm_secrets", null);
+    }
+    @PluginMethod
+    public void secretGet(PluginCall call) {
+        String name = call.getString("name", "");
+        if (!SECRETS.contains(name)) { call.reject("não permitido"); return; }
+        String v = getContext().getSharedPreferences("ghm_secrets", Context.MODE_PRIVATE).getString(name, "");
+        JSObject o = new JSObject();
+        try {
+            if (v.isEmpty()) o.put("value", "");
+            else {
+                byte[] all = android.util.Base64.decode(v, android.util.Base64.NO_WRAP);
+                javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(), new javax.crypto.spec.GCMParameterSpec(128, all, 0, 12));
+                o.put("value", new String(c.doFinal(all, 12, all.length - 12), java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) { o.put("value", ""); }
+        call.resolve(o);
+    }
+    @PluginMethod
+    public void secretSet(PluginCall call) {
+        String name = call.getString("name", ""), value = call.getString("value", "");
+        if (!SECRETS.contains(name) || value == null || value.length() > 300 || !value.matches("[A-Za-z0-9_-]*")) { call.reject("não permitido"); return; }
+        try {
+            android.content.SharedPreferences.Editor ed = getContext().getSharedPreferences("ghm_secrets", Context.MODE_PRIVATE).edit();
+            if (value.isEmpty()) ed.remove(name);
+            else {
+                javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+                c.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey());
+                byte[] iv = c.getIV(), ct = c.doFinal(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)), all = new byte[iv.length + ct.length];
+                System.arraycopy(iv, 0, all, 0, iv.length); System.arraycopy(ct, 0, all, iv.length, ct.length);
+                ed.putString(name, android.util.Base64.encodeToString(all, android.util.Base64.NO_WRAP));
+            }
+            ed.apply(); call.resolve();
+        } catch (Exception e) { call.reject("erro ao guardar"); }
+    }
+
+    // ---------- Criar a chave do YouTube: páginas do Google numa aba do Chrome dentro do app ----------
+    // O Google não deixa entrar na conta por WebView; a aba do Chrome (Custom Tab) é o navegador de verdade, sem sair do app.
+    @PluginMethod
+    public void openGoogle(PluginCall call) {
+        String which = call.getString("which", "");
+        String url = "enable".equals(which) ? "https://console.cloud.google.com/flows/enableapi?apiid=youtube.googleapis.com"
+            : "key".equals(which) ? "https://console.cloud.google.com/apis/credentials" : null;
+        if (url == null) { call.reject("não permitido"); return; }
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        android.os.Bundle ex = new android.os.Bundle(); ex.putBinder("android.support.customtabs.extra.SESSION", null); i.putExtras(ex); // pede a aba do Chrome
+        i.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xff0b0b0b);
+        try { getActivity().startActivity(i); call.resolve(); } catch (Exception e) { call.reject("sem navegador"); }
+    }
+    // Área de transferência: só devolve o texto se ele for uma chave de API do Google (o resto nunca chega à página)
+    private static final java.util.regex.Pattern GKEY = java.util.regex.Pattern.compile("^AIza[0-9A-Za-z_-]{35}$");
+    @PluginMethod
+    public void clipKey(PluginCall call) {
+        JSObject o = new JSObject(); o.put("key", "");
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
+                CharSequence t = cm.getPrimaryClip().getItemAt(0).coerceToText(getContext());
+                String v = t == null ? "" : t.toString().trim();
+                if (GKEY.matcher(v).matches()) o.put("key", v);
+            }
+        } catch (Exception ignored) {}
+        call.resolve(o);
+    }
+    @PluginMethod
+    public void clipClear(PluginCall call) {
+        String v = call.getString("value", "");
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && v != null && !v.isEmpty()) {
+                CharSequence t = cm.getPrimaryClip().getItemAt(0).coerceToText(getContext());
+                if (t != null && v.equals(t.toString().trim())) {
+                    if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip(); else cm.setPrimaryClip(android.content.ClipData.newPlainText("", ""));
+                }
+            }
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
     void widgetCmd(String c) { JSObject o = new JSObject(); o.put("action", c); notifyListeners("widget", o); }
 
     // Baixa o APK novo e instala por cima. No Android 12+ a atualização do próprio app não pede confirmação
     // (só a permissão "instalar apps desconhecidos" na primeira vez).
     @PluginMethod
     public void installApk(PluginCall call) {
-        String url = call.getString("url", "");
+        String url = call.getString("url", ""), digest = call.getString("digest", "");
         if (!url.startsWith(UPDATE_PREFIX) || !url.endsWith(".apk") || url.contains("..")) { call.reject("endereço não permitido"); return; }
+        // impressão digital publicada pelo GitHub: o APK baixado só é instalado se o SHA-256 bater
+        if (digest == null || !digest.matches("sha256:[0-9a-f]{64}")) { call.reject("sem impressão digital"); return; }
         Context ctx = getContext();
         if (Build.VERSION.SDK_INT >= 26 && !ctx.getPackageManager().canRequestPackageInstalls()) {
             Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.getPackageName()));
@@ -100,11 +220,13 @@ public class GHNativePlugin extends Plugin {
                 int id = pi.createSession(p);
                 try (PackageInstaller.Session s = pi.openSession(id)) {
                     long got = 0;
+                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
                     try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("ghmusic.apk", 0, total > 0 ? total : -1)) {
                         byte[] b = new byte[65536];
                         int n, last = -1;
                         while ((n = in.read(b)) > 0) {
                             out.write(b, 0, n);
+                            md.update(b, 0, n);
                             got += n;
                             int pct = total > 0 ? (int) (got * 100 / total) : 0;
                             if (pct != last) { last = pct; JSObject o = new JSObject(); o.put("p", pct); notifyListeners("updProgress", o); }
@@ -112,6 +234,8 @@ public class GHNativePlugin extends Plugin {
                         s.fsync(out);
                     }
                     if (total > 0 && got != total) { s.abandon(); throw new IOException("download incompleto"); }
+                    StringBuilder hex = new StringBuilder("sha256:"); for (byte x : md.digest()) hex.append(String.format("%02x", x));
+                    if (!hex.toString().equals(digest)) { s.abandon(); throw new IOException("arquivo não confere com o publicado"); }
                     Intent cb = new Intent(ctx, UpdateReceiver.class);
                     int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                     s.commit(PendingIntent.getBroadcast(ctx, id, cb, fl).getIntentSender());
@@ -176,6 +300,7 @@ public class GHNativePlugin extends Plugin {
         if (tts != null) tts.shutdown();
         tts = null;
         getContext().stopService(new Intent(getContext(), SyncCaptureService.class));
+        if (audioWatch != null && Build.VERSION.SDK_INT >= 26) { ((android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)).unregisterAudioPlaybackCallback(audioWatch); audioWatch = null; }
         if (instance == this) instance = null;
         MusicWidget.render(getContext()); // app fechado: os botões do widget passam a abrir o app
     }

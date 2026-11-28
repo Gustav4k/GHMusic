@@ -1,12 +1,58 @@
-const { app, BrowserWindow, shell, ipcMain, net, session, Menu, clipboard } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, net, session, Menu, clipboard, safeStorage } = require('electron');
 const path = require('path');
 
-ipcMain.handle('readClipboard', () => clipboard.readText());
+// Só a página principal do app (index.html local) pode usar as funções sensíveis; a janela do Google e o mini player não.
+const fromApp = e => { const u = e.senderFrame?.url || ''; return u.startsWith('file://') && /\/index\.html$/.test(u.split(/[?#]/)[0]); };
+ipcMain.handle('readClipboard', e => fromApp(e) ? clipboard.readText() : '');
+// Depois de salvar a chave, tira ela da área de transferência (só se ainda for a mesma)
+ipcMain.handle('clearClipboardIf', (e, v) => { if (fromApp(e) && typeof v === 'string' && v && clipboard.readText() === v) clipboard.clear(); });
+
+// ---------- Chaves dos usuários (YouTube e Claude) guardadas com a proteção do Windows (DPAPI) ----------
+// Ficam criptografadas no disco, presas a este usuário do Windows; a página nunca grava a chave em texto aberto.
+const SECRETS = new Set(['ytkey', 'djkey']);
+const secFile = () => path.join(app.getPath('userData'), 'secrets.json');
+const secRead = () => { try { return JSON.parse(require('fs').readFileSync(secFile(), 'utf8')); } catch { return {}; } };
+ipcMain.handle('secretGet', (e, name) => {
+  if (!fromApp(e) || !SECRETS.has(name) || !safeStorage.isEncryptionAvailable()) return null;
+  const v = secRead()[name]; if (!v) return '';
+  try { return safeStorage.decryptString(Buffer.from(v, 'base64')); } catch { return ''; }
+});
+ipcMain.handle('secretSet', (e, name, value) => {
+  if (!fromApp(e) || !SECRETS.has(name) || typeof value !== 'string' || value.length > 300 || !/^[A-Za-z0-9_-]*$/.test(value)) throw new Error('não permitido');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('sem criptografia');
+  const all = secRead(); if (value) all[name] = safeStorage.encryptString(value).toString('base64'); else delete all[name];
+  require('fs').writeFileSync(secFile(), JSON.stringify(all));
+  return true;
+});
+
+// ---------- Criar a chave do YouTube sem sair do app ----------
+// Abre o Google Cloud numa janela do próprio GHMusic: o login é feito pela pessoa, no site do Google (o app não vê senha nem
+// e-mail). Só abre os dois endereços fixos abaixo e só navega dentro dos domínios do Google; o resto vai para o navegador.
+const GOOGLE_PAGES = { enable: 'https://console.cloud.google.com/flows/enableapi?apiid=youtube.googleapis.com', key: 'https://console.cloud.google.com/apis/credentials' };
+const googleHost = u => { try { const h = new URL(u); return h.protocol === 'https:' && /(^|\.)(google\.com|google\.com\.br|googleusercontent\.com|gstatic\.com|googleapis\.com|youtube\.com|cloud\.google\.com|gmail\.com)$/.test(h.hostname); } catch { return false; } };
+let gWin = null;
+ipcMain.handle('openGoogle', (e, which, outside) => {
+  if (!fromApp(e) || !Object.hasOwn(GOOGLE_PAGES, which)) return false;
+  const url = GOOGLE_PAGES[which];
+  if (outside) { shell.openExternal(url); return true; }
+  if (gWin && !gWin.isDestroyed()) { gWin.loadURL(url); gWin.show(); gWin.focus(); return true; }
+  gWin = new BrowserWindow({ width: 1100, height: 820, title: 'Google Cloud · GHMusic', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
+    webPreferences: { partition: 'persist:google', sandbox: true, contextIsolation: true, nodeIntegration: false } });
+  // o Google recusa login em navegadores "embutidos": a janela se apresenta como o Chrome comum
+  gWin.webContents.setUserAgent(gWin.webContents.getUserAgent().replace(/ (Electron|ghmusic|GHMusic)\/[^ ]+/g, ''));
+  gWin.webContents.setWindowOpenHandler(({ url: u }) => { if (googleHost(u)) gWin.loadURL(u); else if (/^https:\/\//.test(u)) shell.openExternal(u); return { action: 'deny' }; });
+  gWin.webContents.on('will-navigate', (ev, u) => { if (!googleHost(u)) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
+  gWin.on('closed', () => { gWin = null; });
+  gWin.loadURL(url);
+  return true;
+});
 // Atualização: baixa o .exe novo do GitHub ao lado do app, abre e fecha o atual (o .exe em uso não pode ser sobrescrito).
 const UPDATE_REPO = require('./package.json').updateRepo || '';
-ipcMain.handle('update', async (e, url, ver) => {
-  const ok = UPDATE_REPO && url.startsWith(`https://github.com/${UPDATE_REPO}/releases/download/`) && /^\d+\.\d+\.\d+$/.test(ver);
+// O GitHub publica a impressão digital (SHA-256) de cada arquivo: o .exe baixado só é usado se bater com ela.
+ipcMain.handle('update', async (e, url, ver, digest) => {
+  const ok = fromApp(e) && UPDATE_REPO && typeof url === 'string' && url.startsWith(`https://github.com/${UPDATE_REPO}/releases/download/`) && /^\d+\.\d+\.\d+$/.test(ver) && /^sha256:[0-9a-f]{64}$/.test(digest || '');
   if (!ok) throw new Error('endereço de atualização não permitido');
+  const hash = require('crypto').createHash('sha256');
   const fs = require('fs'), { spawn } = require('child_process');
   // portátil: ao lado do .exe aberto; instalado: numa pasta de downloads que o app limpa depois
   const dir = isInstalled() ? path.join(INSTALL_ROOT, 'updates') : path.dirname(process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe'));
@@ -19,12 +65,13 @@ ipcMain.handle('update', async (e, url, ver) => {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    out.write(Buffer.from(value)); got += value.length;
+    out.write(Buffer.from(value)); hash.update(value); got += value.length;
     const p = total ? Math.floor(got / total * 100) : 0;
     if (p !== last) { last = p; e.sender.send('updProgress', p); }
   }
   await new Promise((res, rej) => out.end(err => err ? rej(err) : res()));
   if (total && got !== total) { fs.rmSync(tmp, { force: true }); throw new Error('download incompleto'); }
+  if ('sha256:' + hash.digest('hex') !== digest) { fs.rmSync(tmp, { force: true }); throw new Error('arquivo não confere com o publicado'); }
   fs.renameSync(tmp, dest);
   // O .exe em uso fica travado: um script espera o app fechar, põe a versão nova no lugar do .exe antigo
   // (atalhos continuam valendo, sem arquivos acumulando) e abre o app de novo.
@@ -80,6 +127,7 @@ ipcMain.on('titleBar', (e, light) => BrowserWindow.fromWebContents(e.sender)?.se
 // spclient: lista completa de músicas de uma playlist (o embed só traz 100), com o token anônimo que o próprio embed fornece.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 ipcMain.handle('getText', async (_e, url, token) => {
+  if (!fromApp(_e)) throw new Error('não permitido');
   const list = /^https:\/\/spclient\.wg\.spotify\.com\/(playlist\/v2\/playlist\/[A-Za-z0-9]{22}(\?from=\d+&length=\d+)?|metadata\/4\/track\/[0-9a-f]{32}\?market=from_token)$/.test(url);
   // music.163.com (NetEase): letras com tempo quando a LRCLIB não tem.
   const lyr = /^https:\/\/music\.163\.com\/api\/(search\/get\?s=[^&\s]{1,300}&type=1&limit=\d{1,2}|song\/lyric\?id=\d{1,20}&lv=1)$/.test(url);
@@ -100,7 +148,7 @@ ipcMain.handle('getText', async (_e, url, token) => {
 // do repositório oficial do Piper, e conferido pelo MD5 publicado antes de ser usado.
 const TTS_FILES = new Set(['ort.wasm', 'piper_phonemize.wasm', 'piper_phonemize.data']);
 ipcMain.handle('ttsAsset', (_e, name) => {
-  if (!TTS_FILES.has(name)) throw new Error('arquivo não permitido');
+  if (!fromApp(_e) || !TTS_FILES.has(name)) throw new Error('arquivo não permitido');
   return require('fs').promises.readFile(path.join(__dirname, 'tts', name));
 });
 const VOICES = {
@@ -131,7 +179,7 @@ async function voiceFile(e, key, ext, md5) {
   return buf;
 }
 ipcMain.handle('ttsVoice', async (e, key) => {
-  if (!Object.hasOwn(VOICES, key)) throw new Error('voz desconhecida');
+  if (!fromApp(e) || !Object.hasOwn(VOICES, key)) throw new Error('voz desconhecida');
   if (!voiceJobs.has(key)) voiceJobs.set(key, (async () => ({
     config: (await voiceFile(e, key, '.onnx.json', VOICES[key][2])).toString('utf8'),
     model: await voiceFile(e, key, '.onnx', VOICES[key][1]),
@@ -184,6 +232,7 @@ app.whenReady().then(() => {
   });
   win.once('ready-to-show', () => win.show());
   setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
+  win.webContents.on('will-navigate', (ev, u) => { if (!u.startsWith('file://')) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
   win.loadFile('index.html');
   refreshIcon(win);
   selfInstall(win);

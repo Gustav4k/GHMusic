@@ -3,7 +3,7 @@ contextBridge.exposeInMainWorld('ghm', {
   getText: (url, token) => ipcRenderer.invoke('getText', url, token),
   readClipboard: () => ipcRenderer.invoke('readClipboard'),
   titleBar: light => ipcRenderer.send('titleBar', !!light),
-  update: (url, ver) => ipcRenderer.invoke('update', url, ver),
+  update: (url, ver, digest) => ipcRenderer.invoke('update', url, ver, digest),
   onOtherMedia: fn => ipcRenderer.on('otherMedia', () => fn()),
   onUpdateProgress: fn => ipcRenderer.on('updProgress', (_e, p) => fn(p)),
   ttsAsset: name => ipcRenderer.invoke('ttsAsset', name),
@@ -13,4 +13,8 @@ contextBridge.exposeInMainWorld('ghm', {
   onMiniCmd: fn => ipcRenderer.on('miniCmd', (_e, c) => fn(c)),
   miniToggle: () => ipcRenderer.send('miniToggle'),
   onMiniVis: fn => ipcRenderer.on('miniVis', (_e, on) => fn(!!on)),
+  secretGet: name => ipcRenderer.invoke('secretGet', name),
+  secretSet: (name, value) => ipcRenderer.invoke('secretSet', name, value),
+  clearClipboardIf: v => ipcRenderer.invoke('clearClipboardIf', v),
+  openGoogle: (which, outside) => ipcRenderer.invoke('openGoogle', which, !!outside),
 });
