@@ -1,6 +1,6 @@
 {
   "name": "ghmusic",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
@@ -17,6 +17,7 @@
     "files": [
       "anthropic.js",
       "fonts/**",
+      "icon.ico",
       "icon.png",
       "index.html",
       "main.js",

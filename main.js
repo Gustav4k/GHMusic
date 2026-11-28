@@ -32,7 +32,7 @@ ipcMain.handle('update', async (e, url, ver) => {
     const cmd = path.join(app.getPath('temp'), 'ghmusic-update.cmd');
     fs.writeFileSync(cmd, ['@echo off', 'chcp 65001 >nul', 'set n=0', ':w', 'timeout /t 1 /nobreak >nul',
       `move /y "${q(dest)}" "${q(old)}" >nul 2>&1 && goto ok`, 'set /a n+=1', 'if %n% lss 60 goto w',
-      `start "" "${q(dest)}"`, 'goto end', ':ok', `start "" "${q(old)}"`, ':end', '(goto) 2>nul & del "%~f0"'].join('\r\n'));
+      `start "" "${q(dest)}"`, 'goto end', ':ok', 'ie4uinit.exe -show >nul 2>&1', `start "" "${q(old)}"`, ':end', '(goto) 2>nul & del "%~f0"'].join('\r\n'));
     spawn('cmd.exe', ['/c', cmd], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
   } else spawn(dest, [], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => app.quit(), 800);
@@ -181,6 +181,7 @@ app.whenReady().then(() => {
     cb({ video: main, audio: 'loopback' });
   });
   win.loadFile('index.html');
+  refreshIcon(win);
   watchOtherMedia(win);
   setupMini(win);
 });
@@ -253,3 +254,23 @@ function setupMini(win) {
   win.on('closed', () => { if (mini && !mini.isDestroyed()) mini.destroy(); });
 }
 app.on('window-all-closed', () => app.quit());
+
+// Ícone novo depois de atualizar: a atualização põe o .exe novo no mesmo caminho do antigo, e o Windows continua
+// mostrando o ícone guardado em cache. Na primeira abertura de cada versão: a barra de tarefas usa uma cópia do
+// ícone com nome novo (sem cache) e o cache de ícones do Windows é atualizado (ie4uinit, do próprio Windows).
+function refreshIcon(win) {
+  if (process.platform !== 'win32') return;
+  const fs = require('fs'), dir = app.getPath('userData'), ver = app.getVersion();
+  const ico = path.join(dir, `icon-${ver}.ico`);
+  try {
+    if (!fs.existsSync(ico)) fs.copyFileSync(path.join(__dirname, 'icon.ico'), ico);
+    win.setAppDetails({ appId: 'io.github.ghmusic', appIconPath: ico, appIconIndex: 0 });
+  } catch {}
+  const mark = path.join(dir, 'icon-version.txt');
+  let last = ''; try { last = fs.readFileSync(mark, 'utf8'); } catch {}
+  if (last === ver) return;
+  try { fs.writeFileSync(mark, ver); } catch {}
+  for (const f of fs.readdirSync(dir).filter(f => /^icon-[\d.]+\.ico$/.test(f) && f !== `icon-${ver}.ico`)) fs.rm(path.join(dir, f), { force: true }, () => {});
+  const sys = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'ie4uinit.exe');
+  if (fs.existsSync(sys)) require('child_process').spawn(sys, ['-show'], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+}
