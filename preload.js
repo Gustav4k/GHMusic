@@ -9,4 +9,6 @@ contextBridge.exposeInMainWorld('ghm', {
   ttsAsset: name => ipcRenderer.invoke('ttsAsset', name),
   ttsVoice: key => ipcRenderer.invoke('ttsVoice', key),
   onTtsProgress: fn => ipcRenderer.on('ttsProgress', (_e, p) => fn(p)),
+  mini: (state, mode) => ipcRenderer.send('mini', state, mode),
+  onMiniCmd: fn => ipcRenderer.on('miniCmd', (_e, c) => fn(c)),
 });

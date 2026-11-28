@@ -182,5 +182,74 @@ app.whenReady().then(() => {
   });
   win.loadFile('index.html');
   watchOtherMedia(win);
+  setupMini(win);
 });
+
+// ---------- Mini player flutuante ----------
+// Janela pequena, sempre por cima, que não rouba o foco. Só aparece depois que uma música tocou nesta abertura do app,
+// e (no modo padrão) só quando a janela principal não está na frente. Dá para arrastar; o lugar fica salvo.
+function setupMini(win) {
+  const { screen } = require('electron'), fs = require('fs');
+  const W = 380, H = 56, posFile = path.join(app.getPath('userData'), 'mini.json');
+  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closedFor = '';
+  const keyOf = s => s ? s.title + '\u0000' + s.artist : '';
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const clean = s => ({ // o estado vem da página: só passa o que o mini usa, com tamanho e formato conferidos
+    has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
+    title: str(s?.title, 300), artist: str(s?.artist, 300), idle: str(s?.idle, 80), open: str(s?.open, 80),
+    hot: /^#[0-9a-f]{6}$/i.test(s?.hot || '') ? s.hot : '#ff5a1f',
+    art: typeof s?.art === 'string' && s.art.length < 400000 && /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(s.art) ? s.art : '',
+  });
+  function startPos() {
+    try {
+      const p = JSON.parse(fs.readFileSync(posFile, 'utf8'));
+      const wa = screen.getDisplayMatching({ x: p.x, y: p.y, width: W, height: H }).workArea;
+      if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= wa.x - W / 2 && p.y >= wa.y && p.x <= wa.x + wa.width - W / 2 && p.y <= wa.y + wa.height - H / 2) return p;
+    } catch {}
+    const wa = screen.getPrimaryDisplay().workArea;
+    return { x: wa.x + wa.width - W - 16, y: wa.y + wa.height - H - 16 };
+  }
+  function make() {
+    const p = startPos();
+    mini = new BrowserWindow({
+      x: p.x, y: p.y, width: W, height: H, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
+      fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, focusable: false, show: false, hasShadow: false, title: 'GHMusic',
+      icon: path.join(__dirname, 'icon.png'), backgroundColor: '#00000000',
+      webPreferences: { preload: path.join(__dirname, 'mini-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+    });
+    mini.setAlwaysOnTop(true, 'floating');
+    mini.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    mini.webContents.on('will-navigate', e => e.preventDefault());
+    let saveT = 0;
+    mini.on('moved', () => { clearTimeout(saveT); saveT = setTimeout(() => { if (!mini?.isDestroyed()) { const [x, y] = mini.getPosition(); fs.promises.writeFile(posFile, JSON.stringify({ x, y })).catch(() => {}); } }, 400); });
+    mini.on('closed', () => { mini = null; ready = false; });
+    mini.webContents.once('did-finish-load', () => { ready = true; update(); });
+    mini.loadFile('mini.html');
+  }
+  function update() {
+    if (win.isDestroyed()) return;
+    const front = win.isVisible() && !win.isMinimized() && win.isFocused();
+    const want = armed && st?.has && mode !== 'off' && keyOf(st) !== closedFor && (mode === 'always' || !front);
+    if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); return; }
+    if (!mini) return make();
+    if (!ready) return;
+    mini.webContents.send('miniState', st);
+    if (!mini.isVisible()) mini.showInactive();
+  }
+  ipcMain.on('mini', (e, s, m) => {
+    if (e.sender !== win.webContents) return;
+    st = clean(s); mode = ['bg', 'always', 'off'].includes(m) ? m : 'bg';
+    if (st.playing) armed = true; // "ativa só depois que você entra no app e toca uma música"
+    if (closedFor && keyOf(st) !== closedFor) closedFor = ''; // escondido no ×: volta na próxima música
+    update();
+  });
+  ipcMain.on('miniCmd', (e, c) => {
+    if (!mini || e.sender !== mini.webContents) return;
+    if (c === 'open') { if (win.isMinimized()) win.restore(); win.show(); win.focus(); return; }
+    if (c === 'close') { closedFor = keyOf(st); update(); return; }
+    if (['play', 'next', 'prev', 'fav'].includes(c)) win.webContents.send('miniCmd', c);
+  });
+  for (const ev of ['focus', 'blur', 'minimize', 'restore', 'show', 'hide']) win.on(ev, update);
+  win.on('closed', () => { if (mini && !mini.isDestroyed()) mini.destroy(); });
+}
 app.on('window-all-closed', () => app.quit());

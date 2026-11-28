@@ -36,6 +36,13 @@
         <receiver android:name=".UpdateReceiver" android:exported="false" />
         <!-- Sincronia automática da letra: ouve só o som do próprio app enquanto mede o tempo da letra -->
         <service android:name=".SyncCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <!-- Widget da tela inicial (não exportado: só o sistema e o próprio app mandam comandos para ele) -->
+        <receiver android:name=".MusicWidget" android:exported="false" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget_info" />
+        </receiver>
     </application>
 
     <!-- Permissions -->

@@ -1,6 +1,6 @@
 {
   "name": "ghmusic",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
@@ -20,6 +20,9 @@
       "icon.png",
       "index.html",
       "main.js",
+      "mini-preload.js",
+      "mini.html",
+      "mini.js",
       "package.json",
       "preload.js",
       "tts.js",

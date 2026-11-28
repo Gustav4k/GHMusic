@@ -4,4 +4,9 @@
     <string name="title_activity_main">GHMusic</string>
     <string name="package_name">io.github.ghmusic</string>
     <string name="custom_url_scheme">io.github.ghmusic</string>
+    <string name="widget_desc">Música tocando, com capa e controles</string>
+    <string name="widget_idle">Toque para abrir</string>
+    <string name="widget_prev">Anterior</string>
+    <string name="widget_play">Tocar ou pausar</string>
+    <string name="widget_next">Próxima</string>
 </resources>

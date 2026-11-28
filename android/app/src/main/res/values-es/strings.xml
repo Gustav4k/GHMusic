@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_desc">Canción sonando, con portada y controles</string>
+    <string name="widget_idle">Toca para abrir</string>
+    <string name="widget_prev">Anterior</string>
+    <string name="widget_play">Reproducir o pausar</string>
+    <string name="widget_next">Siguiente</string>
+</resources>

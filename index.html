@@ -14,6 +14,13 @@
   [data-theme=forest] { --paper:#0c1411; --card:#14211b; --ink:#eaf4ee; --dim:#89a596; --line:#21332a; --pbg:rgba(20,33,27,.55); --pfg:#eaf4ee; --pdim:#eaf4eea6; }
   [data-theme=sepia] { --paper:#f2e8d5; --card:#fbf4e6; --ink:#2b2117; --dim:#7a6a55; --line:#dfd0b3; --pbg:rgba(251,244,230,.6); --pfg:#2b2117; --pdim:#2b211799; color-scheme:light; }
   [data-theme=rose] { --paper:#fff3f5; --card:#ffffff; --ink:#2a0f17; --dim:#8d5d69; --line:#f2d4db; --pbg:rgba(255,255,255,.6); --pfg:#2a0f17; --pdim:#2a0f1799; color-scheme:light; }
+  /* Preto e branco: sem nenhuma cor, nem nas capas */
+  [data-theme=bw] { --paper:#000; --card:#111; --ink:#fff; --dim:#8c8c8c; --line:#262626; --pbg:rgba(20,20,20,.6); --pfg:#fff; --pdim:#ffffffa6; }
+  [data-theme=wb] { --paper:#fff; --card:#f3f3f3; --ink:#000; --dim:#666; --line:#e2e2e2; --pbg:rgba(255,255,255,.6); --pfg:#000; --pdim:#00000099; color-scheme:light; }
+  :is([data-theme=bw],[data-theme=wb]) :is(img, video, iframe, canvas) { filter:grayscale(1); }
+  :is([data-theme=bw],[data-theme=wb]) .npbg img { filter:blur(70px) grayscale(1) brightness(.62); }
+  :is([data-theme=bw],[data-theme=wb]) :is(.hrw, #bgfx) { filter:grayscale(1); }
+  :is([data-theme=bw],[data-theme=wb]) #rw { filter:grayscale(1); }
   /* Fontes embutidas (licença OFL), funcionam sem internet */
   @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
   @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-italic.woff2) format('woff2'); font-weight:100 900; font-style:italic; font-display:swap; }
@@ -55,6 +62,8 @@
   img { max-width:100%; }
   :focus-visible { outline:2px solid var(--hot); outline-offset:3px; }
   [hidden] { display:none !important; }
+  .set.flash { animation:flash 1.8s ease-out; border-radius:12px; }
+  @keyframes flash { 0%,40% { background:color-mix(in srgb,var(--hot) 22%,transparent); } 100% { background:transparent; } }
 
   /* Ícones: traço fino e arredondado, cor do texto. Os preenchidos usam .f */
   .ic { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; display:block; }
@@ -793,8 +802,9 @@ const I18N = {
     trBtn: 'Traduzir', trTo: 'Traduzir para {0}', trOrig: 'Mostrar só o original', trSong: 'Letra em {0}', trUnknown: 'Idioma não identificado', trLoading: 'Traduzindo…', trErr: 'Não deu para traduzir agora. Tente de novo.', trQuota: 'O tradutor gratuito chegou ao limite de hoje. Com a chave do Claude (Configurações → DJ com IA) não há limite.', trBy: 'Tradução: {0}',
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desligado: a tela da música mostra só a capa e os controles, no centro', lyHide: 'Esconder a letra', lyShow: 'Mostrar a letra',
     voiceDl: 'Baixando a voz do DJ (só na primeira vez)… {0}%', voiceTest: 'Testar voz', voiceTestLine: 'Oi! Eu sou o DJ GH. Separei umas músicas com a sua cara. Bora?', voiceErr: 'A voz neural não carregou; usando a voz do sistema.', sDjVoiceNote: 'No PC, a voz neural é baixada na primeira vez (cerca de 60 MB) e depois funciona sem internet.',
-    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toque para voltar ao ajuste automático', lyAutoHint: 'Tempo da letra ajustado sozinho. Use − ou + se quiser mudar', sLySync: 'Sincronia automática da letra', sLySyncHint: 'No PC, enquanto a música toca, o app ouve o som que sai do computador para acertar o tempo da letra. Nada é gravado nem enviado', lyAlt: 'Letra errada? Trocar pela de outra fonte', lyAltDone: 'Letra trocada: {0}',
-    sLySyncHintA: 'Acerta o tempo da letra de todas as músicas ouvindo só o som do GHMusic enquanto toca. O Android pede autorização (a janela de gravar/transmitir a tela) uma vez cada vez que o app abre e mostra um aviso enquanto mede. O microfone não é usado, nada é gravado nem enviado, e a medição para com a tela bloqueada.', lySyncOn: 'Medindo agora', lySyncIdle: 'Começa na próxima música com letra', lySyncDenied: 'Sem autorização. Toque em “Ativar agora” para tentar de novo.', lySyncNow: 'Ativar agora', lySyncCount: 'Músicas ajustadas', lySyncCountN: '{0} com o tempo da letra acertado',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toque para voltar ao ajuste automático', lyAutoHint: 'Tempo da letra ajustado sozinho. Use − ou + se quiser mudar', sLySync: 'Padronizar o tempo das letras', sLySyncHint: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas. Enquanto a música toca, o app ouve o som que sai do computador para acertar o tempo da letra. Nada é gravado nem enviado', lyAlt: 'Letra errada? Trocar pela de outra fonte', lyAltDone: 'Letra trocada: {0}',
+    sLyrics: "Letras", thBW: "Preto e branco", thWB: "Branco e preto", thMonoHint: "Sem cores: destaque e capas ficam em preto e branco", prMono: "Preto e branco", sWidget: "Widget", sMini: "Mini player na área de trabalho", sMiniHint: "Aparece depois que você abre o app e toca uma música. Arraste para mudar de lugar", miniBg: "Fora do app", miniAlways: "Sempre", miniOff: "Desligado", sWidgetA: "Widget na tela inicial", sWidgetAHint: "Segure um espaço vazio da tela inicial, toque em “Widgets” e escolha GHMusic", wgAdd: "Adicionar à tela inicial", wgOpen: "Abrir o GHMusic", wgIdle: "Toque para abrir", lyTapAuto: "Toque para o app acertar sozinho o tempo das letras",
+    sLySyncHintA: 'Corrige sozinho o adiantamento ou atraso da letra em todas as músicas, ouvindo só o som do GHMusic enquanto toca. O Android pede autorização (a janela de gravar/transmitir a tela) uma vez cada vez que o app abre e mostra um aviso enquanto mede. O microfone não é usado, nada é gravado nem enviado, e a medição para com a tela bloqueada.', lySyncOn: 'Medindo agora', lySyncIdle: 'Começa na próxima música com letra', lySyncDenied: 'Sem autorização. Toque em “Ativar agora” para tentar de novo.', lySyncNow: 'Ativar agora', lySyncCount: 'Músicas ajustadas', lySyncCountN: '{0} com o tempo da letra acertado',
     navHome: 'Em alta', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Fila', navOffline: 'Baixadas', navLocal: 'No aparelho', navFavs: 'Favoritas',
     tHome: 'Em <em>alta</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Fila</em>', tOffline: 'Baixa<em>das</em>', tLocal: 'No <em>aparelho</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
@@ -859,8 +869,9 @@ const I18N = {
     trBtn: 'Translate', trTo: 'Translate to {0}', trOrig: 'Show original only', trSong: 'Lyrics in {0}', trUnknown: 'Language not identified', trLoading: 'Translating…', trErr: 'Couldn’t translate right now. Try again.', trQuota: 'The free translator hit today’s limit. With a Claude key (Settings → AI DJ) there’s no limit.', trBy: 'Translation: {0}',
     sLyOn: 'Show lyrics', sLyOnHint: 'Off: the song screen shows just the cover and controls, centered', lyHide: 'Hide lyrics', lyShow: 'Show lyrics',
     voiceDl: 'Downloading the DJ voice (first time only)… {0}%', voiceTest: 'Test voice', voiceTestLine: 'Hey! I’m DJ GH. I picked some songs that sound like you. Ready?', voiceErr: 'The neural voice didn’t load; using the system voice.', sDjVoiceNote: 'On the PC, the neural voice downloads the first time (about 60 MB) and then works offline.',
-    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Tap to go back to automatic timing', lyAutoHint: 'Lyrics timing set automatically. Use − or + to change it', sLySync: 'Automatic lyrics sync', sLySyncHint: 'On the PC, while a song plays, the app listens to the computer’s sound output to time the lyrics. Nothing is recorded or sent', lyAlt: 'Wrong lyrics? Switch to another source', lyAltDone: 'Lyrics switched: {0}',
-    sLySyncHintA: 'Times the lyrics of every song by listening only to GHMusic’s own sound while it plays. Android asks for permission (the screen recording/casting window) once each time the app opens and shows a notice while measuring. The microphone isn’t used, nothing is recorded or sent, and measuring stops when the screen locks.', lySyncOn: 'Measuring now', lySyncIdle: 'Starts on the next song with lyrics', lySyncDenied: 'No permission. Tap “Turn on now” to try again.', lySyncNow: 'Turn on now', lySyncCount: 'Songs adjusted', lySyncCountN: '{0} with lyrics timing fixed',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Tap to go back to automatic timing', lyAutoHint: 'Lyrics timing set automatically. Use − or + to change it', sLySync: 'Standardize lyrics timing', sLySyncHint: 'Fixes lyrics that run early or late on every song by itself. While a song plays, the app listens to the computer’s sound output to time the lyrics. Nothing is recorded or sent', lyAlt: 'Wrong lyrics? Switch to another source', lyAltDone: 'Lyrics switched: {0}',
+    sLyrics: "Lyrics", thBW: "Black & white", thWB: "White & black", thMonoHint: "No colors: accent and covers turn black and white", prMono: "Black & white", sWidget: "Widget", sMini: "Desktop mini player", sMiniHint: "Shows up after you open the app and play a song. Drag it to move it", miniBg: "Outside the app", miniAlways: "Always", miniOff: "Off", sWidgetA: "Home screen widget", sWidgetAHint: "Long-press an empty spot on your home screen, tap “Widgets” and pick GHMusic", wgAdd: "Add to home screen", wgOpen: "Open GHMusic", wgIdle: "Tap to open", lyTapAuto: "Tap to let the app time the lyrics by itself",
+    sLySyncHintA: 'Fixes lyrics that run early or late on every song by itself, listening only to GHMusic’s own sound while it plays. Android asks for permission (the screen recording/casting window) once each time the app opens and shows a notice while measuring. The microphone isn’t used, nothing is recorded or sent, and measuring stops when the screen locks.', lySyncOn: 'Measuring now', lySyncIdle: 'Starts on the next song with lyrics', lySyncDenied: 'No permission. Tap “Turn on now” to try again.', lySyncNow: 'Turn on now', lySyncCount: 'Songs adjusted', lySyncCountN: '{0} with lyrics timing fixed',
     navHome: 'Trending', navSearch: 'Search', navPlaylists: 'Playlists', navQueue: 'Queue', navOffline: 'Downloads', navLocal: 'On device', navFavs: 'Liked',
     tHome: '<em>Trending</em>', tSearch: 'Sea<em>rch</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Queue</em>', tOffline: 'Down<em>loads</em>', tLocal: 'On <em>device</em>', tFavs: '<em>Liked</em>',
     settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
@@ -925,8 +936,9 @@ const I18N = {
     trBtn: 'Traducir', trTo: 'Traducir al {0}', trOrig: 'Mostrar solo el original', trSong: 'Letra en {0}', trUnknown: 'Idioma no identificado', trLoading: 'Traduciendo…', trErr: 'No se pudo traducir ahora. Inténtalo de nuevo.', trQuota: 'El traductor gratuito llegó al límite de hoy. Con la clave de Claude (Ajustes → DJ con IA) no hay límite.', trBy: 'Traducción: {0}',
     sLyOn: 'Mostrar letras', sLyOnHint: 'Desactivado: la pantalla de la canción muestra solo la portada y los controles, al centro', lyHide: 'Ocultar la letra', lyShow: 'Mostrar la letra',
     voiceDl: 'Descargando la voz del DJ (solo la primera vez)… {0}%', voiceTest: 'Probar voz', voiceTestLine: '¡Hola! Soy el DJ GH. Elegí unas canciones con tu estilo. ¿Vamos?', voiceErr: 'La voz neuronal no cargó; usando la voz del sistema.', sDjVoiceNote: 'En el PC, la voz neuronal se descarga la primera vez (unos 60 MB) y luego funciona sin internet.',
-    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toca para volver al ajuste automático', lyAutoHint: 'Tiempo de la letra ajustado solo. Usa − o + para cambiarlo', sLySync: 'Sincronización automática de la letra', sLySyncHint: 'En el PC, mientras suena la canción, la app escucha el sonido del ordenador para ajustar el tiempo de la letra. No se graba ni se envía nada', lyAlt: '¿Letra equivocada? Cambiar por otra fuente', lyAltDone: 'Letra cambiada: {0}',
-    sLySyncHintA: 'Ajusta el tiempo de la letra de todas las canciones escuchando solo el sonido de GHMusic mientras suena. Android pide permiso (la ventana de grabar/transmitir la pantalla) una vez cada vez que se abre la app y muestra un aviso mientras mide. No se usa el micrófono, no se graba ni se envía nada, y la medición se detiene con la pantalla bloqueada.', lySyncOn: 'Midiendo ahora', lySyncIdle: 'Empieza en la próxima canción con letra', lySyncDenied: 'Sin permiso. Toca “Activar ahora” para intentarlo de nuevo.', lySyncNow: 'Activar ahora', lySyncCount: 'Canciones ajustadas', lySyncCountN: '{0} con el tiempo de la letra ajustado',
+    lyAutoLbl: 'Auto {0}', lyBackAuto: 'Toca para volver al ajuste automático', lyAutoHint: 'Tiempo de la letra ajustado solo. Usa − o + para cambiarlo', sLySync: 'Estandarizar el tiempo de las letras', sLySyncHint: 'Corrige solo el adelanto o retraso de la letra en todas las canciones. Mientras suena la canción, la app escucha el sonido del ordenador para ajustar el tiempo de la letra. No se graba ni se envía nada', lyAlt: '¿Letra equivocada? Cambiar por otra fuente', lyAltDone: 'Letra cambiada: {0}',
+    sLyrics: "Letras", thBW: "Blanco y negro", thWB: "Negro sobre blanco", thMonoHint: "Sin colores: el acento y las portadas quedan en blanco y negro", prMono: "Blanco y negro", sWidget: "Widget", sMini: "Mini reproductor en el escritorio", sMiniHint: "Aparece después de abrir la app y reproducir una canción. Arrástralo para moverlo", miniBg: "Fuera de la app", miniAlways: "Siempre", miniOff: "Desactivado", sWidgetA: "Widget en la pantalla de inicio", sWidgetAHint: "Mantén pulsado un espacio vacío de la pantalla de inicio, toca “Widgets” y elige GHMusic", wgAdd: "Añadir a la pantalla de inicio", wgOpen: "Abrir GHMusic", wgIdle: "Toca para abrir", lyTapAuto: "Toca para que la app ajuste sola el tiempo de las letras",
+    sLySyncHintA: 'Corrige solo el adelanto o retraso de la letra en todas las canciones, escuchando solo el sonido de GHMusic mientras suena. Android pide permiso (la ventana de grabar/transmitir la pantalla) una vez cada vez que se abre la app y muestra un aviso mientras mide. No se usa el micrófono, no se graba ni se envía nada, y la medición se detiene con la pantalla bloqueada.', lySyncOn: 'Midiendo ahora', lySyncIdle: 'Empieza en la próxima canción con letra', lySyncDenied: 'Sin permiso. Toca “Activar ahora” para intentarlo de nuevo.', lySyncNow: 'Activar ahora', lySyncCount: 'Canciones ajustadas', lySyncCountN: '{0} con el tiempo de la letra ajustado',
     navHome: 'Tendencias', navSearch: 'Buscar', navPlaylists: 'Playlists', navQueue: 'Cola', navOffline: 'Descargas', navLocal: 'En el equipo', navFavs: 'Favoritas',
     tHome: '<em>Tendencias</em>', tSearch: 'Bus<em>car</em>', tPlaylists: 'Play<em>lists</em>', tQueue: '<em>Cola</em>', tOffline: 'Desc<em>argas</em>', tLocal: 'En el <em>equipo</em>', tFavs: 'Favo<em>ritas</em>',
     settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
@@ -972,7 +984,7 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
 const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm' };
-const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
+const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hArtists: true, hTrend: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
   prClassic: {},
@@ -981,12 +993,14 @@ const PRESETS = {
   prBrutal: { theme: 'light', accent: '#ff3b3b', font: 'bebas', body: 'mono', corners: 'sharp', grid: 'list', bar: 'dock', h1: 'outline' },
   prMinimal: { theme: 'amoled', accent: '#ffffff', font: 'sans', body: 'inter', grid: 'compact', bar: 'mini', bg: 'plain' },
   prForest: { theme: 'forest', accent: '#a3e635', font: 'grotesk', bg: 'glow', covers: 'round' },
+  prMono: { theme: 'bw', font: 'syne', body: 'inter', h1: 'solid', bg: 'plain' },
 };
+const MONO = { bw: '#ffffff', wb: '#000000' }; // temas preto e branco: o destaque também fica sem cor
 let set = { ...SET_DEF, ...JSON.parse(localStorage.getItem('ghm-set') || '{}') };
 if (!localStorage.getItem('ghm-set')) set.lang = /^es/.test(navigator.language) ? 'es' : /^en/.test(navigator.language) ? 'en' : 'pt';
 const T = (k, ...a) => { let s = (I18N[set.lang] || I18N.pt)[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
-const LIGHT = ['light', 'sepia', 'rose'];
+const LIGHT = ['light', 'sepia', 'rose', 'wb'];
 const isLight = () => LIGHT.includes(document.documentElement.dataset.theme);
 // texto sobre a cor de destaque: preto em cores claras, branco nas escuras
 const onColor = hex => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .4 ? '#000' : '#fff'; };
@@ -996,7 +1010,7 @@ function applySettings() {
   const h = document.documentElement;
   h.dataset.theme = set.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : set.theme;
   for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1']) h.dataset[k] = set[k];
-  const hot = set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f';
+  const hot = MONO[h.dataset.theme] || (set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f');
   h.style.setProperty('--hot', hot);
   h.style.setProperty('--onhot', onColor(hot));
   h.style.setProperty('--lys', { s: .82, m: 1, l: 1.2, xl: 1.4 }[set.ly] || 1);
@@ -1008,7 +1022,7 @@ function applySettings() {
   document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = T(e.dataset.i18nPh));
   document.querySelectorAll('[data-i18n-al]').forEach(e => { e.setAttribute('aria-label', T(e.dataset.i18nAl)); e.title = T(e.dataset.i18nAl); });
 }
-const saveSet = () => { localStorage.setItem('ghm-set', JSON.stringify(set)); applySettings(); };
+const saveSet = () => { localStorage.setItem('ghm-set', JSON.stringify(set)); applySettings(); if (typeof widgetPush === 'function') widgetPush(); };
 darkMQ.addEventListener?.('change', () => set.theme === 'auto' && applySettings());
 document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = ic(e.dataset.icon));
 applySettings();
@@ -1434,7 +1448,7 @@ function favBtn(b, t, after) {
   b._paint = paint; paint();
 }
 // Coração da barra do player e da lista mostram o mesmo estado.
-function syncFavViews(t) { document.querySelectorAll('.fav, #nfav').forEach(b => b._t?.id === t.id && b._paint?.()); }
+function syncFavViews(t) { document.querySelectorAll('.fav, #nfav').forEach(b => b._t?.id === t.id && b._paint?.()); if (queue[idx]?.id === t.id) widgetPush(); }
 function playFrom(list, i) { queue = list.slice(); start(i, true); }
 
 function render(tracks, empty) {
@@ -1918,12 +1932,38 @@ async function mediaMeta(t) {
   const m = { title: t.title, artist: t.artist, album: t.album || 'GHMusic', artwork: art ? [{ src: art, sizes: '512x512', type: 'image/jpeg' }] : [] };
   if (MSP) msp('setMetadata', m);
   else if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata(m);
+  widgetPush();
 }
 function mediaState(on) {
   const st = idx < 0 ? 'none' : on ? 'playing' : 'paused';
   if (MSP) msp('setPlaybackState', { playbackState: st });
   else if ('mediaSession' in navigator) navigator.mediaSession.playbackState = st;
+  widgetPush();
 }
+// ---------- Widgets: tela inicial do Android e mini player flutuante do PC ----------
+// Os dois só recebem o estado (texto, capa, tocando/pausado) e devolvem toques nos botões; nada além disso.
+var WGN = window.Capacitor?.Plugins?.GHNative, wgLast = '', wgSeq = 0; // var: saveSet pode chamar antes desta linha
+async function widgetPush() {
+  if (!window.ghm?.mini && !WGN?.widget) return;
+  const seq = ++wgSeq, t = idx >= 0 ? queue[idx] : null, h = document.documentElement;
+  let art = t ? await artFor(t).catch(() => '') : '';
+  if (seq !== wgSeq) return; // chegou um estado mais novo enquanto a capa carregava
+  if (!/^https:\/\/|^data:image\/(jpeg|png|webp);base64,/.test(art)) art = '';
+  const st = { has: !!t, title: t?.title || '', artist: t?.artist || '', art, playing: !!t && !isPaused(), fav: !!t && isFav(t), canFav: !!t && !t.local,
+    light: isLight(), hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
+  const k = JSON.stringify(st) + set.mini; if (k === wgLast) return; wgLast = k;
+  if (window.ghm?.mini) window.ghm.mini(st, set.mini);
+  else WGN.widget(st).catch(() => {});
+}
+function wgFav() {
+  const t = queue[idx]; if (!t || t.local) return;
+  favs = isFav(t) ? favs.filter(f => f.id !== t.id) : [...favs, t]; saveFavs(); syncFavViews(t);
+  if (view === 'favs') show('favs');
+}
+const WG_CMD = { play: toggle, next, prev, fav: wgFav };
+window.ghm?.onMiniCmd?.(c => Object.hasOwn(WG_CMD, c) && WG_CMD[c]());
+const wgListen = () => nativeOn(WGN, 'widget', d => Object.hasOwn(WG_CMD, d?.action) && WG_CMD[d.action]());
+if (WGN?.widget) { setTimeout(() => { wgListen(); widgetPush(); }, 1500); document.addEventListener('visibilitychange', () => !document.hidden && wgListen()); }
 setInterval(() => {
   if (idx < 0) return;
   const d = curDur(), p = curTime();
@@ -2327,11 +2367,13 @@ function lyOffLabel() {
   const t = queue[idx], b = $('lyoff'), manual = !!t && (lyOffs[t.id] != null || (!syncOK() && lyAuto[t.id] == null)); // sem medição (celular) e sem valor vindo do PC: mostra o número puro
   const v = (lyOff >= 0 ? '+' : '') + lyOff.toFixed(1) + 's';
   b.textContent = manual ? v : T('lyAutoLbl', v);
-  b.title = manual ? T('lyBackAuto') : T('lyAutoHint');
+  b.title = manual ? (SYA && !set.lySyncA ? T('lyTapAuto') : T('lyBackAuto')) : T('lyAutoHint');
   b.classList.toggle('auto', !manual); b.classList.toggle('busy', !manual && SY.on && SY.id === t?.id);
 }
 $('lyoff').onclick = () => { // volta ao automático
-  const t = queue[idx]; if (!t || lyOffs[t.id] == null) return;
+  const t = queue[idx]; if (!t) return;
+  if (SYA && !set.lySyncA && lyOffs[t.id] == null) return openSettingsAt('set-lysync'); // celular sem a medição ligada: leva direto à opção
+  if (lyOffs[t.id] == null) return;
   delete lyOffs[t.id]; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs));
   lyOff = lyOffFor(t); lyOffLabel(); SY.done.delete(t.id);
 };
@@ -3176,11 +3218,23 @@ function renderSettings() {
   };
   const sw = (on, fn) => { const b = el('button', 'sw'); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.onclick = () => { fn(b.getAttribute('aria-checked') !== 'true'); renderSettings(); }; return b; };
   const homeAgain = () => view === 'home' && show('home');
+  // Letras primeiro: é o que mais se procura (inclui padronizar o adiantamento/atraso de todas as letras)
+  h3('sLyrics');
+  if (window.ghm) row('sLySync', sw(set.lySync, on => { set.lySync = on; saveSet(); if (!on) syncStop(); }), 'sLySyncHint').id = 'set-lysync';
+  if (SYA) { // celular: a medição vale para todas as músicas enquanto estiver ligada
+    const r = row('sLySync', sw(set.lySyncA, on => { set.lySyncA = on; saveSet(); if (on) syncStart(true); else syncStop(true); }), 'sLySyncHintA'); r.id = 'set-lysync';
+    r.querySelector('span').append(el('small', null, set.lySyncA ? T(SY.on ? 'lySyncOn' : SY.err ? 'lySyncDenied' : 'lySyncIdle') : ''));
+    if (set.lySyncA && !SY.on) { const b = el('button', 'btn'); b.innerHTML = ic('refresh'); b.append(T('lySyncNow')); b.onclick = () => syncStart(true); row('lySyncNow', b); }
+  }
+  if (window.ghm || SYA) row('lySyncCount', el('span', 'help', T('lySyncCountN', Object.keys(lyAuto).length)));
+  row('sLyOn', sw(set.lyrics, on => { set.lyrics = on; saveSet(); applyLyOn(); }), 'sLyOnHint');
+  row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
   h3('sAppearance');
   const pr = el('div', 'djchips');
   for (const k of Object.keys(PRESETS)) { const b = el('button', null, T(k)); b.onclick = () => { Object.assign(set, LOOK_DEF, PRESETS[k]); saveSet(); coverLook(); renderSettings(); }; pr.append(b); }
   row('sPresets', pr, 'sPresetsHint');
-  row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['amoled', 'thAmoled'], ['midnight', 'thMidnight'], ['forest', 'thForest'], ['sepia', 'thSepia'], ['rose', 'thRose'], ['auto', 'thAuto']]));
+  row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['amoled', 'thAmoled'], ['midnight', 'thMidnight'], ['forest', 'thForest'], ['sepia', 'thSepia'], ['rose', 'thRose'], ['bw', 'thBW'], ['wb', 'thWB'], ['auto', 'thAuto']]));
+  if (MONO[document.documentElement.dataset.theme]) body.lastChild.querySelector('span').append(el('small', null, T('thMonoHint')));
   const sws = el('div', 'swatches');
   for (const c of ACCENTS) { const b = el('button'); b.style.background = c; b.setAttribute('aria-pressed', set.accent === c); b.setAttribute('aria-label', c); b.onclick = () => { set.accent = c; saveSet(); renderSettings(); }; sws.append(b); }
   const cov = el('button', 'cov'); cov.setAttribute('aria-pressed', set.accent === 'cover'); cov.setAttribute('aria-label', T('accCover')); cov.title = T('accCover');
@@ -3208,20 +3262,18 @@ function renderSettings() {
   row('sHomeTrend', sw(set.hTrend, on => { set.hTrend = on; saveSet(); homeAgain(); }));
   h3('sNotes');
   row('sNoteMile', sw(set.noteMile, on => { set.noteMile = on; saveSet(); }), 'sNoteMileHint');
+  if (window.ghm) { h3('sWidget'); row('sMini', seg('mini', [['bg', 'miniBg'], ['always', 'miniAlways'], ['off', 'miniOff']], () => { wgLast = ''; widgetPush(); }), 'sMiniHint'); }
+  else if (GHN) {
+    h3('sWidget');
+    const wb = el('button', 'btn'); wb.innerHTML = ic('plus'); wb.append(T('wgAdd'));
+    wb.onclick = async () => { let ok = false; try { ok = (await GHN.widgetPin()).ok; } catch {} if (!ok) toast(T('sWidgetAHint')); };
+    row('sWidgetA', wb, 'sWidgetAHint');
+  }
   h3('sMotion');
   row('sMotion', seg('anim', [['full', 'anFull'], ['reduced', 'anRed'], ['off', 'anOff']]), 'sMotionHint');
   h3('sPlayback');
   const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
   row('sVolume', vol);
-  row('sLyOn', sw(set.lyrics, on => { set.lyrics = on; saveSet(); applyLyOn(); }), 'sLyOnHint');
-  if (window.ghm) row('sLySync', sw(set.lySync, on => { set.lySync = on; saveSet(); if (!on) syncStop(); }), 'sLySyncHint');
-  if (SYA) { // celular: a medição vale para todas as músicas enquanto estiver ligada
-    const r = row('sLySync', sw(set.lySyncA, on => { set.lySyncA = on; saveSet(); if (on) syncStart(true); else syncStop(true); }), 'sLySyncHintA');
-    r.querySelector('span').append(el('small', null, set.lySyncA ? T(SY.on ? 'lySyncOn' : SY.err ? 'lySyncDenied' : 'lySyncIdle') : ''));
-    if (set.lySyncA && !SY.on) { const b = el('button', 'btn'); b.innerHTML = ic('refresh'); b.append(T('lySyncNow')); b.onclick = () => syncStart(true); row('lySyncNow', b); }
-  }
-  if (window.ghm || SYA) row('lySyncCount', el('span', 'help', T('lySyncCountN', Object.keys(lyAuto).length)));
-  row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
   row('sVideo', sw(!$('ytbox').classList.contains('off'), on => setVid(on)));
   const fb = el('button', 'btn'); fb.innerHTML = ic('key') + T('configure'); fb.onclick = () => { $('settings').close(); openFull(); };
   row('sFull', fb, ytKey ? 'sFullOn' : 'sFullOff');
@@ -3259,6 +3311,7 @@ function renderSettings() {
   const vr = row('updCheck', ub); vr.querySelector('span').textContent = 'GHMusic'; vr.querySelector('span').append(el('small', null, T('sVersion', APP_VERSION)));
 }
 $('setbtn').onclick = () => { renderSettings(); $('settings').showModal(); };
+function openSettingsAt(id) { renderSettings(); $('settings').showModal(); const r = $(id); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1800); } }
 
 // ---------- Sincronização por código ----------
 // GHM2: JSON compacto em base64 com IDs (favoritas, playlists com nome e músicas, chave). Os dados vêm de novo das fontes.
@@ -3359,7 +3412,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.6.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.7.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

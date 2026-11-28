@@ -1,0 +1,6 @@
+// Ponte mínima do mini player: recebe o estado e manda só os comandos da lista (conferidos de novo no main.js).
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('mini', {
+  onState: fn => ipcRenderer.on('miniState', (_e, s) => fn(s)),
+  cmd: c => ipcRenderer.send('miniCmd', String(c)),
+});

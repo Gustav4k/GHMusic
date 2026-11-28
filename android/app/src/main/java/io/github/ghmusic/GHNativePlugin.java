@@ -41,7 +41,32 @@ public class GHNativePlugin extends Plugin {
     // Só aceita APKs publicados no repositório do GHMusic.
     private static final String UPDATE_PREFIX = "https://github.com/Gustav4k/GHMusic/releases/download/";
     @Override
-    public void load() { instance = this; }
+    public void load() { instance = this; MusicWidget.render(getContext()); } // app aberto: botões do widget controlam a música
+
+
+    // Widget da tela inicial: a página manda o que está tocando (só texto e a capa; nada é executado).
+    @PluginMethod
+    public void widget(PluginCall call) {
+        String art = call.getString("art", "");
+        if (art == null || !(art.startsWith("https://") || art.startsWith("data:image/"))) art = "";
+        MusicWidget.save(getContext(), clip(call.getString("title", ""), 300), clip(call.getString("artist", ""), 300),
+            Boolean.TRUE.equals(call.getBoolean("playing", false)), Boolean.TRUE.equals(call.getBoolean("has", false)),
+            clip(call.getString("idle", ""), 80), art);
+        call.resolve();
+    }
+    private static String clip(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
+    // Pede ao launcher para colocar o widget na tela inicial (o Android mostra a confirmação).
+    @PluginMethod
+    public void widgetPin(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+            if (m.isRequestPinAppWidgetSupported())
+                ok = m.requestPinAppWidget(new android.content.ComponentName(getContext(), MusicWidget.class), null, null);
+        }
+        JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o);
+    }
+    void widgetCmd(String c) { JSObject o = new JSObject(); o.put("action", c); notifyListeners("widget", o); }
 
     // Baixa o APK novo e instala por cima. No Android 12+ a atualização do próprio app não pede confirmação
     // (só a permissão "instalar apps desconhecidos" na primeira vez).
@@ -151,6 +176,8 @@ public class GHNativePlugin extends Plugin {
         if (tts != null) tts.shutdown();
         tts = null;
         getContext().stopService(new Intent(getContext(), SyncCaptureService.class));
+        if (instance == this) instance = null;
+        MusicWidget.render(getContext()); // app fechado: os botões do widget passam a abrir o app
     }
 
     // ---------- Sincronia automática da letra ----------
