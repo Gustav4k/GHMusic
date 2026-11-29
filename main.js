@@ -252,6 +252,7 @@ function setupMini(win) {
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
     title: str(s?.title, 300), artist: str(s?.artist, 300), idle: str(s?.idle, 80), open: str(s?.open, 80),
     hot: /^#[0-9a-f]{6}$/i.test(s?.hot || '') ? s.hot : '#ff5a1f',
+    anim: ['full', 'reduced', 'off'].includes(s?.anim) ? s.anim : 'full',
     art: typeof s?.art === 'string' && s.art.length < 400000 && /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(s.art) ? s.art : '',
   });
   function startPos() {

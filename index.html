@@ -85,7 +85,7 @@
   /* ---------- Animações extras: só movimento e transparência (a placa de vídeo faz, 60 fps) ---------- */
   /* Entrada das telas: os itens entram um depois do outro (--i vem da lista) */
   [data-pfx=fade] { --pfx:pfFade; } [data-pfx=rise] { --pfx:pfRise; } [data-pfx=zoom] { --pfx:pfZoom; } [data-pfx=slide] { --pfx:pfSlide; } [data-pfx=blur] { --pfx:pfBlur; }
-  [data-anim=full] main.enter :is(#head, #top, #list, #below) > * { animation:var(--pfx, none) .45s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 24ms); }
+  [data-anim=full] main.enter :is(#top, #list, #below) > *, [data-anim=full] main.enter #head > .bar { animation:var(--pfx, none) .45s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 24ms); }
   @keyframes pfFade { from { opacity:0; } }
   @keyframes pfRise { from { opacity:0; transform:translateY(22px); } }
   @keyframes pfZoom { from { opacity:0; transform:scale(.94); } }
@@ -118,7 +118,63 @@
   .eqbars i:nth-child(3) { animation-duration:1.1s !important; animation-delay:-.6s !important; }
   .eqbars i:nth-child(4) { animation-duration:.8s !important; animation-delay:-.15s !important; }
   @keyframes eq { from { transform:scaleY(.25); } to { transform:scaleY(1); } }
-  @media (prefers-reduced-motion:reduce) { main.enter :is(#head, #top, #list, #below) > *, .lyl.on, .npcover, .eqbars i { animation:none !important; } }
+  /* ---------- Mais animações (1.8.8): texto, abas, botões, janelas. Só movimento e transparência (60 fps) ---------- */
+  /* título de cada aba entra subindo e saindo do desfoque */
+  [data-anim=full] main.enter :is(#title, .plhead h1, .pagesec, .hsec h3) { animation:tIn .6s cubic-bezier(.2,.8,.2,1) both; }
+  [data-anim=full] main.enter :is(.plhead .kicker, .plhead .meta) { animation:tIn .6s .12s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes tIn { from { opacity:0; transform:translateY(.35em); filter:blur(8px); } }
+  /* Home: cada bloco entra depois do anterior */
+  [data-anim=full] main.enter .home > * { animation:pfRise .55s cubic-bezier(.2,.8,.2,1) both; }
+  [data-anim=full] main.enter .home > :nth-child(2) { animation-delay:.07s; } [data-anim=full] main.enter .home > :nth-child(3) { animation-delay:.14s; }
+  [data-anim=full] main.enter .home > :nth-child(4) { animation-delay:.21s; } [data-anim=full] main.enter .home > :nth-child(n+5) { animation-delay:.28s; }
+  /* abas: o sublinhado desliza para a aba nova */
+  [data-anim=full] nav button { position:relative; transition:color .25s; }
+  [data-anim=full] nav button[aria-current=true] { border-color:transparent; }
+  [data-anim=full] nav button::after { content:''; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--hot); transform:scaleX(0); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  [data-anim=full] nav button[aria-current=true]::after { transform:scaleX(1); }
+  /* toque nos botões e nos cartões */
+  [data-anim=full] :is(.btn, .bigplay, .achip, .mini, .seg button, .djchips button, .addkey, .chips2 button) { transition:transform .18s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s, border-color .2s, box-shadow .2s; }
+  [data-anim=full] :is(.btn, .ib, .bigplay, .playbtn, .achip, .mini, .seg button, .djchips button, .addkey, .chips2 button):active { transform:scale(.93); }
+  @media (hover:hover) { [data-anim=full] :is(.mini, .achip):hover { transform:translateY(-3px); } [data-anim=full] .bigplay:hover { transform:scale(1.07); } }
+  /* coração pula ao favoritar */
+  [data-anim=full] :is(.fav, #nfav)[aria-pressed=true] .ic { animation:heartPop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes heartPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
+  /* janelas e painéis abrindo */
+  [data-anim=full] dialog[open] { animation:dlgIn .32s cubic-bezier(.2,.9,.2,1); }
+  [data-anim=full] dialog[open]::backdrop { animation:fadeIn .3s ease-out; }
+  [data-anim=full] dialog.opening .set { animation:pfRise .4s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(min(var(--i, 0), 14) * 22ms); }
+  [data-anim=full] :is(#djp, #notep):not([hidden]) { animation:panelIn .3s cubic-bezier(.2,.9,.2,1); }
+  [data-anim=full] #notep:not([hidden]) .note { animation:pfRise .4s cubic-bezier(.2,.8,.2,1) both; }
+  [data-anim=full] #notep:not([hidden]) .note:nth-child(2) { animation-delay:.05s; } [data-anim=full] #notep:not([hidden]) .note:nth-child(n+3) { animation-delay:.1s; }
+  @keyframes dlgIn { from { opacity:0; transform:translateY(18px) scale(.96); } }
+  @keyframes panelIn { from { opacity:0; transform:translateY(12px) scale(.97); } }
+  @keyframes fadeIn { from { opacity:0; } }
+  /* troca de música: nome, artista e capa entram de novo */
+  [data-anim=full] .swap { animation:swapIn .45s cubic-bezier(.2,.8,.2,1); }
+  [data-anim=full] img.swap { animation:fadeIn .5s ease-out; }
+  @keyframes swapIn { from { opacity:0; transform:translateY(8px); filter:blur(4px); } }
+  /* tela da música abrindo: o texto chega um pouco depois do painel */
+  [data-anim=full] #np.open :is(.nphead > div, .npfoot) { animation:swapIn .55s .18s cubic-bezier(.2,.8,.2,1) both; }
+  /* ---------- Playlists ---------- */
+  /* biblioteca: capas giram um pouco em 3D ao passar o mouse */
+  @media (hover:hover) { [data-anim=full] .plcard .art { transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+    [data-anim=full] .plcard .art:hover { transform:perspective(700px) rotateY(-8deg) rotateX(4deg) translateY(-4px); box-shadow:0 18px 40px #0007; } }
+  /* página da playlist/álbum/artista: capa chega girando, botão de tocar dá um pulso */
+  [data-anim=full] main.enter .plhead .art { animation:plArt .7s cubic-bezier(.2,1.2,.3,1) both; }
+  [data-anim=full] main.enter .plhead .bigplay { animation:plPlay .9s .35s cubic-bezier(.2,1.4,.4,1) both; }
+  [data-anim=full] main.enter .plhead .plbtns > :not(.bigplay) { animation:pfRise .5s .25s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes plArt { from { opacity:0; transform:perspective(800px) rotateY(-28deg) scale(.86); } }
+  @keyframes plPlay { 0% { opacity:0; transform:scale(.4); } 60% { opacity:1; transform:scale(1.12); box-shadow:0 0 0 14px color-mix(in srgb,var(--hot) 25%,transparent); } 100% { transform:scale(1); } }
+  /* músicas da lista: deslizam um pouco ao passar o mouse; a que toca ganha uma barrinha */
+  [data-anim=full] .row { transition:background-color .2s, transform .2s cubic-bezier(.2,.8,.2,1); }
+  @media (hover:hover) { [data-anim=full] .row:not(.rhead):hover { transform:translateX(4px); } }
+  [data-anim=full] .row.on:not(.swiping)::before { content:''; position:absolute; left:0; top:22%; bottom:22%; width:3px; border-radius:3px; background:var(--hot); animation:barIn .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes barIn { from { transform:scaleY(0); } }
+  /* menu "adicionar à playlist": opções entram uma a uma */
+  [data-anim=full] #addto[open] #addtolist > * { animation:pfRise .35s cubic-bezier(.2,.8,.2,1) both; }
+  [data-anim=full] #addto[open] #addtolist > :nth-child(2) { animation-delay:.04s; } [data-anim=full] #addto[open] #addtolist > :nth-child(3) { animation-delay:.08s; } [data-anim=full] #addto[open] #addtolist > :nth-child(n+4) { animation-delay:.12s; }
+  @media (prefers-reduced-motion:reduce) { .plhead .art, .plhead .bigplay, .plhead .plbtns > *, .row.on::before, #addtolist > * { animation:none !important; } }
+  @media (prefers-reduced-motion:reduce) { main.enter :is(#head, #top, #list, #below) > *, main.enter :is(#title, .plhead h1, .pagesec, .hsec h3, .home > *), .lyl.on, .npcover, .eqbars i, .swap, dialog[open], dialog .set, #djp, #notep, .note, #np :is(.nphead > div, .npfoot) { animation:none !important; } }
   [data-anim=off] *, [data-anim=off] *::before, [data-anim=off] *::after { animation:none !important; transition:none !important; }
   * { box-sizing:border-box; margin:0; }
   html { -webkit-text-size-adjust:100%; }
@@ -530,7 +586,7 @@
   .hsec h3 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font:400 30px/1 var(--serif); letter-spacing:-.02em; margin-bottom:16px; }
   .hsec h3 button { font:700 12px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); white-space:nowrap; }
   .hsec h3 button:hover { color:var(--hot); }
-  .hscroll { display:grid; grid-auto-flow:column; grid-auto-columns:156px; gap:18px; overflow-x:auto; padding-bottom:10px; scrollbar-width:thin; }
+  .hscroll { display:grid; grid-auto-flow:column; grid-auto-columns:156px; gap:18px; overflow-x:auto; padding:6px 0 10px; margin-top:-6px; scrollbar-width:thin; } /* folga em cima: o cartão sobe no toque/mouse sem ser cortado */
   .mini { text-align:left; min-width:0; }
   .mini .art { border-radius:8px; }
   .mini .t { font-size:14px; -webkit-line-clamp:1; margin-top:8px; }
@@ -1097,7 +1153,7 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
-const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm', pfx: 'none', lyfx: 'fill', cfx: 'still', eq: 'off' };
+const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm', pfx: 'rise', lyfx: 'fill', cfx: 'breathe', eq: 'on' };
 const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
@@ -1132,6 +1188,8 @@ let set = { ...SET_DEF, ...savedSet };
 // Quem já usava o app continua com o idioma que tinha.
 if (!localStorage.getItem('ghm-set')) { set.lang = navLang(); set.langAuto = true; } else if (!('langAuto' in savedSet)) set.langAuto = false;
 if (!LANGS.includes(set.lang)) set.lang = 'en';
+// 1.8.8: animações mais completas vêm ligadas uma vez (dá para desligar em Configurações → Animações)
+if ((set.animV || 0) < 2) { if (set.pfx === 'none') set.pfx = 'rise'; if (set.cfx === 'still') set.cfx = 'breathe'; if (set.eq === 'off') set.eq = 'on'; set.animV = 2; if (localStorage.getItem('ghm-set')) localStorage.setItem('ghm-set', JSON.stringify(set)); }
 const I18N_AUTO = {}; // idioma -> { textos traduzidos automaticamente }
 try { const c = JSON.parse(localStorage.getItem('ghm-i18n-' + set.lang) || 'null'); if (c?.d) I18N_AUTO[set.lang] = c.d; } catch {}
 const T = (k, ...a) => { let s = I18N[set.lang]?.[k] ?? I18N_AUTO[set.lang]?.[k] ?? I18N.en[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
@@ -1665,7 +1723,7 @@ function openAddTo(t, inPl) {
   $('addtolist').replaceChildren(...items);
   $('addto').showModal();
 }
-function toast(msg) { const a = $('nartist'), old = a.textContent; a.textContent = '✓ ' + msg; setTimeout(() => { if (a.textContent === '✓ ' + msg) a.textContent = queue[idx]?.artist || old; }, 2200); }
+function toast(msg) { const a = $('nartist'), old = a.textContent; a.textContent = '✓ ' + msg; swapAnim(a); setTimeout(() => { if (a.textContent === '✓ ' + msg) a.textContent = queue[idx]?.artist || old; }, 2200); }
 
 // ---------- Telas ----------
 async function load(path, emptyKey) {
@@ -1782,8 +1840,8 @@ function showLibrary() {
   shown = [];
   const list = $('list'); list.className = 'grid';
   if (!playlists.length) { list.innerHTML = `<p class="msg">${T('libEmpty')}</p>`; return; }
-  list.replaceChildren(...playlists.map(p => {
-    const card = el('div', 'card'); card.setAttribute('role', 'listitem');
+  list.replaceChildren(...playlists.map((p, i) => {
+    const card = el('div', 'card plcard'); card.setAttribute('role', 'listitem'); if (i < 20) card.style.setProperty('--i', i);
     card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><div class="num"><span></span></div><div class="t"></div><div class="a"></div>`;
     const art = card.querySelector('.art');
     fillArt(art, p);
@@ -1948,8 +2006,11 @@ async function playAudio(t, note) {
   lySynced();
 }
 
+// refaz a animação de entrada de um elemento (troca de música, avisos)
+function swapAnim(...els) { for (const e of els) { if (!e) continue; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); } }
 function paintNow() {
   const t = queue[idx]; if (!t) return;
+  if ($('ntitle').textContent !== t.title) swapAnim($('ntitle'), $('nartist'), $('ncover'), $('nptitle'), $('npartist'));
   $('ntitle').textContent = t.title;
   const cv = coverOf(t);
   $('ncover').src = cv; $('ncover').style.visibility = cv ? '' : 'hidden';
@@ -2110,7 +2171,7 @@ async function widgetPush() {
   if (seq !== wgSeq) return; // chegou um estado mais novo enquanto a capa carregava
   if (!/^https:\/\/|^data:image\/(jpeg|png|webp);base64,/.test(art)) art = '';
   const st = { has: !!t, title: t?.title || '', artist: t?.artist || '', art, playing: !!t && !isPaused(), want: !!t && wantPlay, fav: !!t && isFav(t), canFav: !!t && !t.local,
-    light: isLight(), hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
+    light: isLight(), anim: set.anim, hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
   const k = JSON.stringify(st) + set.mini; if (k === wgLast) return; wgLast = k;
   if (window.ghm?.mini) window.ghm.mini(st, set.mini);
   else WGN.widget(st).catch(() => {});
@@ -3705,7 +3766,8 @@ function renderSettings() {
   $('sett').textContent = T('settings');
   const body = $('setbody'); body.replaceChildren();
   const h3 = k => body.append(el('h3', null, T(k)));
-  const row = (k, ctrl, hint) => { const r = el('div', 'set'), s = el('span', null, T(k)); if (hint) s.append(el('small', null, T(hint))); r.append(s, ctrl); body.append(r); return r; };
+  let rowN = 0;
+  const row = (k, ctrl, hint) => { const r = el('div', 'set'), s = el('span', null, T(k)); r.style.setProperty('--i', rowN++); if (hint) s.append(el('small', null, T(hint))); r.append(s, ctrl); body.append(r); return r; };
   const seg = (key, opts, after) => {
     const s = el('div', 'seg');
     for (const [v, k, ff] of opts) { const b = el('button', null, T(k)); if (ff) b.style.fontFamily = ff; b.setAttribute('aria-pressed', set[key] === v); b.onclick = () => { set[key] = v; saveSet(); after?.(); renderSettings(); }; s.append(b); }
@@ -3821,7 +3883,8 @@ function renderSettings() {
   row('sAutoUpd', sw(set.autoUpd, on => { set.autoUpd = on; saveSet(); }), 'sAutoUpdHint');
   const vr = row('updCheck', ub); vr.querySelector('span').textContent = 'GHMusic'; vr.querySelector('span').append(el('small', null, T('sVersion', APP_VERSION)));
 }
-$('setbtn').onclick = () => { renderSettings(); $('settings').showModal(); };
+const dlgOpening = d => { d.classList.add('opening'); setTimeout(() => d.classList.remove('opening'), 900); };
+$('setbtn').onclick = () => { renderSettings(); dlgOpening($('settings')); $('settings').showModal(); };
 function openSettingsAt(id) { renderSettings(); $('settings').showModal(); const r = $(id); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1800); } }
 
 // ---------- Sincronização por código ----------
@@ -3928,7 +3991,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.7', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.8', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

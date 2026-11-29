@@ -35,7 +35,18 @@
   #x:hover { color:var(--fg); background:var(--line); }
   #x .ic { width:10px; height:10px; stroke-width:3; }
   :focus-visible { outline:2px solid var(--hot); outline-offset:2px; }
-  @media (prefers-reduced-motion:reduce) { #bar { transition:none; } }
+  /* animações (seguem a opção do app): troca de música, toque nos botões, play pulsando */
+  [data-anim=full] .swap { animation:swapIn .45s cubic-bezier(.2,.8,.2,1); }
+  [data-anim=full] #img.swap { animation:fadeIn .5s ease-out; }
+  @keyframes swapIn { from { opacity:0; transform:translateY(6px); filter:blur(3px); } }
+  @keyframes fadeIn { from { opacity:0; } }
+  [data-anim=full] button { transition:transform .15s cubic-bezier(.2,.8,.2,1), background-color .2s, opacity .2s; }
+  [data-anim=full] button:active { transform:scale(.88); }
+  [data-anim=full] #play:hover { transform:scale(1.08); }
+  [data-anim=full] #fav[aria-pressed=true] .ic { animation:heartPop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes heartPop { 0% { transform:scale(.6); } 60% { transform:scale(1.25); } 100% { transform:scale(1); } }
+  [data-anim=off] * { animation:none !important; transition:none !important; }
+  @media (prefers-reduced-motion:reduce) { #bar, .swap, button, .ic { transition:none; animation:none !important; } }
 </style>
 </head>
 <body>

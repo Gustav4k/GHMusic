@@ -30,6 +30,8 @@ const dragEnd = () => { if (drag?.moved) window.mini.moved(); drag = null; docum
 bar.addEventListener('pointerup', dragEnd); bar.addEventListener('pointercancel', dragEnd);
 window.mini.onState(s => {
   document.documentElement.classList.toggle('light', !!s.light);
+  document.documentElement.dataset.anim = s.anim || 'full';
+  if ($('t').textContent !== (s.title || 'GHMusic')) for (const e of [$('t'), $('a'), $('img')]) { e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); } // música nova
   document.documentElement.style.setProperty('--hot', s.hot);
   $('t').textContent = s.title || 'GHMusic';
   $('a').textContent = s.artist || '';
