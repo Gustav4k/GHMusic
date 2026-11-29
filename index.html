@@ -2706,14 +2706,14 @@ async function trApply(to, auto) {
 }
 // useAI: o usuário escolheu "com IA" (entende gírias); sem isso, o Google Tradutor
 async function translateLyrics(t, lines, src, to, useAI) {
-  const key = `tr3:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
+  const key = `tr4:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
   if (saved?.map) return { map: new Map(saved.map), by: saved.by };
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = aiName();
   if (useAI && djKey && canFetch()) { try { out = await trClaude(uniq, src, to); } catch (e) { if (e?.auth) toast(T('djKeyErr', aiName())); } }
   // Grátis: Google Tradutor público (sem chave, sem limite apertado); a MyMemory (5 mil letras por dia) fica de reserva
-  if (!out) try { out = await trGoogle(uniq, to); by = 'Google'; } catch {} // idioma detectado linha a linha: letras misturam idiomas
-  if (!out) { out = await trFree(uniq, src, to); by = 'MyMemory'; }
+  if (!out) try { out = await trGoogle(uniq, to, 'auto', false, 1, src); by = 'Google'; } catch {} // idioma detectado linha a linha: letras misturam idiomas
+  if (!out) { out = await trFree(uniq, '', to); by = 'MyMemory'; } // idioma detectado: letras misturam idiomas
   const map = new Map(uniq.map((s, i) => [s, String(out[i] || '').slice(0, 500)]));
   idb.kvPut(key, { map: [...map], by }).catch(() => {});
   return { map, by };
@@ -2744,15 +2744,17 @@ async function fetchT(url, opt = {}, ms = 15000) {
   try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(tm); }
 }
 // Só o texto da letra vai e volta; a resposta é lida como dados (JSON) e mostrada como texto, nunca como HTML.
-async function trGoogle(lines, to, from = 'auto', raw = false, par = 1) {
+async function trGoogle(lines, to, from = 'auto', raw = false, par = 1, hint = '') {
+  const detected = []; // idioma que o Google achou em cada linha (só com from = auto)
   // Cada linha vai como um "q" separado e volta uma tradução por linha, na mesma ordem (sem depender de quebrar o texto).
-  const ask = async c => {
+  const ask = async (c, at) => {
     const qs = new URLSearchParams({ client: 'dict-chrome-ex', sl: from, tl: GT_CODE[to] || to }); for (const l of c) qs.append('q', l);
     const r = await fetchT(`https://clients5.google.com/translate_a/t?${qs}`); // GET: o Android recusa o POST (429)
     if (!r.ok) throw new Error(r.status === 429 ? 'quota' : 'tr');
     const j = await r.json();
     const parts = (Array.isArray(j) ? j : []).map(p => typeof p === 'string' ? p : typeof p?.[0] === 'string' ? p[0] : '');
     if (parts.length !== c.length) throw new Error('count');
+    j.forEach((p, k) => { detected[at + k] = Array.isArray(p) ? p[1] : ''; });
     return raw ? parts : parts.map(unent).map(x => x.trim());
   };
   const chunks = []; let cur = [], size = 0;
@@ -2760,8 +2762,17 @@ async function trGoogle(lines, to, from = 'auto', raw = false, par = 1) {
   for (let l of lines) { l = l.slice(0, 300); if (cur.length && (size + enc(l) > 3500 || cur.length >= 60)) { chunks.push(cur); cur = []; size = 0; } cur.push(l); size += enc(l); }
   if (cur.length) chunks.push(cur);
   const res = new Array(chunks.length); let next = 0; // par: quantos pedidos ao mesmo tempo (letras: 1; textos do app: 4)
-  await Promise.all(Array.from({ length: Math.min(par, chunks.length) }, async () => { while (next < chunks.length) { const i = next++; res[i] = await ask(chunks[i]); } }));
-  return res.flat();
+  await Promise.all(Array.from({ length: Math.min(par, chunks.length) }, async () => { while (next < chunks.length) { const i = next++; res[i] = await ask(chunks[i], chunks.slice(0, i).reduce((n, c) => n + c.length, 0)); } }));
+  const out = res.flat();
+  // hint = idioma da música. Linhas curtas ("Vi", "Go!", "no cap") sozinhas enganam a detecção; se o Google achou outro idioma
+  // e a linha está na mesma escrita da música, traduz de novo dizendo o idioma. Linhas longas ou de outra escrita
+  // (verso em árabe numa música em francês) ficam com a detecção da própria linha.
+  if (hint && from === 'auto' && !raw) {
+    const latin = l => !/[^\p{Script=Latin}\P{L}]/u.test(l), NONLAT = ['ja', 'el', 'ru', 'ko', 'zh', 'ar', 'he', 'hi', 'th'];
+    const redo = lines.map((l, i) => i).filter(i => detected[i] && detected[i] !== hint && lines[i].split(/\s+/).length <= 4 && latin(lines[i]) === !NONLAT.includes(hint));
+    if (redo.length) try { (await trGoogle(redo.map(i => lines[i]), to, hint)).forEach((x, k) => { if (x) out[redo[k]] = x; }); } catch {}
+  }
+  return out;
 }
 // Nome de cada idioma escrito nele mesmo (Русский, 日本語…)
 const langOwn = c => { try { const n = new Intl.DisplayNames([LOCALE[c] || c], { type: 'language' }).of(c); return n[0].toLocaleUpperCase(c) + n.slice(1); } catch { return c; } };
@@ -4299,7 +4310,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.12', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.13', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
