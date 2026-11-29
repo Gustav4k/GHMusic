@@ -2706,7 +2706,7 @@ async function trApply(to, auto) {
 }
 // useAI: o usuário escolheu "com IA" (entende gírias); sem isso, o Google Tradutor
 async function translateLyrics(t, lines, src, to, useAI) {
-  const key = `tr4:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
+  const key = `tr5:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
   if (saved?.map) return { map: new Map(saved.map), by: saved.by };
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = aiName();
@@ -2726,17 +2726,17 @@ async function trClaude(lines, src, to) {
   const tgt = langEn(to);
   const o = await aiJSON(`You are a professional song-lyrics translator. Translate every input line into ${tgt}.
 Rules:
-- Return {"lines":[...]} with EXACTLY ${lines.length} strings, in the same order: output i translates input i. Never merge, split, skip or reorder lines.
-- The song may MIX languages (for example French verses with Arabic lines). Translate each line from whatever language it is in. Lines in Arabic letters or transliterated Arabic/Spanish/etc. are translated too, by meaning.
+- Return {"lines":[{"lang":"...","text":"..."}, ...]} with EXACTLY ${lines.length} items, in the same order: item i is input line i. Never merge, split, skip or reorder lines.
+- FIRST identify the language of EACH line on its own ("lang": ISO code such as fr, ar, en, es; transliterated Arabic written in Latin letters is "ar"), then translate that line from that language. Songs often MIX languages (French verses with Arabic lines, English with Spanish), so never assume one language for the whole song. Use the other lines only as context for the meaning.
 - Translate by MEANING, never word for word. Slang, idioms and street talk become the equivalent natural slang a ${tgt} speaker really uses${to === 'pt' ? ' (Brazilian Portuguese as Brazilians actually talk)' : ''}.
 - Never leave words of the original language in the translation, except names, brands and vocal sounds (oh, yeah, la la). Do not invent verbs from foreign words.
 ${to === 'pt' ? `- Examples: "I ghost" -> "eu sumo" / "dou um perdido"; "You donut" -> "Seu bobão"; "no cap" -> "sem mentira"; "she ride with me" -> "ela fecha comigo"; "Check your nose, fam" -> "Olha esse nariz, mano"; "Il dit qu'il a beaucoup changé" -> "Ele diz que mudou muito".\n` : ''}- Keep the tone (romantic, aggressive, funny, explicit) without censoring. Read the whole song first so each line fits the story.
 - Output only the translated text of each line: no notes, quotes, numbering or explanations.`,
-    JSON.stringify({ song_language: src ? 'mostly ' + langEn(src) + ' (some lines may be in other languages)' : 'detect per line', target: tgt, lines }),
-    { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }, 16000,
+    JSON.stringify({ target: tgt, lines }), // sem "idioma da música": cada linha é reconhecida sozinha
+    { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['lang', 'text'], properties: { lang: { type: 'string' }, text: { type: 'string' } } } } } }, 16000,
     { temp: .2, model: (set.aiModel || '').trim() ? '' : TR_MODEL[aiProv()] || '' });
   if (!Array.isArray(o.lines) || o.lines.length !== lines.length) throw new Error('count');
-  return o.lines.map(String);
+  return o.lines.map(x => String(x?.text ?? x ?? ''));
 }
 // Pedido com tempo limite: um serviço lento nunca deixa a tradução presa em "Traduzindo…"
 async function fetchT(url, opt = {}, ms = 15000) {
@@ -4310,7 +4310,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.13', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.14', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
