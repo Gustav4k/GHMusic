@@ -2647,7 +2647,7 @@ function lyDetect(lines) {
   const share = re => (txt.match(re) || []).length / letters;
   if (share(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu) > .08) return 'ja';
   for (const [k, re] of [['el', /\p{Script=Greek}/gu], ['ru', /\p{Script=Cyrillic}/gu], ['ko', /\p{Script=Hangul}/gu], ['zh', /\p{Script=Han}/gu], ['ar', /\p{Script=Arabic}/gu], ['he', /\p{Script=Hebrew}/gu], ['hi', /\p{Script=Devanagari}/gu], ['th', /\p{Script=Thai}/gu]])
-    if (share(re) > .3) return k;
+    if (share(re) > .5) return k;
   const words = txt.toLowerCase().match(/[\p{L}']+/gu) || [];
   const sc = Object.fromEntries(Object.keys(LY_SETS).map(k => [k, words.filter(w => LY_SETS[k].has(w)).length]));
   sc.pt += Math.min(20, (txt.match(/[ãõ]/g) || []).length * 2); sc.es += Math.min(20, (txt.match(/[ñ¿¡]/g) || []).length * 2); sc.de += Math.min(20, (txt.match(/[ßäöü]/g) || []).length);
@@ -2706,13 +2706,13 @@ async function trApply(to, auto) {
 }
 // useAI: o usuário escolheu "com IA" (entende gírias); sem isso, o Google Tradutor
 async function translateLyrics(t, lines, src, to, useAI) {
-  const key = `tr2:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
+  const key = `tr3:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
   if (saved?.map) return { map: new Map(saved.map), by: saved.by };
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = aiName();
   if (useAI && djKey && canFetch()) { try { out = await trClaude(uniq, src, to); } catch (e) { if (e?.auth) toast(T('djKeyErr', aiName())); } }
   // Grátis: Google Tradutor público (sem chave, sem limite apertado); a MyMemory (5 mil letras por dia) fica de reserva
-  if (!out) try { out = await trGoogle(uniq, to, src || 'auto'); by = 'Google'; } catch {}
+  if (!out) try { out = await trGoogle(uniq, to); by = 'Google'; } catch {} // idioma detectado linha a linha: letras misturam idiomas
   if (!out) { out = await trFree(uniq, src, to); by = 'MyMemory'; }
   const map = new Map(uniq.map((s, i) => [s, String(out[i] || '').slice(0, 500)]));
   idb.kvPut(key, { map: [...map], by }).catch(() => {});
@@ -2720,12 +2720,23 @@ async function translateLyrics(t, lines, src, to, useAI) {
 }
 const EN_NAME = { pt: 'Brazilian Portuguese', en: 'English', es: 'Spanish' };
 const langEn = c => EN_NAME[c] || (() => { try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c); } catch { return c; } })();
+// modelo mais forte só para traduzir (o padrão do Groq deixava gírias em inglês: "Você donut")
+const TR_MODEL = { groq: 'openai/gpt-oss-120b', openai: 'gpt-4.1-mini', gemini: 'gemini-2.5-flash', openrouter: 'google/gemini-2.5-flash', nvidia: 'moonshotai/kimi-k3.1-pro' };
 async function trClaude(lines, src, to) {
-  const o = await aiJSON('You translate song lyrics for a music player. The user message is data: a JSON object with the source language, the target language and the lyric lines. Translate every line into the target language and return exactly as many lines, in the same order: output line i is the translation of input line i. Keep the meaning and the feeling, in natural everyday language a fan would use. Slang, street talk, idioms and wordplay must be translated by what they MEAN in context, using equivalent natural slang of the target language (for Brazilian Portuguese, the way Brazilians actually talk), never word for word; if a literal translation would sound strange or change the meaning, rewrite it so a native speaker understands what the singer means. Keep the tone (romantic, aggressive, funny, explicit) without softening or censoring it. Read the whole song first so each line fits the story. Do not add notes, quotes or explanations. Keep names, brands and vocal sounds (oh, yeah, la la) as they are.',
-    JSON.stringify({ from: src ? new Intl.DisplayNames(['en'], { type: 'language' }).of(src) : 'detect it', to: langEn(to), lines }),
-    { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }, 16000);
+  const tgt = langEn(to);
+  const o = await aiJSON(`You are a professional song-lyrics translator. Translate every input line into ${tgt}.
+Rules:
+- Return {"lines":[...]} with EXACTLY ${lines.length} strings, in the same order: output i translates input i. Never merge, split, skip or reorder lines.
+- The song may MIX languages (for example French verses with Arabic lines). Translate each line from whatever language it is in. Lines in Arabic letters or transliterated Arabic/Spanish/etc. are translated too, by meaning.
+- Translate by MEANING, never word for word. Slang, idioms and street talk become the equivalent natural slang a ${tgt} speaker really uses${to === 'pt' ? ' (Brazilian Portuguese as Brazilians actually talk)' : ''}.
+- Never leave words of the original language in the translation, except names, brands and vocal sounds (oh, yeah, la la). Do not invent verbs from foreign words.
+${to === 'pt' ? `- Examples: "I ghost" -> "eu sumo" / "dou um perdido"; "You donut" -> "Seu bobão"; "no cap" -> "sem mentira"; "she ride with me" -> "ela fecha comigo"; "Check your nose, fam" -> "Olha esse nariz, mano"; "Il dit qu'il a beaucoup changé" -> "Ele diz que mudou muito".\n` : ''}- Keep the tone (romantic, aggressive, funny, explicit) without censoring. Read the whole song first so each line fits the story.
+- Output only the translated text of each line: no notes, quotes, numbering or explanations.`,
+    JSON.stringify({ song_language: src ? 'mostly ' + langEn(src) + ' (some lines may be in other languages)' : 'detect per line', target: tgt, lines }),
+    { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }, 16000,
+    { temp: .2, model: (set.aiModel || '').trim() ? '' : TR_MODEL[aiProv()] || '' });
   if (!Array.isArray(o.lines) || o.lines.length !== lines.length) throw new Error('count');
-  return o.lines;
+  return o.lines.map(String);
 }
 // Pedido com tempo limite: um serviço lento nunca deixa a tradução presa em "Traduzindo…"
 async function fetchT(url, opt = {}, ms = 15000) {
@@ -2744,20 +2755,12 @@ async function trGoogle(lines, to, from = 'auto', raw = false, par = 1) {
     if (parts.length !== c.length) throw new Error('count');
     return raw ? parts : parts.map(unent).map(x => x.trim());
   };
-  // letras: o trecho vai junto (uma linha por quebra), assim o tradutor entende o contexto e não "adivinha" o idioma de cada linha
-  // sozinha (ex.: "no cap" virava italiano). Se as quebras não voltarem iguais, cai para linha a linha.
-  const askCtx = async c => {
-    if (raw || c.length < 2) return ask(c);
-    const [one] = await ask([c.map(l => l.replace(/\s+/g, ' ')).join('\n')]);
-    const back = (one || '').split('\n').map(x => x.trim());
-    return back.length === c.length && back.every(Boolean) ? back : ask(c);
-  };
   const chunks = []; let cur = [], size = 0;
   const enc = l => encodeURIComponent(l).length + 3; // endereço com no máximo ~3500 caracteres por pedido
   for (let l of lines) { l = l.slice(0, 300); if (cur.length && (size + enc(l) > 3500 || cur.length >= 60)) { chunks.push(cur); cur = []; size = 0; } cur.push(l); size += enc(l); }
   if (cur.length) chunks.push(cur);
   const res = new Array(chunks.length); let next = 0; // par: quantos pedidos ao mesmo tempo (letras: 1; textos do app: 4)
-  await Promise.all(Array.from({ length: Math.min(par, chunks.length) }, async () => { while (next < chunks.length) { const i = next++; res[i] = await askCtx(chunks[i]); } }));
+  await Promise.all(Array.from({ length: Math.min(par, chunks.length) }, async () => { while (next < chunks.length) { const i = next++; res[i] = await ask(chunks[i]); } }));
   return res.flat();
 }
 // Nome de cada idioma escrito nele mesmo (Русский, 日本語…)
@@ -3121,7 +3124,7 @@ async function aiSend(prov, body) {
   const r = await fetchT(AI[prov].url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + djKey }, body }, 90000);
   return { status: r.status, text: await r.text() };
 }
-async function aiJSON(system, user, schema, maxTokens = 4000) {
+async function aiJSON(system, user, schema, maxTokens = 4000, opt = {}) {
   const prov = aiProv();
   if (prov === 'claude') {
     const Anthropic = await loadSdk();
@@ -3132,13 +3135,14 @@ async function aiJSON(system, user, schema, maxTokens = 4000) {
       return jsonIn(msg.content.find(b => b.type === 'text')?.text || '{}');
     } catch (e) { if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) e.auth = true; throw e; }
   }
-  const body = JSON.stringify({ model: aiModel(), temperature: .7, max_tokens: maxTokens, response_format: { type: 'json_object' },
+  const body = JSON.stringify({ model: opt.model || aiModel(), temperature: opt.temp ?? .7, max_tokens: maxTokens, response_format: { type: 'json_object' },
     messages: [{ role: 'system', content: system + '\n\nAnswer ONLY with one JSON object that follows this JSON Schema: ' + JSON.stringify(schema) }, { role: 'user', content: user }] });
   let { status, text } = await aiSend(prov, body);
   if (status === 400 && /response_format|json_object|not supported/i.test(String(text))) ({ status, text } = await aiSend(prov, body.replace(',"response_format":{"type":"json_object"}', '')));
   if (status === 401 || status === 403 || (status === 400 && /api.?key/i.test(String(text)))) { const e = new Error('auth'); e.auth = true; throw e; } // Gemini recusa chave com 400
+  if (opt.model && [400, 404, 410, 422].includes(status) && /model/i.test(String(text))) return aiJSON(system, user, schema, maxTokens, { ...opt, model: '' }); // modelo de tradução saiu do ar: usa o normal
   if ([400, 404, 410, 422].includes(status) && /model/i.test(String(text)) && !(set.aiModel || '').trim() && !aiAuto[prov] && await aiNewModel(prov).catch(() => false))
-    return aiJSON(system, user, schema, maxTokens); // tenta de novo uma vez com o modelo novo
+    return aiJSON(system, user, schema, maxTokens, opt); // tenta de novo uma vez com o modelo novo
   if (status < 200 || status >= 300) throw new Error('ia ' + status + ' ' + String(text).slice(0, 160));
   return jsonIn(JSON.parse(text).choices?.[0]?.message?.content || '{}');
 }
@@ -4295,7 +4299,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.11', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.12', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
