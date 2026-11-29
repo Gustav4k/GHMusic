@@ -18,5 +18,7 @@ contextBridge.exposeInMainWorld('ghm', {
   clearClipboardIf: v => ipcRenderer.invoke('clearClipboardIf', v),
   openGoogle: (which, outside) => ipcRenderer.invoke('openGoogle', which, !!outside),
   aiPost: (prov, key, body) => ipcRenderer.invoke('aiPost', prov, key, body),
+  aiStt: (prov, key, bytes, name, fields) => ipcRenderer.invoke('aiStt', prov, key, bytes, name, fields),
+  aiModels: (prov, key) => ipcRenderer.invoke('aiModels', prov, key),
   onOpenLink: fn => ipcRenderer.on('openLink', (_e, u) => fn(String(u))),
 });

@@ -30,12 +30,41 @@ const AI_URLS = {
   openai: 'https://api.openai.com/v1/chat/completions', gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
   groq: 'https://api.groq.com/openai/v1/chat/completions', openrouter: 'https://openrouter.ai/api/v1/chat/completions',
   deepseek: 'https://api.deepseek.com/chat/completions', xai: 'https://api.x.ai/v1/chat/completions', mistral: 'https://api.mistral.ai/v1/chat/completions',
+  nvidia: 'https://integrate.api.nvidia.com/v1/chat/completions', together: 'https://api.together.xyz/v1/chat/completions',
+  fireworks: 'https://api.fireworks.ai/inference/v1/chat/completions', perplexity: 'https://api.perplexity.ai/chat/completions',
+  cerebras: 'https://api.cerebras.ai/v1/chat/completions', cohere: 'https://api.cohere.ai/compatibility/v1/chat/completions',
+  huggingface: 'https://router.huggingface.co/v1/chat/completions', qwen: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
+  moonshot: 'https://api.moonshot.ai/v1/chat/completions', sambanova: 'https://api.sambanova.ai/v1/chat/completions',
 };
+// transcrição (a IA ouve o áudio e devolve a letra com os tempos): só estes endereços
+const STT_URLS = {
+  openai: 'https://api.openai.com/v1/audio/transcriptions', groq: 'https://api.groq.com/openai/v1/audio/transcriptions',
+  mistral: 'https://api.mistral.ai/v1/audio/transcriptions', together: 'https://api.together.xyz/v1/audio/transcriptions',
+  fireworks: 'https://audio-prod.api.fireworks.ai/v1/audio/transcriptions',
+};
+const KEY_RE = /^[A-Za-z0-9_.-]{20,400}$/;
 ipcMain.handle('aiPost', async (e, prov, key, body) => {
-  if (!fromApp(e) || !Object.hasOwn(AI_URLS, prov) || typeof key !== 'string' || !/^[A-Za-z0-9_-]{20,300}$/.test(key) || typeof body !== 'string' || body.length > 300000) throw new Error('não permitido');
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  if (!fromApp(e) || !Object.hasOwn(AI_URLS, prov) || typeof key !== 'string' || !KEY_RE.test(key) || typeof body !== 'string' || body.length > 30e6) throw new Error('não permitido'); // 30 MB: áudio no chat
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 180000);
   try {
     const r = await net.fetch(AI_URLS[prov], { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body });
+    return { status: r.status, text: (await r.text()).slice(0, 2000000) };
+  } finally { clearTimeout(t); }
+});
+ipcMain.handle('aiModels', async (e, prov, key) => { // lista de modelos (para trocar um modelo aposentado), nos mesmos endereços
+  if (!fromApp(e) || !Object.hasOwn(AI_URLS, prov) || typeof key !== 'string' || !KEY_RE.test(key)) throw new Error('não permitido');
+  const r = await net.fetch(AI_URLS[prov].replace(/\/chat\/completions$/, '/models'), { headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(20000) });
+  return r.ok ? (await r.text()).slice(0, 3000000) : '';
+});
+ipcMain.handle('aiStt', async (e, prov, key, bytes, name, fields) => {
+  if (!fromApp(e) || !Object.hasOwn(STT_URLS, prov) || typeof key !== 'string' || !KEY_RE.test(key) || !(bytes instanceof Uint8Array) || bytes.length > 25e6
+    || typeof name !== 'string' || !/^[\w.-]{1,40}$/.test(name) || !fields || typeof fields !== 'object') throw new Error('não permitido');
+  const fd = new FormData();
+  fd.append('file', new Blob([bytes]), name);
+  for (const [k, v] of Object.entries(fields)) if (/^[\w\[\]]{1,40}$/.test(k) && typeof v === 'string' && v.length < 200) fd.append(k, v);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 180000);
+  try {
+    const r = await net.fetch(STT_URLS[prov], { method: 'POST', signal: ctl.signal, headers: { Authorization: 'Bearer ' + key }, body: fd });
     return { status: r.status, text: (await r.text()).slice(0, 2000000) };
   } finally { clearTimeout(t); }
 });
