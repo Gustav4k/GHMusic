@@ -207,6 +207,36 @@ public class GHNativePlugin extends Plugin {
         call.resolve();
     }
 
+    // ---------- Links do GHMusic e compartilhar ----------
+    // Só links ghmusic://open?d=… chegam à página; o conteúdo é conferido lá antes de usar.
+    private static final java.util.regex.Pattern LINK = java.util.regex.Pattern.compile("^ghmusic://open/?\\?d=(z\\.)?[A-Za-z0-9_-]{4,20000}$");
+    private String pendingLink = null;
+    private String linkOf(Intent i) {
+        if (i == null || !Intent.ACTION_VIEW.equals(i.getAction()) || i.getData() == null) return null;
+        String u = i.getData().toString();
+        return LINK.matcher(u).matches() ? u : null;
+    }
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        String u = linkOf(intent);
+        if (u != null) { JSObject o = new JSObject(); o.put("url", u); notifyListeners("link", o); }
+    }
+    @PluginMethod
+    public void takeLink(PluginCall call) { // link que abriu o app do zero (o app ainda não estava aberto)
+        JSObject o = new JSObject();
+        String u = pendingLink != null ? pendingLink : linkOf(getActivity() != null ? getActivity().getIntent() : null);
+        pendingLink = null;
+        if (getActivity() != null) getActivity().setIntent(new Intent(getActivity(), MainActivity.class)); // não abre de novo
+        o.put("url", u == null ? "" : u); call.resolve(o);
+    }
+    @PluginMethod
+    public void share(PluginCall call) { // menu de compartilhar do Android (WhatsApp, copiar link…)
+        String text = clip(call.getString("text", ""), 4000), title = clip(call.getString("title", "GHMusic"), 200);
+        Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title);
+        try { getActivity().startActivity(Intent.createChooser(i, title)); call.resolve(); } catch (Exception e) { call.reject("sem app para compartilhar"); }
+    }
+
     void widgetCmd(String c) { JSObject o = new JSObject(); o.put("action", c); notifyListeners("widget", o); }
 
     // Baixa o APK novo e instala por cima. No Android 12+ a atualização do próprio app não pede confirmação

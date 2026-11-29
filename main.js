@@ -25,6 +25,21 @@ ipcMain.handle('secretSet', (e, name, value) => {
   return true;
 });
 
+// ---------- IA do usuário (DJ e tradução): só estes endereços, sempre com a chave do próprio usuário ----------
+const AI_URLS = {
+  openai: 'https://api.openai.com/v1/chat/completions', gemini: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  groq: 'https://api.groq.com/openai/v1/chat/completions', openrouter: 'https://openrouter.ai/api/v1/chat/completions',
+  deepseek: 'https://api.deepseek.com/chat/completions', xai: 'https://api.x.ai/v1/chat/completions', mistral: 'https://api.mistral.ai/v1/chat/completions',
+};
+ipcMain.handle('aiPost', async (e, prov, key, body) => {
+  if (!fromApp(e) || !Object.hasOwn(AI_URLS, prov) || typeof key !== 'string' || !/^[A-Za-z0-9_-]{20,300}$/.test(key) || typeof body !== 'string' || body.length > 300000) throw new Error('não permitido');
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await net.fetch(AI_URLS[prov], { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body });
+    return { status: r.status, text: (await r.text()).slice(0, 2000000) };
+  } finally { clearTimeout(t); }
+});
+
 // ---------- Criar a chave do YouTube sem sair do app ----------
 // Abre o Google Cloud numa janela do próprio GHMusic: o login é feito pela pessoa, no site do Google (o app não vê senha nem
 // e-mail). Só abre os dois endereços fixos abaixo e só navega dentro dos domínios do Google; o resto vai para o navegador.
@@ -83,7 +98,7 @@ ipcMain.handle('update', async (e, url, ver, digest) => {
       `move /y "${q(dest)}" "${q(old)}" >nul 2>&1 && goto ok`, 'set /a n+=1', 'if %n% lss 60 goto w',
       `start "" "${q(dest)}"`, 'goto end', ':ok', 'ie4uinit.exe -show >nul 2>&1', `start "" "${q(old)}"`, ':end', '(goto) 2>nul & del "%~f0"'].join('\r\n'));
     spawn('cmd.exe', ['/c', cmd], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-  } else spawn(dest, [], { detached: true, stdio: 'ignore' }).unref();
+  } else { app.releaseSingleInstanceLock(); spawn(dest, [], { detached: true, stdio: 'ignore' }).unref(); }
   setTimeout(() => app.quit(), 800);
   return dest;
 });
@@ -188,7 +203,25 @@ ipcMain.handle('ttsVoice', async (e, key) => {
 });
 
 app.setAppUserModelId('io.github.ghmusic');
+// ---------- Links do GHMusic (ghmusic://open?d=…) ----------
+// Um GHMusic só: clicar num link com o app aberto entrega o link para a janela que já existe.
+const LINK_RE = /^ghmusic:\/\/open\/?\?d=(z\.)?[A-Za-z0-9_-]{4,20000}$/;
+const linkIn = argv => (argv || []).find(a => typeof a === 'string' && LINK_RE.test(a));
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) app.quit();
+let mainWin = null, firstLink = linkIn(process.argv);
+app.on('second-instance', (_e, argv) => {
+  if (!mainWin || mainWin.isDestroyed()) return;
+  if (mainWin.isMinimized()) mainWin.restore();
+  mainWin.show(); mainWin.focus();
+  const u = linkIn(argv); if (u) mainWin.webContents.send('openLink', u);
+});
+function registerLinks() { // o Windows passa a abrir links ghmusic:// com este GHMusic (a cópia instalada, se houver)
+  if (process.platform !== 'win32' || !app.isPackaged) return;
+  try { app.setAsDefaultProtocolClient('ghmusic', launchExe(), []); } catch {}
+}
 app.whenReady().then(() => {
+  if (!gotLock) return;
   // Menu (escondido) com Editar: garante Ctrl+C / Ctrl+V / Ctrl+A nos campos.
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'editMenu', label: 'Editar' }]));
   // O player do YouTube recusa páginas sem Referer (file://, erro 153): identifica o app com um endereço próprio.
@@ -233,9 +266,12 @@ app.whenReady().then(() => {
   win.once('ready-to-show', () => win.show());
   setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
   win.webContents.on('will-navigate', (ev, u) => { if (!u.startsWith('file://')) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
+  mainWin = win;
+  win.webContents.once('did-finish-load', () => { if (firstLink) { win.webContents.send('openLink', firstLink); firstLink = null; } });
   win.loadFile('index.html');
   refreshIcon(win);
   selfInstall(win);
+  registerLinks();
   watchOtherMedia(win);
   setupMini(win);
 });
@@ -374,6 +410,7 @@ async function selfInstall(win) {
       await fs.promises.rename(tmp, dest);
     }
     pointShortcuts(path.join(dest, 'GHMusic.exe'), first);
+    registerLinks();
     appDetails(win, path.join(app.getPath('userData'), `icon-${app.getVersion()}.ico`));
     setTimeout(cleanOldInstalls, 20000);
   } catch (e) { console.warn('instalação rápida', e); fs.promises.rm(tmp, { recursive: true, force: true }).catch(() => {}); }
