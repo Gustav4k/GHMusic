@@ -38,6 +38,7 @@ import java.util.Locale;
 @CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }) })
 public class GHNativePlugin extends Plugin {
     static GHNativePlugin instance;
+    static volatile boolean playing = false; // a página quer tocar (MainActivity mantém a página "visível" em segundo plano)
     // Só aceita APKs publicados no repositório do GHMusic.
     private static final String UPDATE_PREFIX = "https://github.com/Gustav4k/GHMusic/releases/download/";
     @Override
@@ -49,6 +50,8 @@ public class GHNativePlugin extends Plugin {
     public void widget(PluginCall call) {
         String art = call.getString("art", "");
         if (art == null || !(art.startsWith("https://") || art.startsWith("data:image/"))) art = "";
+        boolean want = Boolean.TRUE.equals(call.getBoolean("want", false));
+        if (want != playing) { playing = want; MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::keepAlive); }
         MusicWidget.save(getContext(), clip(call.getString("title", ""), 300), clip(call.getString("artist", ""), 300),
             Boolean.TRUE.equals(call.getBoolean("playing", false)), Boolean.TRUE.equals(call.getBoolean("has", false)),
             clip(call.getString("idle", ""), 80), art);
@@ -181,6 +184,26 @@ public class GHNativePlugin extends Plugin {
                 }
             }
         } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    // Xiaomi e outros: a economia de bateria congela o app em segundo plano (música para, app demora a abrir).
+    // Mostra o pedido do próprio Android para o GHMusic não ser restringido (a pessoa confirma ou não).
+    @PluginMethod
+    public void batteryOk(PluginCall call) {
+        JSObject o = new JSObject();
+        android.os.PowerManager pm = (android.os.PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        o.put("ok", Build.VERSION.SDK_INT < 23 || (pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName())));
+        call.resolve(o);
+    }
+    @PluginMethod
+    public void batteryAsk(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getContext().getPackageName()));
+            getActivity().startActivity(i);
+        } catch (Exception e) {
+            try { getActivity().startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()))); } catch (Exception ignored) {}
+        }
         call.resolve();
     }
 
