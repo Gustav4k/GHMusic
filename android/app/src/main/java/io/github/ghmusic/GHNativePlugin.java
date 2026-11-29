@@ -404,6 +404,35 @@ public class GHNativePlugin extends Plugin {
         call.resolve(o);
     }
 
+    // ---------- Letra por IA (músicas do YouTube) ----------
+    // Com a captura acima ligada, guarda o som do próprio app (PCM 16 bits, 22050 Hz, mono) só enquanto a página pede,
+    // no máximo 60 s; a página busca a cada 20 s, manda à IA da pessoa e o trecho é apagado.
+    static volatile boolean pcmOn = false;
+    private static final java.io.ByteArrayOutputStream pcm = new java.io.ByteArrayOutputStream();
+    static void pcmAdd(short[] b, int n) {
+        synchronized (pcm) {
+            if (pcm.size() > 22050 * 2 * 60) return;
+            for (int i = 0; i < n; i++) { pcm.write(b[i] & 0xff); pcm.write((b[i] >> 8) & 0xff); }
+        }
+    }
+
+    @PluginMethod
+    public void pcmStart(PluginCall call) {
+        synchronized (pcm) { pcm.reset(); }
+        pcmOn = call.getBoolean("on", true);
+        JSObject o = new JSObject(); o.put("capturing", SyncCaptureService.running); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void pcmTake(PluginCall call) {
+        byte[] b;
+        synchronized (pcm) { b = pcm.toByteArray(); pcm.reset(); }
+        JSObject o = new JSObject();
+        o.put("rate", 22050);
+        o.put("data", android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP));
+        call.resolve(o);
+    }
+
     void syncFrames(float[] f) {
         JSArray a = new JSArray();
         try { for (float x : f) a.put(Float.isFinite(x) ? (double) x : 0d); } catch (org.json.JSONException e) { return; }

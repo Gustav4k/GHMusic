@@ -81,6 +81,7 @@ public class SyncCaptureService extends Service {
         while (on) {
             int n = rec.read(buf, 0, FRAME);
             if (n <= 0) continue;
+            if (GHNativePlugin.pcmOn) GHNativePlugin.pcmAdd(buf, n); // letra por IA: guarda o trecho até a página buscar
             double band = 0, all = 0;
             for (int i = 0; i < n; i++) {
                 double x = buf[i] / 32768.0;
