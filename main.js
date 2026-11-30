@@ -167,7 +167,9 @@ ipcMain.handle('getText', async (_e, url, token) => {
   const lyr2 = /^https:\/\/lyrics\.kugou\.com\/(search\?ver=1&man=yes&client=pc&keyword=[^&\s]{1,300}&duration=\d{1,9}&hash=|download\?ver=1&client=pc&id=\d{1,20}&accesskey=[0-9A-Fa-f]{1,64}&fmt=lrc&charset=utf8)$/.test(url)
     || /^https:\/\/genius\.com\/(api\/search\/song\?q=[^&\s]{1,300}&per_page=\d{1,2}|[A-Za-z0-9-]{1,200}-lyrics)$/.test(url)
     // Deezer (DJ): busca, artistas parecidos, rádio e sucessos de um artista, dados de uma música.
-    || /^https:\/\/api\.deezer\.com\/(search(\/artist)?\?q=[^&\s]{1,300}&limit=\d{1,2}|artist\/\d{1,15}\/(related|top|radio)\?limit=\d{1,2}|track\/\d{1,15})$/.test(url);
+    || /^https:\/\/api\.deezer\.com\/(search(\/artist)?\?q=[^&\s]{1,300}&limit=\d{1,2}|artist\/\d{1,15}\/(related|top|radio)\?limit=\d{1,2}|track\/\d{1,15})$/.test(url)
+    // SoundCloud: página pública de música/álbum, link curto do app, arquivos do site (chave pública) e dados de músicas por ID.
+    || /^https:\/\/(soundcloud\.com\/[A-Za-z0-9_-]{1,100}\/(sets\/)?[A-Za-z0-9_-]{1,200}|soundcloud\.com\/discover|on\.soundcloud\.com\/[A-Za-z0-9]{1,40}|a-v2\.sndcdn\.com\/assets\/[0-9a-z-]{1,60}\.js|api-v2\.soundcloud\.com\/tracks\?ids=\d{1,15}(,\d{1,15}){0,49}&client_id=[A-Za-z0-9]{16,64})$/.test(url);
   if (!list && !lyr && !lyr2 && !/^https:\/\/(open\.spotify\.com\/embed\/(playlist|track)\/[A-Za-z0-9]{22}|spotify\.link\/[A-Za-z0-9]+|spotify\.app\.link\/[A-Za-z0-9?=&_-]+)$/.test(url)) throw new Error('URL não permitida');
   if (list && !/^[A-Za-z0-9_-]{20,400}$/.test(token || '')) throw new Error('token inválido');
   const r = await net.fetch(url, list ? { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } } : lyr2 ? { headers: { 'User-Agent': UA } } : {});
