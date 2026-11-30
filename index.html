@@ -813,8 +813,8 @@
   <h2 id="ytwizt" data-i18n="wizT"></h2>
   <p class="a" data-i18n="wizIntro"></p>
   <ol class="wiz">
-    <li><b data-i18n="wiz1"></b><span class="a" data-i18n="wiz1h"></span><span class="wizb"><button class="btn hot" id="wizgo1" data-i18n="wiz1b"></button><button class="addkey" id="wizout1" data-i18n="wizOut" hidden></button></span></li>
-    <li><b data-i18n="wiz2"></b><span class="a" data-i18n="wiz2h"></span><span class="wizb"><button class="btn hot" id="wizgo2" data-i18n="wiz2b"></button><button class="addkey" id="wizout2" data-i18n="wizOut" hidden></button></span></li>
+    <li><b data-i18n="wiz1"></b><span class="a" data-i18n="wiz1h"></span><span class="wizb"><button class="btn hot" id="wizgo1" data-i18n="wiz1b"></button></span></li>
+    <li><b data-i18n="wiz2"></b><span class="a" data-i18n="wiz2h"></span><span class="wizb"><button class="btn hot" id="wizgo2" data-i18n="wiz2b"></button></span></li>
     <li><b data-i18n="wiz3"></b><span class="a" data-i18n="wiz3h"></span><span class="wizb"><input type="password" class="field" id="wizkey" placeholder="AIza…" autocomplete="off" spellcheck="false" data-i18n-al="ytKey"><button class="btn" id="wizsave" data-i18n="saveKey"></button></span></li>
   </ol>
   <p class="a" id="wizmsg" role="status" aria-live="polite"></p>
@@ -3266,15 +3266,13 @@ function openWiz() {
   if (!canFetch()) { openSync(); $('fullh').scrollIntoView(); return; } // navegador: só dá para colar a chave
   localStorage.setItem('ghm-ytwiz', '1');
   $('wizmsg').textContent = ytKey ? T('wizHave', maskKey(ytKey)) : ''; $('wizkey').value = ''; wizTried = '';
-  $('wizout1').hidden = $('wizout2').hidden = !window.ghm; // no PC: plano B se o Google recusar o login na janela do app
   if (!$('ytwiz').open) $('ytwiz').showModal();
   clearInterval(wizTimer); wizTimer = setInterval(wizWatch, 1200);
 }
-const wizOpen = async (which, outside) => {
-  try { if (window.ghm?.openGoogle) await window.ghm.openGoogle(which, outside); else await GHN.openGoogle({ which }); } catch { toast(T('offlineNet')); }
+const wizOpen = async which => {
+  try { if (window.ghm?.openGoogle) await window.ghm.openGoogle(which); else await GHN.openGoogle({ which }); } catch { toast(T('offlineNet')); }
 };
 $('wizgo1').onclick = () => wizOpen('enable'); $('wizgo2').onclick = () => wizOpen('key');
-$('wizout1').onclick = () => wizOpen('enable', true); $('wizout2').onclick = () => wizOpen('key', true);
 $('wizsave').onclick = () => wizTry($('wizkey').value);
 $('wizkey').onpaste = () => setTimeout(() => wizTry($('wizkey').value), 0);
 $('ytwiz').addEventListener('close', () => clearInterval(wizTimer));
@@ -4363,7 +4361,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.8.15', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.8.16', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

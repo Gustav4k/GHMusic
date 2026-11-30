@@ -69,25 +69,13 @@ ipcMain.handle('aiStt', async (e, prov, key, bytes, name, fields) => {
   } finally { clearTimeout(t); }
 });
 
-// ---------- Criar a chave do YouTube sem sair do app ----------
-// Abre o Google Cloud numa janela do próprio GHMusic: o login é feito pela pessoa, no site do Google (o app não vê senha nem
-// e-mail). Só abre os dois endereços fixos abaixo e só navega dentro dos domínios do Google; o resto vai para o navegador.
+// ---------- Criar a chave do YouTube ----------
+// O Google recusa login em janelas embutidas em apps ("esse navegador ou app pode não ser seguro"), então as duas páginas
+// fixas abaixo abrem no navegador padrão da pessoa. O app só lê a chave quando ela é copiada (ou colada no campo).
 const GOOGLE_PAGES = { enable: 'https://console.cloud.google.com/flows/enableapi?apiid=youtube.googleapis.com', key: 'https://console.cloud.google.com/apis/credentials' };
-const googleHost = u => { try { const h = new URL(u); return h.protocol === 'https:' && /(^|\.)(google\.com|google\.com\.br|googleusercontent\.com|gstatic\.com|googleapis\.com|youtube\.com|cloud\.google\.com|gmail\.com)$/.test(h.hostname); } catch { return false; } };
-let gWin = null;
-ipcMain.handle('openGoogle', (e, which, outside) => {
+ipcMain.handle('openGoogle', (e, which) => {
   if (!fromApp(e) || !Object.hasOwn(GOOGLE_PAGES, which)) return false;
-  const url = GOOGLE_PAGES[which];
-  if (outside) { shell.openExternal(url); return true; }
-  if (gWin && !gWin.isDestroyed()) { gWin.loadURL(url); gWin.show(); gWin.focus(); return true; }
-  gWin = new BrowserWindow({ width: 1100, height: 820, title: 'Google Cloud · GHMusic', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true,
-    webPreferences: { partition: 'persist:google', sandbox: true, contextIsolation: true, nodeIntegration: false } });
-  // o Google recusa login em navegadores "embutidos": a janela se apresenta como o Chrome comum
-  gWin.webContents.setUserAgent(gWin.webContents.getUserAgent().replace(/ (Electron|ghmusic|GHMusic)\/[^ ]+/g, ''));
-  gWin.webContents.setWindowOpenHandler(({ url: u }) => { if (googleHost(u)) gWin.loadURL(u); else if (/^https:\/\//.test(u)) shell.openExternal(u); return { action: 'deny' }; });
-  gWin.webContents.on('will-navigate', (ev, u) => { if (!googleHost(u)) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
-  gWin.on('closed', () => { gWin = null; });
-  gWin.loadURL(url);
+  shell.openExternal(GOOGLE_PAGES[which]);
   return true;
 });
 // Atualização: baixa o .exe novo do GitHub ao lado do app, abre e fecha o atual (o .exe em uso não pode ser sobrescrito).
