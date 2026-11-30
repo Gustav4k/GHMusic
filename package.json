@@ -1,6 +1,6 @@
 {
   "name": "ghmusic",
-  "version": "1.9.4",
+  "version": "1.9.5",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
@@ -27,6 +27,7 @@
       "package.json",
       "preload.js",
       "tts.js",
+      "asr.js",
       "tts/**"
     ],
     "win": {
@@ -53,10 +54,14 @@
     "@fontsource-variable/unbounded": "^5.3.0",
     "@fontsource/atkinson-hyperlegible": "^5.3.0",
     "@fontsource/bebas-neue": "^5.3.0",
+    "@huggingface/transformers": "^4.3.2",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "onnxruntime-web": "^1.31.1"
   },
-  "updateRepo": "Gustav4k/GHMusic"
+  "updateRepo": "Gustav4k/GHMusic",
+  "overrides": {
+    "onnxruntime-web": "$onnxruntime-web"
+  }
 }

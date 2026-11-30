@@ -12,3 +12,4 @@ android/capacitor-cordova-android-plugins/build/
 *.part
 tts/
 amostra-*.wav
+asr.js

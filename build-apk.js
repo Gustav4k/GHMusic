@@ -1,7 +1,7 @@
 // Copia o app para www/, sincroniza com o projeto Android e gera GHMusic.apk.
 const fs = require('fs'), { execSync } = require('child_process');
 fs.mkdirSync('www', { recursive: true });
-for (const f of ['index.html', 'icon.png', 'anthropic.js']) fs.copyFileSync(f, 'www/' + f);
+for (const f of ['index.html', 'icon.png', 'anthropic.js', 'tts.js', 'asr.js']) fs.copyFileSync(f, 'www/' + f); // voz do DJ e ouvido de letras (o resto é baixado e conferido no aparelho)
 fs.cpSync('fonts', 'www/fonts', { recursive: true });
 
 // Correção no plugin de mídia: um botão de fone apertado com o app parado abria o serviço sem notificação
