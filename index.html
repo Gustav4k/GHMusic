@@ -3043,14 +3043,38 @@ async function ensureLang(lang) {
     return true;
   } finally { langBusy = ''; }
 }
-// País pelo IP: só o código do país é guardado (nunca o IP), e a consulta se repete no máximo uma vez por semana.
-async function geoLang() {
-  let c = '';
-  try { const g = JSON.parse(localStorage.getItem('ghm-geo') || 'null'); if (g && Date.now() - g.at < 7 * 864e5) c = g.c; } catch {}
-  if (!c && canFetch()) for (const u of ['https://api.country.is/', 'https://get.geojs.io/v1/ip/country.json']) {
-    try { const j = await (await fetchT(u, {}, 6000)).json(); if (/^[A-Z]{2}$/.test(j?.country || '')) { c = j.country; break; } } catch {}
-  }
-  if (c) localStorage.setItem('ghm-geo', JSON.stringify({ c, at: Date.now() }));
+// País: primeiro o fuso horário do aparelho (o sistema ajusta pelo lugar onde a pessoa está; não erra com IP de operadora
+// que os bancos de IP põem nos EUA, nem com VPN). Fuso desconhecido: 3 serviços de IP ao mesmo tempo, vale a maioria.
+// Só o código do país é guardado (nunca o IP), por 1 dia, e é refeito se o fuso mudar.
+const TZ_CC = (() => {
+  const m = {}, add = (cc, zones) => zones.split(' ').forEach(z => m[z] = cc);
+  add('BR', 'America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Maceio America/Belem America/Araguaina America/Santarem America/Manaus America/Boa_Vista America/Porto_Velho America/Cuiaba America/Campo_Grande America/Rio_Branco America/Eirunepe America/Noronha');
+  add('US', 'America/New_York America/Chicago America/Denver America/Los_Angeles America/Phoenix America/Anchorage America/Juneau America/Boise America/Detroit America/Menominee America/Adak America/Nome America/Sitka America/Yakutat Pacific/Honolulu');
+  add('PT', 'Europe/Lisbon Atlantic/Madeira Atlantic/Azores'); add('ES', 'Europe/Madrid Atlantic/Canary Africa/Ceuta');
+  add('MX', 'America/Mexico_City America/Cancun America/Merida America/Monterrey America/Matamoros America/Chihuahua America/Ojinaga America/Mazatlan America/Bahia_Banderas America/Hermosillo America/Tijuana');
+  add('CO', 'America/Bogota'); add('CL', 'America/Santiago America/Punta_Arenas'); add('PE', 'America/Lima'); add('VE', 'America/Caracas'); add('UY', 'America/Montevideo'); add('PY', 'America/Asuncion'); add('BO', 'America/La_Paz'); add('EC', 'America/Guayaquil');
+  add('GB', 'Europe/London'); add('FR', 'Europe/Paris'); add('DE', 'Europe/Berlin'); add('IT', 'Europe/Rome'); add('NL', 'Europe/Amsterdam'); add('PL', 'Europe/Warsaw'); add('TR', 'Europe/Istanbul');
+  add('RU', 'Europe/Moscow'); add('JP', 'Asia/Tokyo'); add('KR', 'Asia/Seoul'); add('CN', 'Asia/Shanghai'); add('IN', 'Asia/Kolkata Asia/Calcutta'); add('AO', 'Africa/Luanda'); add('MZ', 'Africa/Maputo');
+  return m;
+})();
+const tzName = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
+const tzCountry = z => TZ_CC[z] || (/^America\/(Argentina\/|Buenos_Aires)/.test(z) ? 'AR' : /^America\/(Indiana|Kentucky|North_Dakota)\//.test(z) ? 'US' : '');
+console.assert(tzCountry('America/Sao_Paulo') === 'BR' && tzCountry('America/Argentina/Cordoba') === 'AR' && tzCountry('America/Indiana/Knox') === 'US' && tzCountry('Etc/UTC') === '', 'tzCountry');
+async function ipCountry() {
+  const ask = async (u, pick) => { try { const r = await fetchT(u, {}, 6000); const c = pick(await r.text()); return /^[A-Z]{2}$/.test(c || '') ? c : ''; } catch { return ''; } };
+  const got = (await Promise.all([
+    ask('https://api.country.is/', t => JSON.parse(t).country),
+    ask('https://get.geojs.io/v1/ip/country.json', t => JSON.parse(t).country),
+    ask('https://www.cloudflare.com/cdn-cgi/trace', t => (t.match(/^loc=([A-Z]{2})$/m) || [])[1]),
+  ])).filter(Boolean);
+  const n = {}; got.forEach(c => n[c] = (n[c] || 0) + 1);
+  return got.sort((a, b) => n[b] - n[a])[0] || ''; // maioria; empate: o primeiro que respondeu na ordem acima
+}
+async function geoLang(fresh) {
+  const z = tzName(); let c = '';
+  try { const g = JSON.parse(localStorage.getItem('ghm-geo') || 'null'); if (!fresh && g?.v === 2 && g.tz === z && Date.now() - g.at < 864e5) c = g.c; } catch {}
+  if (!c) c = tzCountry(z) || (canFetch() ? await ipCountry() : '');
+  if (c) localStorage.setItem('ghm-geo', JSON.stringify({ v: 2, c, tz: z, at: Date.now() }));
   return COUNTRY_LANG[c] || navLang();
 }
 function relang() { // redesenha tudo no idioma novo
@@ -3059,9 +3083,9 @@ function relang() { // redesenha tudo no idioma novo
   if ($('settings').open) renderSettings();
   wgLast = ''; widgetPush();
 }
-async function setLang(v) {
+async function setLang(v, fresh) { // fresh: a pessoa escolheu "Automático" agora: detecta de novo
   set.langAuto = v === 'auto';
-  const lang = set.langAuto ? await geoLang() : LANGS.includes(v) ? v : 'en';
+  const lang = set.langAuto ? await geoLang(fresh) : LANGS.includes(v) ? v : 'en';
   const changed = set.lang !== lang;
   set.lang = lang; saveSet(); if (changed || $('settings').open) relang();
   const built = await ensureLang(lang).catch(() => false);
@@ -4435,7 +4459,7 @@ function renderSettings() {
   op('auto', T('langAuto') + (set.langAuto ? ` · ${langOwn(set.lang)}` + (geo ? ` (${geo})` : '') : ''));
   for (const l of LANGS) op(l, langOwn(l));
   ls.value = set.langAuto ? 'auto' : set.lang;
-  ls.onchange = () => setLang(ls.value);
+  ls.onchange = () => setLang(ls.value, true);
   row('sLang', ls, langBusy ? 'langPrep' : 'sLangHint');
   h3('sData');
   const sb = el('button', 'btn'); sb.innerHTML = ic('sync') + T('open'); sb.onclick = () => { $('settings').close(); openSync(); };
@@ -4575,7 +4599,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '1.9.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '1.9.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

@@ -1,6 +1,6 @@
 {
   "name": "ghmusic",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
