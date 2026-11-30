@@ -15,18 +15,23 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GHNativePlugin.class);
         super.onCreate(savedInstanceState);
         current = this;
-        // Botão Voltar: se a página abriu uma tela por cima (letra, Retrospectiva), volta no histórico e ela fecha.
+        // Botão Voltar: pergunta à página se há algo aberto por cima (fila, letra, Retrospectiva, janela) e ela fecha.
         // Sem nada aberto, faz o de sempre (vai para a tela inicial do Android).
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
                 WebView wv = getBridge() != null ? getBridge().getWebView() : null;
-                if (wv != null && wv.canGoBack()) { wv.goBack(); return; }
-                setEnabled(false);
-                getOnBackPressedDispatcher().onBackPressed();
-                setEnabled(true);
+                if (wv == null) { systemBack(this); return; }
+                OnBackPressedCallback self = this;
+                wv.evaluateJavascript("(window.ghmBack && window.ghmBack()) ? 1 : 0", r -> { if (!"1".equals(r)) systemBack(self); });
             }
         });
+    }
+
+    private void systemBack(OnBackPressedCallback cb) {
+        cb.setEnabled(false);
+        getOnBackPressedDispatcher().onBackPressed();
+        cb.setEnabled(true);
     }
 
     // Música em segundo plano: quando o app sai da tela (outro app, tela bloqueada), o Android avisa a página que ela
