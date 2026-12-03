@@ -9,7 +9,7 @@ ipcMain.handle('clearClipboardIf', (e, v) => { if (fromApp(e) && typeof v === 's
 
 // ---------- Chaves dos usuários (YouTube e Claude) guardadas com a proteção do Windows (DPAPI) ----------
 // Ficam criptografadas no disco, presas a este usuário do Windows; a página nunca grava a chave em texto aberto.
-const SECRETS = new Set(['ytkey', 'djkey']);
+const SECRETS = new Set(['ytkey', 'djkey', 'synckey']);
 const secFile = () => path.join(app.getPath('userData'), 'secrets.json');
 const secRead = () => { try { return JSON.parse(require('fs').readFileSync(secFile(), 'utf8')); } catch { return {}; } };
 ipcMain.handle('secretGet', (e, name) => {

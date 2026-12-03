@@ -98,7 +98,7 @@ public class GHNativePlugin extends Plugin {
     }
     // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
     // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.
-    private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey"));
+    private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey", "synckey"));
     private javax.crypto.SecretKey secretKey() throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
         if (!ks.containsAlias("ghm_secrets")) {

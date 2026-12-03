@@ -1,0 +1,10 @@
+# Servidor de sincronização do GHMusic (só guarda pacotes criptografados; veja worker.js)
+name = "ghmusic-sync"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ghmusic-sync"
+database_id = "e89ad7e1-4694-456a-96ae-579b4d5407af"
