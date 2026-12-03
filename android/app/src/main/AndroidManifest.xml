@@ -62,6 +62,9 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- mostrar o tipo do aparelho Bluetooth conectado (carro, caixa de som, fone) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <!-- Pedir para o sistema não restringir o app pela economia de bateria (a pessoa confirma) -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Atualizar de dentro do app (baixa o APK novo do GitHub e instala por cima) -->

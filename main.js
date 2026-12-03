@@ -295,43 +295,106 @@ app.whenReady().then(() => {
   setupMini(win);
 });
 
+// ---------- Dispositivos: nome do computador e Bluetooth conectado ----------
+// Consulta fixa ao Windows (nada que venha da página entra no comando). Só aparelhos de áudio conectados agora.
+const BT_PS = `$ErrorActionPreference='SilentlyContinue'
+[Console]::OutputEncoding=[Text.Encoding]::UTF8
+$eps=@((Get-PnpDevice -Class AudioEndpoint -PresentOnly).FriendlyName)
+$r=@(Get-PnpDevice -Class Bluetooth -PresentOnly | Where-Object { $_.InstanceId -like 'BTHENUM\\DEV_*' -or $_.InstanceId -like 'BTHLE\\DEV_*' } | ForEach-Object {
+  if (-not (Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName '{83DA6326-97A6-4088-9453-A1923F573B29} 15').Data) { return }
+  $n=[string]$_.FriendlyName
+  $mac=$_.InstanceId -replace '.*DEV_([0-9A-F]{12}).*','$1'
+  $cod=[int](Get-ItemProperty ('HKLM:\\SYSTEM\\CurrentControlSet\\Services\\BTHPORT\\Parameters\\Devices\\'+$mac)).COD
+  if ((($cod -shr 8) -band 31) -eq 4 -or ($eps | Where-Object { $_.Contains($n) })) { @{ name=$n; cod=$cod } }
+})
+ConvertTo-Json -InputObject $r -Compress`;
+let btRun = null;
+function btQuery() {
+  if (process.platform !== 'win32') return Promise.resolve([]);
+  return btRun ||= new Promise(res => require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', BT_PS], { windowsHide: true, timeout: 15000 }, (err, out) => {
+    let list = [];
+    try { list = [].concat(JSON.parse(out.trim() || '[]')); } catch {}
+    res(list.filter(b => b && typeof b.name === 'string').slice(0, 8));
+  })).finally(() => { btRun = null; });
+}
+ipcMain.handle('devices', e => fromApp(e) ? btQuery().then(bt => ({ name: require('os').hostname(), bt })) : null);
+ipcMain.on('openSound', e => { if (fromApp(e)) shell.openExternal('ms-settings:sound'); });
+
 // ---------- Mini player flutuante ----------
 // Janela pequena, sempre por cima, que não rouba o foco. Só aparece depois que uma música tocou nesta abertura do app,
 // e (no modo padrão) só quando a janela principal não está na frente. Dá para arrastar; o lugar fica salvo.
 function setupMini(win) {
   const { screen } = require('electron'), fs = require('fs');
-  const W = 400, H = 76, posFile = path.join(app.getPath('userData'), 'mini.json');
+  const posFile = path.join(app.getPath('userData'), 'mini.json');
+  // o que a pessoa escolheu no botão de personalizar (fica salvo junto com o lugar do player)
+  const SIZES = { bar: [400, 76], pill: [400, 76], card: [220, 300], compact: [290, 52] };
+  const OPTS = { shape: Object.keys(SIZES), bg: ['app', 'dark', 'light', 'accent'], op: [1, .85, .7], prog: [true, false], fav: [true, false] };
+  const PANEL = { w: 268, h: 316 };
+  const prefs = { shape: 'bar', bg: 'app', op: 1, prog: true, fav: true };
+  let saved = {};
+  try { saved = JSON.parse(fs.readFileSync(posFile, 'utf8')) || {}; } catch {}
+  for (const [k, allowed] of Object.entries(OPTS)) if (allowed.includes(saved[k])) prefs[k] = saved[k];
+  const size = () => { const [w, h] = SIZES[prefs.shape]; return [w, !prefs.prog && prefs.shape !== 'compact' ? h - 20 : h]; };
+  // anchor: canto do player na tela. Com o painel aberto a janela cresce em volta, sem o player sair do lugar.
+  let anchor = null, panel = { open: false, above: true, right: false };
   let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false, pinned = false, shown = null, time = [0, 0];
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
   const clean = s => ({ // o estado vem da página: só passa o que o mini usa, com tamanho e formato conferidos
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
     title: str(s?.title, 300), artist: str(s?.artist, 300), idle: str(s?.idle, 80), open: str(s?.open, 80),
     hot: /^#[0-9a-f]{6}$/i.test(s?.hot || '') ? s.hot : '#ff5a1f',
+    menu: Object.fromEntries(['custom', 'title', 'shape', 'bar', 'pill', 'card', 'compact', 'bg', 'app', 'dark', 'light', 'accent', 'opacity', 'prog', 'fav'].map(k => [k, str(s?.menu?.[k], 60)])),
+    theme: Object.fromEntries([ // só cores e nomes de fonte (o painel do mini usa as mesmas do app)
+      ...['card', 'paper', 'ink', 'dim', 'line', 'hot', 'onhot'].map(k => [k, /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d.,%\s/]+\))$/i.test(s?.theme?.[k] || '') ? s.theme[k] : '']),
+      ...['serif', 'sans'].map(k => [k, /^[\w\s'",-]{1,160}$/.test(s?.theme?.[k] || '') ? s.theme[k] : '']),
+      ['sharp', !!s?.theme?.sharp],
+    ]),
     anim: ['full', 'reduced', 'off'].includes(s?.anim) ? s.anim : 'full',
     art: typeof s?.art === 'string' && s.art.length < 400000 && /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(s.art) ? s.art : '',
   });
   function startPos() {
+    const [w, h] = size();
     try {
-      const p = JSON.parse(fs.readFileSync(posFile, 'utf8'));
-      const wa = screen.getDisplayMatching({ x: p.x, y: p.y, width: W, height: H }).workArea;
-      if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= wa.x - W / 2 && p.y >= wa.y && p.x <= wa.x + wa.width - W / 2 && p.y <= wa.y + wa.height - H / 2) return { x: p.x, y: Math.min(p.y, wa.y + wa.height - H) };
+      const p = saved;
+      const wa = screen.getDisplayMatching({ x: p.x, y: p.y, width: w, height: h }).workArea;
+      if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= wa.x - w / 2 && p.y >= wa.y && p.x <= wa.x + wa.width - w / 2 && p.y <= wa.y + wa.height - h / 2) return { x: p.x, y: Math.min(p.y, wa.y + wa.height - h) };
     } catch {}
     const wa = screen.getPrimaryDisplay().workArea;
-    return { x: wa.x + wa.width - W - 16, y: wa.y + wa.height - H - 16 };
+    return { x: wa.x + wa.width - w - 16, y: wa.y + wa.height - h - 16 };
+  }
+  const areaNow = () => { const [w, h] = size(); return screen.getDisplayMatching({ ...anchor, width: w, height: h }).workArea; };
+  function place() {
+    const [w, h] = size();
+    if (!panel.open) return { x: anchor.x, y: anchor.y, width: w, height: h };
+    const wide = Math.max(w, PANEL.w);
+    return { x: panel.right ? anchor.x + w - wide : anchor.x, y: panel.above ? anchor.y - PANEL.h : anchor.y, width: wide, height: h + PANEL.h };
+  }
+  const apply = () => {
+    if (!mini || mini.isDestroyed()) return;
+    mini.setResizable(true); mini.setBounds(place()); mini.setResizable(false); // janela fixa não cresce no Windows sem liberar
+  };
+  function setPanel(open) {
+    if (!anchor) return;
+    if (open) { // abre para o lado em que couber na tela
+      const [w] = size(), wa = areaNow();
+      panel = { open: true, above: anchor.y - PANEL.h >= wa.y, right: anchor.x + Math.max(w, PANEL.w) > wa.x + wa.width };
+    } else if (!panel.open) return;
+    else panel = { ...panel, open: false };
+    apply(); update();
   }
   function make() {
-    const p = startPos();
+    anchor = startPos(); panel = { ...panel, open: false };
     mini = new BrowserWindow({
-      x: p.x, y: p.y, width: W, height: H, frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
+      ...place(), frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
       fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, title: 'GHMusic',
       icon: path.join(__dirname, 'icon.png'), backgroundColor: '#00000000',
       webPreferences: { preload: path.join(__dirname, 'mini-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
     });
     mini.setAlwaysOnTop(true, 'floating');
+    mini.setOpacity(prefs.op);
     mini.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     mini.webContents.on('will-navigate', e => e.preventDefault());
-    let saveT = 0;
-    mini.on('moved', () => { clearTimeout(saveT); saveT = setTimeout(() => { if (!mini?.isDestroyed()) { const [x, y] = mini.getPosition(); fs.promises.writeFile(posFile, JSON.stringify({ x, y })).catch(() => {}); } }, 400); });
+    mini.on('blur', () => setPanel(false)); // clicou fora: o painel fecha
     mini.on('closed', () => { mini = null; ready = false; });
     mini.webContents.once('did-finish-load', () => { ready = true; update(); });
     mini.loadFile('mini.html');
@@ -341,9 +404,9 @@ function setupMini(win) {
     if (win.isDestroyed()) return;
     const front = win.isVisible() && !win.isMinimized() && win.isFocused();
     const want = armed && st?.has && !closed && (pinned || (mode !== 'off' && (mode === 'always' || !front)));
-    if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); }
+    if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) { if (panel.open) { panel = { ...panel, open: false }; apply(); } mini.hide(); } }
     else if (!mini) make();
-    else if (ready) { mini.webContents.send('miniState', st); mini.webContents.send('miniPos', ...time); if (!mini.isVisible()) mini.showInactive(); }
+    else if (ready) { mini.webContents.send('miniState', { ...st, prefs, panel, size: size() }); mini.webContents.send('miniPos', ...time); if (!mini.isVisible()) mini.showInactive(); }
     const vis = !!(want && mini && ready); // o botão do app acende quando o mini está na tela
     if (vis !== shown) { shown = vis; win.webContents.send('miniVis', vis); }
   }
@@ -363,11 +426,28 @@ function setupMini(win) {
     if (st.playing) armed = true; // "ativa só depois que você entra no app e toca uma música"
     update();
   });
-  const savePos = () => { if (mini && !mini.isDestroyed()) { const [x, y] = mini.getPosition(); fs.promises.writeFile(posFile, JSON.stringify({ x, y })).catch(() => {}); } };
+  const savePos = () => {
+    saved = { ...saved, ...anchor, ...prefs };
+    fs.promises.writeFile(posFile, JSON.stringify(saved)).catch(() => {});
+  };
+  function setPref(k, v) {
+    const [w0, h0] = size(), wa = areaNow();
+    prefs[k] = v;
+    const [w, h] = size();
+    if (w !== w0 || h !== h0) { // mudou o tamanho: a borda de baixo e o lado mais perto do canto da tela ficam no lugar
+      if (anchor.x + w0 / 2 > wa.x + wa.width / 2) anchor.x += w0 - w;
+      anchor = { x: Math.max(wa.x, Math.min(anchor.x, wa.x + wa.width - w)), y: Math.max(wa.y, Math.min(anchor.y + h0 - h, wa.y + wa.height - h)) };
+      if (panel.open) panel = { open: true, above: anchor.y - PANEL.h >= wa.y, right: anchor.x + Math.max(w, PANEL.w) > wa.x + wa.width };
+    }
+    if (mini && !mini.isDestroyed()) mini.setOpacity(prefs.op);
+    apply(); savePos(); update();
+  }
+  ipcMain.on('miniPanel', (e, open) => { if (mini && e.sender === mini.webContents) setPanel(!!open); });
+  ipcMain.on('miniPref', (e, k, v) => { if (mini && e.sender === mini.webContents && Object.hasOwn(OPTS, k) && OPTS[k].includes(v)) setPref(k, v); });
   ipcMain.on('miniMove', (e, dx, dy) => {
     if (!mini || e.sender !== mini.webContents || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
-    const [x, y] = mini.getPosition();
-    mini.setPosition(Math.round(x + Math.max(-4000, Math.min(4000, dx))), Math.round(y + Math.max(-4000, Math.min(4000, dy))));
+    anchor = { x: Math.round(anchor.x + Math.max(-4000, Math.min(4000, dx))), y: Math.round(anchor.y + Math.max(-4000, Math.min(4000, dy))) };
+    apply();
   });
   ipcMain.on('miniMoved', e => { if (mini && e.sender === mini.webContents) savePos(); });
   ipcMain.on('miniCmd', (e, c) => {

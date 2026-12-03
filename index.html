@@ -408,8 +408,31 @@
   .side { display:flex; align-items:center; gap:2px; }
   .vol { display:flex; align-items:center; gap:4px; color:var(--pdim); width:140px; }
 
+  /* Aparelhos: aviso "Tocando em…" na borda do player (não ocupa espaço) e a janela de dispositivos */
+  .onchip { display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:100%; padding:4px 11px 4px 9px; border-radius:999px; background:var(--hot); color:var(--onhot); border:1px solid var(--hot); font:700 11px/1.3 var(--sans); }
+  .onchip[hidden] { display:none; }
+  .onchip.away { background:var(--card); color:var(--hot); }
+  .onchip b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+  .onchip .ic { width:14px; height:14px; stroke-width:2.2; }
+  footer .onchip { position:absolute; right:26px; top:-14px; max-width:min(60%,300px); box-shadow:0 4px 12px #0006; }
+  .npfoot .onchip { align-self:center; }
+  footer .devb.away, .npctl .devb.away { color:var(--hot); }
+  #devs { width:min(440px,calc(100% - 32px)); }
+  #devs h2 { font-size:30px; margin-bottom:14px; }
+  .devrow { display:flex; align-items:center; gap:14px; width:100%; min-width:0; padding:8px; border-radius:14px; text-align:left; }
+  button.devrow:hover { background:var(--paper); }
+  .devic { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:13px; background:var(--paper); }
+  .devic .ic { width:24px; height:24px; }
+  .devtx { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+  .devtx b, .devtx small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .devtx small { color:var(--dim); font-size:13px; }
+  .devrow.on :is(b, .devic, .devon) { color:var(--hot); }
+  #devbody .btn { margin-top:10px; }
+  @media (min-width:761px) and (max-width:1000px) { footer { column-gap:10px; } footer .btns { gap:0; } footer .vol { width:92px; } footer .ib { width:36px; } }
+  @media (min-width:761px) and (max-width:880px) { footer .vol { display:none; } } /* janela estreita: o volume continua nas Configurações */
+
   /* DJ com IA: só um símbolo pequeno no canto; o painel abre por cima */
-  #djorb { position:fixed; z-index:3; left:20px; bottom:calc(112px + env(safe-area-inset-bottom)); width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  #djorb { position:fixed; z-index:3; left:20px; bottom:calc(var(--foot,113px) + 10px); width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
     background:var(--pbg); color:var(--hot); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); box-shadow:0 8px 24px #0007, 0 0 0 1px color-mix(in srgb,var(--pfg) 14%,transparent); }
   #djorb .ic { width:20px; height:20px; }
   #djorb::before { content:''; position:absolute; inset:-2px; border-radius:50%; padding:2px; background:conic-gradient(from var(--a,0deg), var(--hot), transparent 40%, var(--hot) 80%, transparent);
@@ -418,10 +441,10 @@
   #djorb.busy::before { animation-duration:.9s; }
   @property --a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
   @keyframes djspin { to { --a:360deg; } }
-  #djsay { position:fixed; z-index:3; left:72px; bottom:calc(114px + env(safe-area-inset-bottom)); max-width:min(320px,calc(100vw - 92px)); padding:9px 14px; border-radius:16px 16px 16px 4px; background:var(--pbg); color:var(--pfg);
+  #djsay { position:fixed; z-index:3; left:72px; bottom:calc(var(--foot,113px) + 20px); max-width:min(320px,calc(100vw - 92px)); padding:9px 14px; border-radius:16px 16px 16px 4px; background:var(--pbg); color:var(--pfg);
     -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); font-size:13px; box-shadow:0 8px 24px #0006; opacity:0; transform:translateY(6px); transition:opacity .35s, transform .35s; pointer-events:none; }
   #djsay.on { opacity:1; transform:none; }
-  #djp { position:fixed; z-index:4; left:20px; bottom:calc(164px + env(safe-area-inset-bottom)); width:min(360px,calc(100vw - 24px)); max-height:calc(100vh - 200px); overflow:auto; padding:20px; border-radius:18px;
+  #djp { position:fixed; z-index:4; left:20px; bottom:calc(var(--foot,113px) + 60px); width:min(360px,calc(100vw - 24px)); max-height:calc(100vh - var(--foot,113px) - 84px); overflow:auto; padding:20px; border-radius:18px;
     background:var(--card); color:var(--ink); box-shadow:0 30px 80px #000a, 0 0 0 1px var(--line); }
   #djp h2 { font:400 28px/1 var(--serif); letter-spacing:-.02em; padding-right:36px; }
   #djp h2 em { color:var(--hot); }
@@ -534,7 +557,7 @@
   .set input[type=range] { max-width:220px; }
 
   /* Player do YouTube: fica escondido por padrão (o botão de vídeo mostra). */
-  #ytbox { position:fixed; right:24px; bottom:120px; width:356px; height:200px; border-radius:12px; overflow:hidden; box-shadow:0 18px 40px #000, 0 0 0 1px var(--line); background:#000; z-index:4; }
+  #ytbox { position:fixed; right:24px; bottom:calc(var(--foot,113px) + 18px); width:356px; height:200px; border-radius:12px; overflow:hidden; box-shadow:0 18px 40px #000, 0 0 0 1px var(--line); background:#000; z-index:4; }
   #ytbox iframe { width:100%; height:100%; border:0; display:block; }
   #ytbox.off { opacity:0; pointer-events:none; width:200px; height:200px; right:0; bottom:0; left:auto; z-index:-1; }
 
@@ -584,7 +607,6 @@
   .npctl .ib { color:#fffc; position:relative; width:46px; height:46px; }
   .npctl .ib .ic { width:26px; height:26px; }
   .npctl .ib[aria-pressed=true] { color:#fff; }
-  .npctl .npsp { width:46px; flex:none; } /* espaço igual ao botão da fila: o play continua no centro */
   .npctl .qbtn .ic { width:22px; height:22px; }
   .npctl .playbtn { width:62px; height:62px; background:#fff; color:#000; }
   .npctl .playbtn .ic { width:28px; height:28px; }
@@ -659,9 +681,6 @@
   [data-bar=mini] .disc { width:46px; height:46px; }
   [data-bar=mini] footer :is([data-ctl=shuffle], [data-ctl=repeat], [data-ctl=prev]), [data-bar=mini] .vol { display:none; }
   [data-bar=mini] footer .playbtn { width:40px; height:40px; }
-  [data-bar=mini] #djorb { bottom:calc(84px + env(safe-area-inset-bottom)); }
-  [data-bar=mini] #djsay { bottom:calc(86px + env(safe-area-inset-bottom)); }
-  [data-bar=mini] #djp { bottom:calc(136px + env(safe-area-inset-bottom)); }
   [data-corners=sharp] :is(.art, .btn, .field, footer, dialog, .row, .addbox, .notice, .seg, .seg button, #djp, #djsay, .djchips button, #djask input, #notep, .note, .hcount, .hrw, .pill, .achip, .npcover, #ytbox, .rwcard, .rwbtns .btn) { border-radius:0 !important; }
   [data-covers=round] :is(.art, .npcover) { border-radius:50% !important; }
   [data-covers=round] .card .art { box-shadow:0 0 0 1px var(--line), 0 10px 26px #0005; }
@@ -837,10 +856,13 @@
     .disc { width:52px; height:52px; }
     .btns { grid-column:1/-1; justify-content:space-around; } .vol { display:none; }
     .side { grid-row:1; grid-column:3; }
-    #ytbox { left:10px; right:10px; width:auto; bottom:calc(180px + env(safe-area-inset-bottom)); }
-    #djorb { left:12px; bottom:calc(158px + env(safe-area-inset-bottom)); width:38px; height:38px; }
-    #djsay { left:60px; bottom:calc(160px + env(safe-area-inset-bottom)); }
-    #djp { left:12px; bottom:calc(204px + env(safe-area-inset-bottom)); max-height:calc(100vh - 240px); }
+    footer .btns { gap:0; }
+    footer .onchip { right:18px; }
+    [data-bar=mini] #devbtn { display:none; }
+    #ytbox { left:10px; right:10px; width:auto; }
+    #djorb { left:12px; width:38px; height:38px; }
+    #djsay { left:60px; }
+    #djp { left:12px; }
     dialog { padding:24px 20px; }
     dialog h2 { font-size:32px; }
     .set { flex-wrap:wrap; }
@@ -867,9 +889,6 @@
     [data-bar=mini] footer { border-radius:999px; }
     [data-bar=mini] .btns { grid-column:auto; }
     [data-bar=mini] .side { grid-row:auto; grid-column:auto; }
-    [data-bar=mini] #djorb { bottom:calc(86px + env(safe-area-inset-bottom)); }
-    [data-bar=mini] #djsay { bottom:calc(88px + env(safe-area-inset-bottom)); }
-    [data-bar=mini] #djp { bottom:calc(132px + env(safe-area-inset-bottom)); }
     #notep { top:calc(58px + env(safe-area-inset-top)); right:12px; }
     #qp, #np.open ~ #qp { inset:0; width:auto; border-radius:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); transform:translateY(36px); }
     #qp.show, #np.open ~ #qp.show { transform:none; }
@@ -967,6 +986,12 @@
   <div class="menu" id="addtolist"></div>
 </dialog>
 
+<dialog id="devs" aria-labelledby="devst">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="devst" data-i18n-html="devTitle"></h2>
+  <div id="devbody"></div>
+</dialog>
+
 <dialog id="namedlg" aria-labelledby="namet">
   <form method="dialog">
     <h2 id="namet"></h2>
@@ -1023,8 +1048,10 @@
     <button class="ib qbtn" id="qbtn" aria-pressed="false" data-i18n-al="navQueue" data-icon="queue2"></button>
     <button class="ib" id="vidbtn" aria-pressed="false" data-i18n-al="showVideo" data-icon="video" hidden></button>
     <button class="ib" id="minibtn" aria-pressed="false" data-i18n-al="miniShow" data-icon="pip" hidden></button>
+    <button class="ib devb" id="devbtn" data-i18n-al="devBtn" data-icon="devices"></button>
     <label class="vol"><span data-icon="vol"></span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" data-i18n-al="volume"></label>
   </div>
+  <button class="onchip" id="onchip" hidden></button>
 </footer>
 
 <section id="np" hidden aria-labelledby="nptitle">
@@ -1043,7 +1070,7 @@
       <div class="npfoot">
         <div class="prog"><span id="npcur">0:00</span><input type="range" id="npseek" min="0" max="100" value="0" step="0.1" data-i18n-al="position"><span id="npdur">0:00</span></div>
         <div class="npctl">
-          <span class="npsp" aria-hidden="true"></span>
+          <button class="ib devb" id="npdevbtn" data-i18n-al="devBtn" data-icon="devices"></button>
           <button class="ib" data-ctl="shuffle" aria-pressed="false" data-i18n-al="shuffle" data-icon="shuffle"></button>
           <button class="ib" data-ctl="prev" data-i18n-al="prev" data-icon="prev"></button>
           <button class="playbtn" data-ctl="play" data-i18n-al="play" data-icon="play"></button>
@@ -1051,6 +1078,7 @@
           <button class="ib" data-ctl="repeat" aria-pressed="false" data-i18n-al="repeat" data-icon="repeat"></button>
           <button class="ib qbtn" id="npqbtn" aria-pressed="false" data-i18n-al="navQueue" data-icon="queue2"></button>
         </div>
+        <button class="onchip" id="nponchip" hidden></button>
       </div>
     </div>
     <div class="ly" id="ly" aria-live="off"><div class="lyad" id="lyad" role="status" hidden></div><div class="lyin" id="lyin"></div></div>
@@ -1105,6 +1133,12 @@ const ICONS = {
   key: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/>',
   spark: '<path class="f" d="M11 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/><path class="f" d="M18.5 15c.25 1.9 1.1 2.75 3 3-1.9.25-2.75 1.1-3 3-.25-1.9-1.1-2.75-3-3 1.9-.25 2.75-1.1 3-3z"/>',
   phone: '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 18h3"/>',
+  devices: '<path d="M10.8 15.2H4.6a1.8 1.8 0 0 1-1.8-1.8V6.2a1.8 1.8 0 0 1 1.8-1.8h11a1.8 1.8 0 0 1 1.8 1.8v.6M6.4 19.4h4.4M8.6 15.2v4.2"/><rect x="13.8" y="9.8" width="7.4" height="10.4" rx="1.9"/><circle class="f" cx="17.5" cy="16.9" r="1.1"/>',
+  pc: '<rect x="3" y="4.4" width="18" height="12" rx="2.2"/><path d="M8.5 20.2h7M12 16.4v3.8"/>',
+  speaker: '<rect x="5.8" y="2.8" width="12.4" height="18.4" rx="3.4"/><circle cx="12" cy="14.4" r="3.6"/><circle class="f" cx="12" cy="7.2" r="1.4"/>',
+  car: '<path d="M3.8 17v-4.4l2.1-5c.3-.7 1-1.2 1.8-1.2h8.6c.8 0 1.5.5 1.8 1.2l2.1 5V17zM3.8 12.6h16.4M6.4 17v2.4M17.6 17v2.4M6.8 14.8h1.8M15.4 14.8h1.8"/>',
+  earbuds: '<path d="M10 7.6a3.6 3.6 0 1 0-3.6 3.6h1v7.4a1.3 1.3 0 0 0 2.6 0zM14 7.6a3.6 3.6 0 1 1 3.6 3.6h-1v7.4a1.3 1.3 0 0 1-2.6 0z"/>',
+  headset: '<path d="M4.4 15v-3.2a7.6 7.6 0 0 1 15.2 0V15"/><rect x="3.4" y="12.2" width="4" height="6.2" rx="1.9"/><rect x="16.6" y="12.2" width="4" height="6.2" rx="1.9"/><path d="M18.6 18.4c0 1.8-1.8 2.8-4.2 2.8h-1.2"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 1.8c.3.4 0 .9-.4.9H4.8c-.4 0-.7-.5-.4-.9z"/><path d="M10 20.8a2.2 2.2 0 0 0 4 0"/>',
   flame: '<path d="M12 21c-3.6 0-6.2-2.5-6.2-6 0-3.2 2.4-5.4 3.6-7.8.4 1.6 1.3 2.6 2.4 3.1.2-3 1.6-5.4 3.6-7.3.3 3.3 3 5.7 3 10 0 4.2-2.8 8-6.4 8z"/>',
   gift: '<rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12M12 8C10.8 4.5 7.5 4 7 6c-.4 1.6 2.5 2 5 2zm0 0c1.2-3.5 4.5-4 5-2 .4 1.6-2.5 2-5 2z"/>',
@@ -1117,6 +1151,8 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 // ---------- Idiomas ----------
 const I18N = {
   pt: {
+    mnCustom: 'Personalizar o mini player', mnBg: 'Fundo', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Pílula', mnCard: 'Cartão', mnCompact: 'Compacto', mnAccent: 'Destaque', mnOpacity: 'Opacidade', mnProg: 'Mostrar o tempo da música', mnFav: 'Mostrar o botão de favoritar',
+    onDev: 'Tocando em {0}', devBtn: 'Conectar a um dispositivo', devTitle: 'Conectar a um <em>dispositivo</em>', devThis: 'Este aparelho', devHere: 'Este aparelho · toque para ouvir aqui', devOthers: 'Seus outros aparelhos', devNoBt: 'Nenhum dispositivo Bluetooth conectado.', devOutput: 'Escolher a saída de som', devActive: 'Saída atual', devConnected: 'Conectado', bt_speaker: 'Caixa de som', bt_car: 'Carro', bt_earbuds: 'Fone de ouvido', bt_headset: 'Headset', devPlaying: 'Tocando: {0}', devReady: 'Toque para ouvir lá', devOpen: 'Abra o GHMusic no outro aparelho para ele aparecer aqui.', devNeedSync: 'Para passar a música entre o PC e o celular, ligue a sincronização nos dois.', devSyncOn: 'Ligar sincronização', devConnecting: 'Conectando a {0}…', devFail: '{0} não respondeu. Veja se o GHMusic está aberto lá.', devPickSong: 'Escolha uma música primeiro.', devLocal: 'Arquivos deste aparelho não podem ser enviados para outro.', devMoved: 'A música passou para {0}',
     openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
     updNew: 'O que há de novo', updDownload: 'Baixar e instalar', updLater: 'Agora não', updTitle: 'Atualização disponível', updVer: 'Versão {0} (você tem a {1})', updDl: 'Baixando… {0}%', updOpen: 'Abrindo o instalador… confirme a instalação na tela do Android.', updErr: 'Não deu para baixar. Tente de novo.', updNone: 'Você já tem a versão mais nova ({0}).', updCheck: 'Procurar atualizações', sAbout: 'Sobre', sVersion: 'Versão {0}', addToPl: 'Adicionar à playlist',
     djOpen: 'Abrir o DJ', djAskPh: 'Peça ao DJ: “algo animado pra treinar”…', djAskGo: 'Pedir', djAuto: 'DJ contínuo', djAutoHint: 'Quando a fila acabar, o DJ segue no mesmo clima',
@@ -1184,6 +1220,8 @@ const I18N = {
     sLang: 'Idioma', sData: 'Dados', sSync: 'Transferir por código', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
   },
   en: {
+    mnCustom: 'Customize mini player', mnBg: 'Background', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Shape', mnBar: 'Bar', mnPill: 'Pill', mnCard: 'Card', mnCompact: 'Compact', mnAccent: 'Accent', mnOpacity: 'Opacity', mnProg: 'Show song time', mnFav: 'Show favorite button',
+    onDev: 'Playing on {0}', devBtn: 'Connect to a device', devTitle: 'Connect to a <em>device</em>', devThis: 'This device', devHere: 'This device · tap to listen here', devOthers: 'Your other devices', devNoBt: 'No Bluetooth device connected.', devOutput: 'Choose sound output', devActive: 'Current output', devConnected: 'Connected', bt_speaker: 'Speaker', bt_car: 'Car', bt_earbuds: 'Earphones', bt_headset: 'Headset', devPlaying: 'Playing: {0}', devReady: 'Tap to listen there', devOpen: 'Open GHMusic on the other device to see it here.', devNeedSync: 'To move music between PC and phone, turn on sync on both.', devSyncOn: 'Turn on sync', devConnecting: 'Connecting to {0}…', devFail: '{0} did not respond. Check that GHMusic is open there.', devPickSong: 'Pick a song first.', devLocal: 'Files on this device cannot be sent to another one.', devMoved: 'Music moved to {0}',
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
     updNew: 'What’s new', updDownload: 'Download and install', updLater: 'Not now', updTitle: 'Update available', updVer: 'Version {0} (you have {1})', updDl: 'Downloading… {0}%', updOpen: 'Opening the installer… confirm the install on Android.', updErr: 'Couldn’t download. Try again.', updNone: 'You already have the newest version ({0}).', updCheck: 'Check for updates', sAbout: 'About', sVersion: 'Version {0}', addToPl: 'Add to playlist',
     djOpen: 'Open the DJ', djAskPh: 'Ask the DJ: “something upbeat for the gym”…', djAskGo: 'Ask', djAuto: 'Endless DJ', djAutoHint: 'When the queue ends, the DJ keeps the same vibe going',
@@ -1251,6 +1289,8 @@ const I18N = {
     sLang: 'Language', sData: 'Data', sSync: 'Transfer by code', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
   },
   es: {
+    mnCustom: 'Personalizar el mini reproductor', mnBg: 'Fondo', mnApp: 'App', mnTitle: 'Mini reproductor', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Píldora', mnCard: 'Tarjeta', mnCompact: 'Compacto', mnAccent: 'Acento', mnOpacity: 'Opacidad', mnProg: 'Mostrar el tiempo de la canción', mnFav: 'Mostrar el botón de favorito',
+    onDev: 'Sonando en {0}', devBtn: 'Conectar a un dispositivo', devTitle: 'Conectar a un <em>dispositivo</em>', devThis: 'Este dispositivo', devHere: 'Este dispositivo · toca para escuchar aquí', devOthers: 'Tus otros dispositivos', devNoBt: 'Ningún dispositivo Bluetooth conectado.', devOutput: 'Elegir la salida de sonido', devActive: 'Salida actual', devConnected: 'Conectado', bt_speaker: 'Altavoz', bt_car: 'Coche', bt_earbuds: 'Auriculares', bt_headset: 'Auriculares con micrófono', devPlaying: 'Sonando: {0}', devReady: 'Toca para escuchar allí', devOpen: 'Abre GHMusic en el otro dispositivo para verlo aquí.', devNeedSync: 'Para pasar la música entre PC y móvil, activa la sincronización en ambos.', devSyncOn: 'Activar sincronización', devConnecting: 'Conectando a {0}…', devFail: '{0} no respondió. Comprueba que GHMusic esté abierto allí.', devPickSong: 'Elige una canción primero.', devLocal: 'Los archivos de este dispositivo no se pueden enviar a otro.', devMoved: 'La música pasó a {0}',
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
     updNew: 'Novedades', updDownload: 'Descargar e instalar', updLater: 'Ahora no', updTitle: 'Actualización disponible', updVer: 'Versión {0} (tienes la {1})', updDl: 'Descargando… {0}%', updOpen: 'Abriendo el instalador… confirma la instalación en Android.', updErr: 'No se pudo descargar. Inténtalo de nuevo.', updNone: 'Ya tienes la versión más nueva ({0}).', updCheck: 'Buscar actualizaciones', sAbout: 'Acerca de', sVersion: 'Versión {0}', addToPl: 'Añadir a playlist',
     djOpen: 'Abrir el DJ', djAskPh: 'Pídele al DJ: “algo animado para entrenar”…', djAskGo: 'Pedir', djAuto: 'DJ continuo', djAutoHint: 'Cuando acabe la cola, el DJ sigue en el mismo ambiente',
@@ -2651,6 +2691,12 @@ async function widgetPush() {
   if (!/^https:\/\/|^data:image\/(jpeg|png|webp);base64,/.test(art)) art = '';
   const st = { has: !!t, title: t?.title || '', artist: t?.artist || '', art, playing: !!t && !isPaused(), want: !!t && wantPlay, fav: !!t && isFav(t), canFav: !!t && !t.local,
     light: isLight(), anim: set.anim, hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
+  if (window.ghm?.mini) { // PC: textos e cores para o painel de personalizar do mini player
+    const css = getComputedStyle(h);
+    st.menu = Object.fromEntries(Object.entries({ custom: 'mnCustom', title: 'mnTitle', shape: 'mnShape', bar: 'mnBar', pill: 'mnPill', card: 'mnCard', compact: 'mnCompact', bg: 'mnBg', app: 'mnApp', dark: 'thDark', light: 'thLight', accent: 'mnAccent', opacity: 'mnOpacity', prog: 'mnProg', fav: 'mnFav' }).map(([k, v]) => [k, T(v)]));
+    st.theme = Object.fromEntries(['card', 'paper', 'ink', 'dim', 'line', 'hot', 'onhot', 'serif', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
+    st.theme.sharp = h.dataset.corners === 'sharp';
+  }
   const k = JSON.stringify(st) + set.mini; if (k === wgLast) return; wgLast = k;
   if (window.ghm?.mini) window.ghm.mini(st, set.mini);
   else WGN.widget(st).catch(() => {});
@@ -5255,6 +5301,265 @@ keysReady.then(async () => {
 });
 document.addEventListener('visibilitychange', () => { if (syncCode) document.hidden ? (saveStats(), syncNow()) : syncNow(); });
 
+// ---------- Aparelhos: "Tocando em…", conectar a um dispositivo e Bluetooth ----------
+// Canal separado do de sincronização (mesmo código de pareamento, mesma criptografia): cada aparelho publica o que está
+// tocando e recebe comandos ('take' = toque isto aqui; 'stop' = pare, passou para outro). Vale com o GHMusic aberto.
+const DEV_KIND = window.Capacitor?.isNativePlatform?.() ? 'phone' : 'pc';
+const devNative = window.ghm?.devices ? () => window.ghm.devices() : GHN?.devices ? ask => GHN.devices({ ask: !!ask }) : null;
+let devName = DEV_KIND === 'pc' ? 'PC' : 'Android', btList = [];
+let liveDevs = {}, liveBusy = false, liveAt = 0, liveWroteAt = 0, liveSig = '', liveErr = false, liveDirty = true, liveAck = '', liveAckSent = '', livePos = null, livePending = null;
+const liveSeen = new Map(), liveStamp = new Map(), liveDone = new Set(), liveOut = [];
+
+// qual desenho usar para o aparelho Bluetooth: primeiro pelo nome, depois pela classe que ele anuncia
+function btKind(name, cod = 0) {
+  const n = String(name || '').toLowerCase();
+  if (/buds|pods|tws|earbud|earphone|in-ear|\bear\b|fone|\bwf-|neckband/.test(n)) return 'earbuds';
+  if (/\bwh-|headset|headphone|over-ear|studio|quietcomfort|momentum|\btune ?\d{3}/.test(n)) return 'headset';
+  if (/\bcar\b|carro|multim[ií]dia|uconnect|\bsync\b|mylink|carplay|handsfree|hands-free|pioneer|kenwood/.test(n)) return 'car';
+  if (/speaker|caixa|\bflip\b|\bcharge\b|\bgo ?\d|boombox|soundbar|sound bar|xtreme|partybox|soundlink|boom|\becho\b|\bnest\b|\bsrs-/.test(n)) return 'speaker';
+  const major = (cod >> 8) & 31, minor = (cod >> 2) & 63;
+  if (major === 4) { if (minor === 8 || minor === 2) return 'car'; if (minor === 5 || minor === 7 || minor === 10) return 'speaker'; if (minor === 1) return 'headset'; }
+  return 'earbuds';
+}
+console.assert(btKind('Galaxy Buds2') === 'earbuds' && btKind('WH-1000XM5') === 'headset' && btKind('JBL Flip 5') === 'speaker' && btKind('HB20 Multimídia') === 'car' && btKind('XYZ', 0x240420) === 'car' && btKind('XYZ', 0x240414) === 'speaker' && btKind('XYZ', 0x240404) === 'headset' && btKind('XYZ') === 'earbuds', 'btKind');
+
+async function devScan(ask) {
+  if (!devNative) return;
+  try {
+    const r = await devNative(ask);
+    if (r?.name) devName = String(r.name).slice(0, 40);
+    let list = (r?.bt || []).map(b => ({ name: String(b.name || '').slice(0, 60), cod: +b.cod || 0, out: !!b.out })).filter(b => b.name);
+    if (DEV_KIND === 'pc' && list.length) { // PC: é a saída de som atual se o nome aparece no aparelho padrão do Windows
+      const outs = await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) || [];
+      const def = (outs.find(d => d.kind === 'audiooutput' && d.deviceId === 'default')?.label || '').toLowerCase();
+      list = list.map(b => ({ ...b, out: def.includes(b.name.toLowerCase()) }));
+    }
+    btList = list;
+  } catch (e) { console.warn('aparelhos', e); }
+  devPaint();
+}
+const openOutput = () => window.ghm?.openSound ? window.ghm.openSound() : GHN?.outputSwitcher?.().catch(() => {});
+
+// o que vem do canal é conferido antes de usar
+const safeUrl = u => /^https:\/\/[^\s"'<>\\]+$/.test(u || '') ? u : '';
+function liveTrack(t) {
+  if (!t || t.local || typeof t.title !== 'string' || !ID_RE.test(t.id || '')) return null;
+  const o = { id: t.id, title: t.title.slice(0, 200), artist: String(t.artist || '').slice(0, 200), duration: +t.duration || 0, preview: !!t.preview, cover: safeUrl(t.cover), src: safeUrl(t.src) };
+  if (typeof t.album === 'string') o.album = t.album.slice(0, 200);
+  return o;
+}
+console.assert(liveTrack({ id: 'dz_1', title: 'a', cover: 'javascript:x' }).cover === '' && !liveTrack({ id: '"><img', title: 'a' }), 'liveTrack');
+function liveClean(d) {
+  const out = { dev: {}, cmd: {} }, now = Date.now();
+  for (const [id, v] of Object.entries(d?.dev || {})) if (/^[0-9a-f]{16}$/.test(id) && v && Math.abs(now - v.at) < 864e5)
+    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, ack: String(v.ack || '') };
+  for (const [id, a] of Object.entries(d?.cmd || {})) if (out.dev[id] && Array.isArray(a)) {
+    const l = a.filter(c => c && typeof c.id === 'string' && Math.abs(now - c.at) < 120000);
+    if (l.length) out.cmd[id] = l.slice(-5);
+  }
+  return out;
+}
+const devOnline = id => Date.now() - (liveSeen.get(id) || 0) < 80000;
+function remotePlaying() {
+  const hit = Object.entries(liveDevs).find(([id, d]) => id !== syncDev && d.playing && Date.now() - (liveSeen.get(id) || 0) < 45000);
+  return hit ? { id: hit[0], ...hit[1] } : null;
+}
+function remotePos(r) {
+  const age = (Date.now() - r.at) / 1000, since = age >= 0 && age < 60 ? age : (Date.now() - liveSeen.get(r.id)) / 1000;
+  return Math.min(r.t?.duration || 1e9, r.p + (r.playing ? since : 0));
+}
+
+const playingHere = () => idx >= 0 && !!queue[idx] && wantPlay;
+function myLive() {
+  const t = idx >= 0 ? queue[idx] : null;
+  return { n: devName, k: DEV_KIND, at: Date.now(), playing: playingHere(), title: t?.title || '', t: t ? liveTrack(t) : null,
+    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t ? Math.round(curTime() || 0) : 0, ack: liveAck };
+}
+const liveSignature = () => { const m = myLive(); return JSON.stringify([m.n, m.playing, m.title, m.t?.id, m.q.map(x => x.id)]); };
+const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 : 0))) > 8;
+
+// toca aqui a fila recebida, a partir do ponto em que ela estava
+function playTaken(q, p, from, since = Date.now()) {
+  queue = q; upNext = []; qFrom = from; qStop = false;
+  start(0, false);
+  const seq = playSeq, t0 = Date.now();
+  return new Promise(res => {
+    const iv = setInterval(() => {
+      if (seq !== playSeq || Date.now() - t0 > 20000) { clearInterval(iv); res(false); }
+      else if (!switching && !isPaused() && curDur() > 0) { // enquanto carregava, o outro continuou tocando: soma esse tempo
+        clearInterval(iv); const at = p + Math.max(0, Math.min(30, (Date.now() - since) / 1000)); if (at > 3 && p < curDur()) seekTo(Math.min(at, curDur() - 3)); res(true); // perto do fim não volta ao começo; só se aqui a versão for mais curta (prévia)
+      }
+    }, 300);
+  });
+}
+function liveRun(c, from) {
+  if (c.c === 'stop') { if (playingHere()) { toggle(); toast(T('devMoved', from)); } liveAck = c.id; return; }
+  if (c.c !== 'take') return;
+  const q = (Array.isArray(c.q) ? c.q : []).slice(0, 50).map(liveTrack).filter(Boolean);
+  if (!q.length) return;
+  playTaken(q, +c.p || 0, from, c.at).then(ok => { if (ok) { liveAck = c.id; liveDirty = true; } });
+}
+function devSend(to, cmd) {
+  const id = syncDev.slice(0, 6) + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  liveOut.push({ to, cmd: { ...cmd, id, at: Date.now() } }); liveDirty = true;
+  return id;
+}
+function liveRead(doc) {
+  const now = Date.now();
+  for (const [id, d] of Object.entries(doc.dev)) {
+    if (!liveStamp.has(id)) liveSeen.set(id, Math.abs(now - d.at) < 80000 ? Math.min(now, d.at) : 0); // primeira leitura: vale a hora dele
+    else if (liveStamp.get(id) !== d.at) liveSeen.set(id, now); // depois: gravou de novo = está aberto (não depende dos relógios)
+    liveStamp.set(id, d.at);
+  }
+  liveDevs = doc.dev;
+  for (const c of doc.cmd[syncDev] || []) if (!liveDone.has(c.id)) { liveDone.add(c.id); liveRun(c, String(c.from || '').slice(0, 40)); }
+  const pd = livePending;
+  if (pd && doc.dev[pd.to]?.ack === pd.id) { // o outro confirmou que está tocando: agora quem tocava pode parar
+    livePending = null;
+    if (pd.src === syncDev) { if (playingHere()) toggle(); }
+    else devSend(pd.src, { c: 'stop', from: pd.name });
+    toast(T('devMoved', pd.name));
+  }
+}
+async function liveTick() {
+  if (liveBusy || !syncCode || !navigator.onLine) return;
+  liveBusy = true; liveAt = Date.now(); liveDirty = false;
+  try {
+    const { chan, key } = await syncKeys(syncCode, 'ghm-live'), url = SYNC_URL + chan;
+    let r = await rawFetch(url, { cache: 'no-store' }), ver = 0, raw = null;
+    if (r.ok) { const j = await r.json(); ver = j.ver; raw = await openDoc(j.data, key).catch(() => null); } else if (r.status !== 404) throw new Error('servidor ' + r.status);
+    for (let tries = 0; tries < 3; tries++) {
+      const doc = liveClean(raw);
+      liveRead(doc);
+      const sig = liveSignature(), me = myLive(), mine = doc.cmd[syncDev] || [];
+      const must = sig !== liveSig || liveSought() || Date.now() - liveWroteAt > (me.playing ? 20000 : 45000) || liveOut.length || liveAck !== liveAckSent || mine.some(c => liveDone.has(c.id)) || !doc.dev[syncDev];
+      if (!must) break;
+      doc.dev[syncDev] = me;
+      const sending = liveOut.slice();
+      for (const { to, cmd } of sending) (doc.cmd[to] ||= []).push(cmd);
+      for (const k of Object.keys(doc.cmd)) { doc.cmd[k] = doc.cmd[k].filter(c => !liveDone.has(c.id)); if (!doc.cmd[k].length) delete doc.cmd[k]; }
+      const data = await sealDoc(doc, key);
+      r = await rawFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: ver, data }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        for (const s of sending) { const i = liveOut.indexOf(s); if (i >= 0) liveOut.splice(i, 1); }
+        liveSig = sig; liveWroteAt = Date.now(); liveAckSent = me.ack; livePos = { p: me.p, at: me.at, playing: me.playing };
+        break;
+      }
+      if (r.status !== 409) throw new Error('servidor ' + r.status);
+      ver = j.ver || 0; raw = j.data ? await openDoc(j.data, key).catch(() => null) : null; // outro aparelho gravou antes
+    }
+    liveErr = false;
+  } catch (e) { liveErr = true; console.warn('aparelhos', e); } finally { liveBusy = false; devPaint(); }
+}
+// de quanto em quanto tempo olhar o canal (0 = parado: celular em segundo plano sem tocar)
+function liveEvery() {
+  if (livePending || $('devs').open) return 2500;
+  const others = Object.keys(liveDevs).some(id => id !== syncDev && devOnline(id));
+  if (!document.hidden) return others ? 4000 : 12000;
+  return DEV_KIND === 'pc' || playingHere() ? 10000 : 0;
+}
+
+// passa a música para o aparelho escolhido (ou traz para cá a que toca em outro)
+function moveTo(to) {
+  const r = playingHere() ? null : remotePlaying(), src = r ? r.id : syncDev;
+  if (to === src) return $('devs').close();
+  let q, p, from;
+  if (r) { q = [r.t, ...r.q].filter(Boolean); p = remotePos(r); from = r.n; }
+  else {
+    if (idx < 0 || !queue[idx]) return toast(T('devPickSong'));
+    if (queue[idx].local) return toast(T('devLocal'));
+    q = [queue[idx], ...upNext, ...queue.slice(idx + 1)].map(liveTrack).filter(Boolean).slice(0, 50); p = curTime() || 0; from = devName;
+  }
+  if (!q.length) return toast(T('devLocal'));
+  $('devs').close();
+  if (to === syncDev) { playTaken(q, p, from); devSend(src, { c: 'stop', from: devName }); return; }
+  const name = liveDevs[to]?.n || '';
+  livePending = { id: devSend(to, { c: 'take', q, p, from }), to, src, name, at: Date.now() };
+  toast(T('devConnecting', name));
+}
+
+let devChipSig = '', devListSig = '';
+function devPaint() {
+  const here = playingHere(), r = here ? null : remotePlaying(), bt = btList.find(b => b.out);
+  const name = here ? bt?.name || devName : r ? r.n : '';
+  const icon = r ? r.k : bt ? btKind(bt.name, bt.cod) : DEV_KIND;
+  const sig = [name, icon, !!r, set.lang].join('|');
+  if (sig !== devChipSig) {
+    devChipSig = sig;
+    for (const c of [$('onchip'), $('nponchip')]) {
+      c.hidden = !name; c.classList.toggle('away', !!r); c.replaceChildren();
+      if (name) { const i = el('span'); i.innerHTML = ic(icon); c.append(i, el('b', '', T('onDev', name))); }
+    }
+    for (const b of [$('devbtn'), $('npdevbtn')]) b.classList.toggle('away', !!r);
+  }
+  if ($('devs').open) devRender();
+}
+function devRender() {
+  const here = playingHere(), r = here ? null : remotePlaying(), track = idx >= 0 ? queue[idx] : null;
+  const others = Object.entries(liveDevs).filter(([id]) => id !== syncDev && devOnline(id));
+  const sig = JSON.stringify([set.lang, devName, here, here && track?.title, r?.id, btList, others.map(([id, d]) => [id, d.n, d.k, d.playing, d.title]), !!syncCode]);
+  if (sig === devListSig) return;
+  devListSig = sig;
+  const box = $('devbody'), focus = document.activeElement?.dataset?.dev;
+  const row = (icon, title, sub, on, fn, key) => {
+    const b = el(fn ? 'button' : 'div', 'devrow' + (on ? ' on' : ''));
+    if (fn) { b.type = 'button'; b.onclick = fn; b.dataset.dev = key; }
+    const i = el('span', 'devic'); i.innerHTML = ic(icon);
+    const tx = el('span', 'devtx'); tx.append(el('b', '', title), el('small', '', sub));
+    b.append(i, tx);
+    if (on) { const m = el('span', 'devon'); m.innerHTML = ic('vol'); b.append(m); }
+    return b;
+  };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+  const kids = [row(DEV_KIND, devName, here && track ? T('devPlaying', track.title) : r ? T('devHere') : T('devThis'), here, r ? () => moveTo(syncDev) : null, syncDev)];
+  kids.push(el('h3', '', T('devOthers')));
+  if (!syncCode) kids.push(el('p', 'a', T('devNeedSync')), btn('btn hot', T('devSyncOn'), () => { $('devs').close(); openSettingsAt('set-sync'); }));
+  else if (!others.length) kids.push(el('p', 'a', T('devOpen')));
+  else for (const [id, d] of others) kids.push(row(d.k, d.n, d.playing && d.title ? T('devPlaying', d.title) : T('devReady'), d.playing, () => moveTo(id), id));
+  kids.push(el('h3', '', 'Bluetooth'));
+  if (!btList.length) kids.push(el('p', 'a', T('devNoBt')));
+  else for (const b of btList) { const k = btKind(b.name, b.cod); kids.push(row(k, b.name, `${T('bt_' + k)} · ${T(b.out ? 'devActive' : 'devConnected')}`, b.out, openOutput, 'bt:' + b.name)); }
+  if (devNative) kids.push(btn('btn', T('devOutput'), openOutput));
+  box.replaceChildren(...kids);
+  if (focus) [...box.querySelectorAll('[data-dev]')].find(e => e.dataset.dev === focus)?.focus();
+}
+function openDevices() { devListSig = ''; devRender(); $('devs').showModal(); devScan(true); liveDirty = true; }
+for (const id of ['devbtn', 'npdevbtn', 'onchip', 'nponchip']) $(id).onclick = openDevices;
+
+// no celular, os botões de aparelhos e fila descem para a linha dos controles: sobra espaço para o nome da música
+const phoneMq = matchMedia('(max-width:760px)');
+function devLayout() {
+  const foot = document.querySelector('footer'), btns = foot.querySelector('.btns'), side = foot.querySelector('.side'), d = $('devbtn'), qb = $('qbtn');
+  if (phoneMq.matches && document.documentElement.dataset.bar !== 'mini') { btns.prepend(d); btns.append(qb); }
+  else { $('lybtn').after(qb); side.insertBefore(d, side.querySelector('.vol')); }
+}
+// DJ, balão dele e vídeo ficam sempre acima do player, seja qual for a altura dele (formato, tela, área segura)
+function footRoom() { const f = document.querySelector('footer'); document.documentElement.style.setProperty('--foot', Math.round(f.offsetHeight + (parseFloat(getComputedStyle(f).bottom) || 0)) + 'px'); }
+new ResizeObserver(footRoom).observe(document.querySelector('footer'), { box: 'border-box' });
+addEventListener('resize', footRoom);
+phoneMq.addEventListener('change', devLayout);
+new MutationObserver(() => { devLayout(); footRoom(); }).observe(document.documentElement, { attributeFilter: ['data-bar'] });
+devLayout();
+
+let devScanAt = 0;
+setInterval(() => {
+  devPaint();
+  if (livePending && Date.now() - livePending.at > 30000) { // não respondeu: cancela o pedido e a música continua onde estava
+    liveDone.add(livePending.id);
+    for (let i = liveOut.length - 1; i >= 0; i--) if (liveOut[i].cmd.id === livePending.id) liveOut.splice(i, 1);
+    toast(T('devFail', livePending.name)); livePending = null; liveDirty = true;
+  }
+  if (GHN?.devices && playingHere() && Date.now() - devScanAt > 15000) { devScanAt = Date.now(); devScan(); }
+  if (!syncCode) { liveDevs = {}; return; }
+  const since = Date.now() - liveAt, every = liveEvery();
+  if (since < (liveErr ? 15000 : 1500)) return;
+  if (liveDirty || liveOut.length || liveSignature() !== liveSig || liveSought() || (every && since >= every)) liveTick();
+}, 1000);
+document.addEventListener('visibilitychange', () => { liveDirty = true; if (!document.hidden) devScan(); });
+navigator.mediaDevices?.addEventListener?.('devicechange', () => setTimeout(devScan, 800));
+setTimeout(devScan, 2500);
+
 // ---------- Sincronização por código ----------
 // GHM2: JSON compacto em base64 com IDs (favoritas, playlists com nome e músicas, chave). Os dados vêm de novo das fontes.
 const b64e = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -5359,7 +5664,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.0.4', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.1.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

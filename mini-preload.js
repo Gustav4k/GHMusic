@@ -6,4 +6,6 @@ contextBridge.exposeInMainWorld('mini', {
   cmd: c => ipcRenderer.send('miniCmd', String(c)),
   move: (dx, dy) => ipcRenderer.send('miniMove', +dx, +dy),
   moved: () => ipcRenderer.send('miniMoved'),
+  panel: open => ipcRenderer.send('miniPanel', !!open),
+  pref: (k, v) => ipcRenderer.send('miniPref', String(k), v),
 });

@@ -35,7 +35,7 @@ import java.net.URL;
 import java.util.Locale;
 
 // Instalar a atualização de dentro do app (a página sozinha não consegue).
-@CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }) })
+@CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }), @Permission(alias = "bt", strings = { "android.permission.BLUETOOTH_CONNECT" }) })
 public class GHNativePlugin extends Plugin {
     static GHNativePlugin instance;
     static volatile boolean playing = false; // a página quer tocar (MainActivity mantém a página "visível" em segundo plano)
@@ -68,6 +68,67 @@ public class GHNativePlugin extends Plugin {
                 ok = m.requestPinAppWidget(new android.content.ComponentName(getContext(), MusicWidget.class), null, null);
         }
         JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o);
+    }
+    // Dispositivos: nome do celular e áudio Bluetooth conectado. A lista de saídas não pede permissão; saber o tipo
+    // (carro, caixa, fone) pede "Dispositivos por perto" no Android 12+, só quando há algo conectado e a pessoa abre a lista.
+    private boolean btAsked = false;
+    @PluginMethod
+    public void devices(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 31 && Boolean.TRUE.equals(call.getBoolean("ask", false)) && !btAsked
+                && getPermissionState("bt") != PermissionState.GRANTED && !btOutputs().isEmpty()) {
+            btAsked = true; requestPermissionForAlias("bt", call, "btResult"); return;
+        }
+        listDevices(call);
+    }
+    @PermissionCallback
+    private void btResult(PluginCall call) { listDevices(call); }
+    private java.util.List<android.media.AudioDeviceInfo> btOutputs() {
+        java.util.List<android.media.AudioDeviceInfo> out = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT < 23) return out;
+        android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
+            int t = d.getType(); // 7 SCO, 8 A2DP, 23 aparelho auditivo, 26 fone BLE, 27 caixa BLE
+            if (t == 7 || t == 8 || t == 23 || t == 26 || t == 27) out.add(d);
+        }
+        return out;
+    }
+    private void listDevices(PluginCall call) {
+        Context ctx = getContext();
+        String name = Settings.Global.getString(ctx.getContentResolver(), "device_name");
+        if (name == null || name.trim().isEmpty()) name = Build.MODEL;
+        String routed = null; // para onde a música está indo agora (Android 13+ conta; antes disso, o primeiro estéreo)
+        if (Build.VERSION.SDK_INT >= 33) {
+            android.media.AudioManager am = (android.media.AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            routed = "";
+            for (android.media.AudioDeviceInfo d : am.getAudioDevicesForAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()))
+                routed += "|" + d.getProductName() + "#" + d.getType() + "|";
+        }
+        boolean mayClass = Build.VERSION.SDK_INT >= 28 && (Build.VERSION.SDK_INT < 31 || getPermissionState("bt") == PermissionState.GRANTED);
+        java.util.LinkedHashMap<String, JSObject> found = new java.util.LinkedHashMap<>();
+        for (android.media.AudioDeviceInfo d : btOutputs()) {
+            String n = String.valueOf(d.getProductName());
+            boolean out = routed != null ? routed.contains("|" + n + "#" + d.getType() + "|") : found.isEmpty() && d.getType() != 7;
+            JSObject o = found.get(n);
+            if (o != null) { if (out) o.put("out", true); continue; } // o mesmo aparelho aparece como chamada e como música
+            int cod = 0;
+            if (mayClass) try {
+                android.bluetooth.BluetoothManager bm = (android.bluetooth.BluetoothManager) ctx.getSystemService(Context.BLUETOOTH_SERVICE);
+                android.bluetooth.BluetoothClass c = bm.getAdapter().getRemoteDevice(d.getAddress()).getBluetoothClass();
+                if (c != null) cod = c.getDeviceClass();
+            } catch (Exception ignored) {}
+            o = new JSObject(); o.put("name", n); o.put("cod", cod); o.put("out", out); found.put(n, o);
+        }
+        JSArray bt = new JSArray();
+        for (JSObject o : found.values()) bt.put(o);
+        JSObject r = new JSObject(); r.put("name", name); r.put("bt", bt); call.resolve(r);
+    }
+    // Janela do próprio Android para escolher por onde sai o som (Android 14+); antes disso, as configurações de Bluetooth.
+    @PluginMethod
+    public void outputSwitcher(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= 34) try { ok = android.media.MediaRouter2.getInstance(getContext()).showSystemOutputSwitcher(); } catch (Exception ignored) {}
+        if (!ok) try { getActivity().startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) {}
+        call.resolve();
     }
     // Outro app tocando: o Android não avisa quando o outro app só "abaixa o volume" dos demais (ou pede o foco por instantes).
     // Este vigia conta os players de mídia tocando agora no aparelho (de todos os apps, sem saber quais) e avisa a página.

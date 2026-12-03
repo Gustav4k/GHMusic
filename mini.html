@@ -3,15 +3,48 @@
 <head>
 <meta charset="utf-8">
 <!-- Mini player flutuante do PC: só mostra o que a janela principal manda e devolve toques nos botões. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https: data:; font-src 'self'">
 <title>GHMusic</title>
 <style>
+  /* as mesmas fontes do app (o painel de personalizar usa a que a pessoa escolheu) */
+  @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:Fraunces; src:url(fonts/fraunces-latin-wght-italic.woff2) format('woff2'); font-weight:100 900; font-style:italic; font-display:swap; }
+  @font-face { font-family:'Space Grotesk'; src:url(fonts/space-grotesk-latin-wght-normal.woff2) format('woff2'); font-weight:300 700; font-display:swap; }
+  @font-face { font-family:Syne; src:url(fonts/syne-latin-wght-normal.woff2) format('woff2'); font-weight:400 800; font-display:swap; }
+  @font-face { font-family:Inter; src:url(fonts/inter-latin-wght-normal.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+  @font-face { font-family:'JetBrains Mono'; src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2'); font-weight:100 800; font-display:swap; }
+  @font-face { font-family:Caveat; src:url(fonts/caveat-latin-wght-normal.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:'Bebas Neue'; src:url(fonts/bebas-neue-latin-400-normal.woff2) format('woff2'); font-display:swap; }
+  @font-face { font-family:Atkinson; src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2'); font-weight:400 500; font-display:swap; }
+  @font-face { font-family:Atkinson; src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2'); font-weight:600 900; font-display:swap; }
+  @font-face { font-family:Syne; src:url(fonts/unbounded-cyrillic-wght-normal.woff2) format('woff2'); font-weight:400 800; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Syne; src:url(fonts/unbounded-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:400 800; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:'Space Grotesk'; src:url(fonts/manrope-cyrillic-wght-normal.woff2) format('woff2'); font-weight:300 700; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:'Space Grotesk'; src:url(fonts/manrope-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:300 700; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Fraunces; src:url(fonts/lora-cyrillic-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Fraunces; src:url(fonts/lora-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Fraunces; src:url(fonts/lora-cyrillic-wght-italic.woff2) format('woff2'); font-weight:100 900; font-style:italic; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Fraunces; src:url(fonts/lora-cyrillic-ext-wght-italic.woff2) format('woff2'); font-weight:100 900; font-style:italic; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:'Bebas Neue'; src:url(fonts/oswald-cyrillic-wght-normal.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:'Bebas Neue'; src:url(fonts/oswald-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Inter; src:url(fonts/inter-cyrillic-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Inter; src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:100 900; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Atkinson; src:url(fonts/inter-cyrillic-wght-normal.woff2) format('woff2'); font-weight:400 500; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Atkinson; src:url(fonts/inter-cyrillic-wght-normal.woff2) format('woff2'); font-weight:600 900; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Atkinson; src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:400 500; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Atkinson; src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:600 900; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:'JetBrains Mono'; src:url(fonts/jetbrains-mono-cyrillic-wght-normal.woff2) format('woff2'); font-weight:100 800; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:'JetBrains Mono'; src:url(fonts/jetbrains-mono-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:100 800; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+  @font-face { font-family:Caveat; src:url(fonts/caveat-cyrillic-wght-normal.woff2) format('woff2'); font-weight:400 700; font-style:normal; font-display:swap; unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family:Caveat; src:url(fonts/caveat-cyrillic-ext-wght-normal.woff2) format('woff2'); font-weight:400 700; font-style:normal; font-display:swap; unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
   :root { --bg:rgba(22,22,22,.94); --fg:#fff; --dim:#ffffff99; --line:#ffffff17; --btn:#fff; --onbtn:#000; --hot:#ff5a1f; color-scheme:dark; }
   :root.light { --bg:rgba(250,250,250,.95); --fg:#0b0b0b; --dim:#00000094; --line:#00000014; --btn:#0b0b0b; --onbtn:#fff; color-scheme:light; }
   * { box-sizing:border-box; margin:0; }
   html, body { height:100%; background:transparent; overflow:hidden; }
-  body { font:12px/1.3 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:var(--fg); user-select:none; padding:4px; }
-  #bar { height:100%; display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0 8px 0 6px; background:var(--bg); border:1px solid var(--line); border-radius:12px;
+  body { font:12px/1.3 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; color:var(--fg); user-select:none; padding:4px; display:flex; flex-direction:column; align-items:flex-start; }
+  body.right { align-items:flex-end; }
+  body.below { flex-direction:column-reverse; }
+  #bar { position:relative; flex:none; width:var(--bw,392px); height:var(--bh,68px); display:flex; flex-direction:column; justify-content:center; gap:5px; padding:0 8px 0 6px; background:var(--bg); border:1px solid var(--line); border-radius:12px;
     box-shadow:0 4px 14px #0006; cursor:grab; touch-action:none; opacity:0; transform:translateY(6px); transition:opacity .25s, transform .25s; }
   body.on #bar { opacity:1; transform:none; }
   body.drag #bar { cursor:grabbing; }
@@ -40,6 +73,59 @@
   #x { width:22px; height:22px; border-radius:50%; color:var(--dim); }
   #x:hover { color:var(--fg); background:var(--line); }
   #x .ic { width:10px; height:10px; stroke-width:3; }
+  /* personalizar: botão pequeno no canto de cima */
+  #opts { position:absolute; z-index:1; top:0; left:0; width:18px; height:18px; border-radius:11px 0 9px 0; background:#000a; color:#fff; opacity:.8; }
+  #opts:hover { opacity:1; }
+  #opts .ic { width:12px; height:12px; stroke-width:2.2; }
+  #prog[hidden] { display:none; }
+  :root.accent { --bg:var(--hot); --fg:#fff; --dim:#ffffffcc; --line:#ffffff33; --btn:#fff; --onbtn:#000; }
+  :root.accent.pale { --fg:#000; --dim:#000000b3; --line:#00000026; --btn:#000; --onbtn:#fff; }
+  :root.accent #fill { background:var(--fg); }
+  :root.accent #fav[aria-pressed=true] { color:var(--fg); }
+  /* formatos */
+  [data-shape=pill] #bar { border-radius:999px; padding:0 18px 0 14px; }
+  :root:is([data-shape=pill], [data-shape=card], [data-shape=compact]) #cover { padding:0; } /* a capa preenche o quadro */
+  [data-shape=pill] #cover { border-radius:50%; }
+  [data-shape=pill] #prog { padding:0 12px 0 8px; }
+  [data-shape=pill] #opts { left:9px; top:3px; border-radius:50%; }
+  [data-shape=card] #bar { justify-content:flex-start; padding:10px; border-radius:16px; }
+  [data-shape=card] #row { flex-wrap:wrap; justify-content:center; gap:6px 8px; }
+  [data-shape=card] #cover { width:176px; height:176px; margin:0 8px; border-radius:10px; }
+  [data-shape=card] #meta { flex:0 0 100%; }
+  [data-shape=card] :is(#t, #a) { text-align:center; }
+  [data-shape=card] #x { position:absolute; top:14px; right:20px; background:#000a; color:#fff; }
+  [data-shape=card] #opts { left:20px; top:14px; width:22px; height:22px; border-radius:50%; }
+  [data-shape=compact] #bar { padding:0 6px 0 6px; gap:0; }
+  [data-shape=compact] #row { gap:8px; }
+  [data-shape=compact] #cover { width:32px; height:32px; }
+  [data-shape=compact] :is(#prev, #fav, #prog) { display:none; }
+  [data-shape=compact] #opts { width:15px; height:15px; }
+  [data-shape=compact] #opts .ic { width:10px; height:10px; }
+  /* painel de personalizar, com a cara do app */
+  #pwrap { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:6px; }
+  body.below #pwrap { justify-content:flex-start; padding:6px 0 0; }
+  #pwrap[hidden] { display:none; }
+  #panel { width:260px; padding:12px 14px 12px; background:var(--pcard,#171717); color:var(--pink,#fff); border:1px solid var(--pline,#2a2a2a); border-radius:16px; box-shadow:0 6px 18px #0007; font-family:var(--psans,"Segoe UI",system-ui,sans-serif); }
+  #panel h2 { font:400 22px/1.1 var(--pserif,Georgia,serif); letter-spacing:-.02em; }
+  #panel h2 em { color:var(--phot,var(--hot)); }
+  #panel h3 { margin:11px 0 6px; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--pdim,#9a9a9a); }
+  #shapes { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  #shapes button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 0 5px; border:1px solid var(--pline,#2a2a2a); border-radius:10px; color:var(--pdim,#9a9a9a); font-size:10px; font-weight:700; }
+  #shapes button[aria-pressed=true] { border-color:var(--phot,var(--hot)); color:var(--phot,var(--hot)); }
+  #shapes svg { width:30px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+  #shapes svg .f { fill:currentColor; stroke:none; }
+  .seg { display:flex; gap:2px; padding:3px; background:var(--ppaper,#0b0b0b); border:1px solid var(--pline,#2a2a2a); border-radius:999px; }
+  .seg button { flex:1 1 auto; display:block; padding:4px 4px; border-radius:999px; font-size:11px; font-weight:700; color:var(--pdim,#9a9a9a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seg button[aria-pressed=true] { background:var(--pink,#fff); color:var(--ppaper,#0b0b0b); }
+  .sw { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:10px; padding:0; font-size:12px; font-weight:600; text-align:left; }
+  .sw i { flex:none; width:30px; height:18px; border-radius:999px; background:var(--pline,#2a2a2a); position:relative; }
+  .sw i::after { content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--pdim,#9a9a9a); }
+  .sw[aria-checked=true] i { background:var(--phot,var(--hot)); }
+  .sw[aria-checked=true] i::after { transform:translateX(12px); background:var(--ponhot,#fff); }
+  .sw:disabled { opacity:.4; cursor:default; }
+  .sharp :is(#panel, #shapes button, .seg, .seg button) { border-radius:0; }
+  [data-anim=full] .sw i, [data-anim=full] .sw i::after { transition:transform .2s cubic-bezier(.2,.8,.2,1), background-color .2s; }
+  [data-anim=full] #panel { animation:swapIn .25s cubic-bezier(.2,.8,.2,1); }
   :focus-visible { outline:2px solid var(--hot); outline-offset:2px; }
   /* animações (seguem a opção do app): troca de música, toque nos botões, play pulsando */
   [data-anim=full] .swap { animation:swapIn .45s cubic-bezier(.2,.8,.2,1); }
@@ -56,7 +142,21 @@
 </style>
 </head>
 <body>
+  <div id="pwrap" hidden>
+    <div id="panel" role="dialog" aria-labelledby="ptitle">
+      <h2 id="ptitle"></h2>
+      <h3 data-l="shape"></h3>
+      <div id="shapes" role="group"><button data-k="shape" data-v="bar"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="5" width="28" height="10" rx="2.5"/><rect class="f" x="4" y="7.6" width="4.8" height="4.8" rx="1"/></svg><span data-l="bar"></span></button><button data-k="shape" data-v="pill"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="1" y="5" width="28" height="10" rx="5"/><circle class="f" cx="7" cy="10" r="2.6"/></svg><span data-l="pill"></span></button><button data-k="shape" data-v="card"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="8" y="1" width="14" height="18" rx="3"/><rect class="f" x="11" y="4" width="8" height="7.5" rx="1.2"/><path d="M11.5 15.2h7"/></svg><span data-l="card"></span></button><button data-k="shape" data-v="compact"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="5" y="6" width="20" height="8" rx="2.5"/><rect class="f" x="7.4" y="8" width="4" height="4" rx=".8"/></svg><span data-l="compact"></span></button></div>
+      <h3 data-l="bg"></h3>
+      <div class="seg" role="group"><button data-k="bg" data-v="app" data-l="app"></button><button data-k="bg" data-v="dark" data-l="dark"></button><button data-k="bg" data-v="light" data-l="light"></button><button data-k="bg" data-v="accent" data-l="accent"></button></div>
+      <h3 data-l="opacity"></h3>
+      <div class="seg" role="group"><button data-k="op" data-v="1">100%</button><button data-k="op" data-v="0.85">85%</button><button data-k="op" data-v="0.7">70%</button></div>
+      <button class="sw" role="switch" data-k="prog"><span data-l="prog"></span><i></i></button>
+      <button class="sw" role="switch" data-k="fav"><span data-l="fav"></span><i></i></button>
+    </div>
+  </div>
   <div id="bar">
+    <button id="opts" aria-haspopup="dialog" aria-expanded="false"></button>
     <div id="row">
     <button id="cover" data-cmd="open"><img id="img" alt="" hidden></button>
     <div id="meta"><span id="t">GHMusic</span><span id="a"></span></div>
