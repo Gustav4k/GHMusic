@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.0.3",
- "body": "## Consertos\n- **Compartilhar playlist:** playlists grandes agora geram um link curto. Antes o link era cortado no celular e não abria no PC. Ao copiar, o aviso aparece em cima do botão.\n- **Abas \"refrescando\":** a sincronização só redesenha a tela quando algo mudou de verdade.\n\nPara abrir um link curto, o outro aparelho precisa estar na 2.0.3 ou mais nova. A playlist enviada fica guardada cifrada no servidor de sincronização; só quem tem o link consegue ler.\n",
+ "tag_name": "v2.0.4",
+ "body": "## Novidades\n- **Retrospectiva maior:** a música que ficou no repeat, um calendário do seu ano (melhor dia, maior sequência), seu perfil de ouvinte e a comparação com o ano anterior.\n- **Mini player (PC):** agora mostra o tempo atual, a posição e a duração da música.\n\n## Correções\n- O botão Voltar do celular volta para a tela anterior em vez de fechar o app.\n- O ícone de \"traduzindo\" não vira mais uma bola.\n- Os avisos aparecem por cima da letra, da Retrospectiva e das janelas.\n- Link de playlist do GHMusic funciona no campo de importar.\n- Compartilhar a Retrospectiva no Android e salvar como playlist sem duplicar.\n- \"Transferir por código\" deixou de ter o mesmo nome da sincronização automática.\n",
  "assets": [
   {
-   "name": "GHMusic-2.0.3.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.3/GHMusic-2.0.3.exe",
-   "size": 120631214,
-   "digest": "sha256:7aeaebd736752d22567b3b5a3b77cd2bdc4a6ad8abea216572c93822b63c57f3"
+   "name": "GHMusic-2.0.4.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.4/GHMusic-2.0.4.exe",
+   "size": 120634855,
+   "digest": "sha256:00416efecb899666354e836c0cd53afa0338fba99ebdb1a9fd94fb83871ebba0"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.3/GHMusic.apk",
-   "size": 5690812,
-   "digest": "sha256:96ac25511b6a0dd7e61f11c2973ae84fef592e90ff64b684d0cf21e035798c39"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.4/GHMusic.apk",
+   "size": 5696246,
+   "digest": "sha256:8023e53ce817371d91390d14a34de4076726f806476809787f6fcd994062618e"
   }
  ]
 }
