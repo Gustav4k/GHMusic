@@ -168,6 +168,10 @@
   /* fila e playlist: o botão dá um pulo e um "+1" sobe; linha nova entra, linha tirada sai */
   @keyframes bump { 0% { transform:scale(1); } 35% { transform:scale(1.32) rotate(-8deg); } 70% { transform:scale(.92); } 100% { transform:scale(1); } }
   [data-anim=full] .bump, [data-anim=reduced] .bump { animation:bump .5s cubic-bezier(.2,.8,.2,1); }
+  #toast { position:fixed; inset:max(64px, calc(env(safe-area-inset-top) + 16px)) 16px auto; margin:0 auto; width:fit-content; max-width:calc(100% - 32px); border:0; padding:10px 16px; border-radius:18px; background:#151515f2; color:#fff; font:700 13px/1.4 var(--sans); text-align:center; box-shadow:0 10px 30px #0008, 0 0 0 1px #ffffff2b; pointer-events:none; overflow:hidden; z-index:20; }
+  #toast:empty { display:none; }
+  #toast:popover-open { animation:toastIn .25s ease-out; }
+  @keyframes toastIn { from { opacity:0; transform:translateY(-8px); } }
   .plusone { white-space:nowrap; position:fixed; z-index:9; pointer-events:none; font:800 13px var(--sans); color:var(--hot); transform:translate(-50%,-50%); animation:plusUp .9s cubic-bezier(.2,.8,.2,1) forwards; }
   @keyframes plusUp { 0% { opacity:0; transform:translate(-50%,-30%) scale(.7); } 25% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-260%) scale(1.15); } }
   @keyframes rowIn { from { opacity:0; transform:translateX(26px); background:color-mix(in srgb,var(--hot) 22%,transparent); } 60% { background:color-mix(in srgb,var(--hot) 14%,transparent); } }
@@ -608,7 +612,13 @@
   .trb { width:auto; height:36px; padding:0 12px; border-radius:999px; gap:6px; display:inline-flex; align-items:center; font-weight:800; letter-spacing:.06em; }
   .trb .ic { width:19px; height:19px; }
   .trb[aria-pressed=true] { background:#ffffff26; color:#fff; }
-  .trb.busy::after { content:''; width:12px; height:12px; border-radius:50%; border:2px solid #fff; border-right-color:transparent; animation:spin2 .8s linear infinite; }
+  .trb[aria-pressed=true]::after { content:none; } /* a pílula já mostra que está ligado; sem o pontinho solto embaixo */
+  /* traduzindo: três pontinhos no lugar do ícone, no mesmo espaço (o botão não muda de tamanho) */
+  .trdots { width:19px; display:flex; justify-content:space-between; }
+  .trdots i { width:4px; height:4px; border-radius:50%; background:currentColor; animation:trdot .9s ease-in-out infinite; }
+  .trdots i:nth-child(2) { animation-delay:.15s; }
+  .trdots i:nth-child(3) { animation-delay:.3s; }
+  @keyframes trdot { 0%, 60%, 100% { opacity:.35; transform:none; } 30% { opacity:1; transform:translateY(-4px); } }
   .trmenu { position:absolute; top:44px; right:0; z-index:3; min-width:230px; padding:6px; border-radius:14px; background:#141414ee; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 20px 50px #000a, 0 0 0 1px #ffffff1f; text-transform:none; letter-spacing:0; }
   .trmenu small { display:block; padding:8px 10px 6px; color:#fff9; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
   .trmenu button { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:10px; border-radius:8px; font-size:14px; font-weight:600; color:#fff; }
@@ -748,7 +758,7 @@
   @keyframes rwdrop { from { transform:translateY(-110%) rotate(-14deg); opacity:0; } }
   .rwnum { font-variant-numeric:tabular-nums; }
   .rwdisc { width:min(44vw,300px); aspect-ratio:1; border-radius:50%; background:repeating-radial-gradient(#0d0d0d 0 2px,#1c1c1c 2px 4px); display:grid; place-items:center; box-shadow:0 30px 80px #0009; animation:spin 7s linear infinite; }
-  .rwdisc img, .rwdisc span { width:44%; aspect-ratio:1; border-radius:50%; object-fit:cover; display:grid; place-items:center; font:900 40px var(--serif); background:var(--hot); }
+  .rwdisc img, .rwdisc span { height:auto; width:44%; aspect-ratio:1; border-radius:50%; object-fit:cover; display:grid; place-items:center; font:900 40px var(--serif); background:var(--hot); }
   .rwrow { display:flex; align-items:center; gap:clamp(20px,5vw,60px); flex-wrap:wrap; }
   .rwlist { list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; }
   .rwlist li { display:grid; grid-template-columns:2em 56px minmax(0,1fr) auto; align-items:center; gap:16px; font-size:clamp(17px,2.3vw,26px); font-weight:700; opacity:0; transform:translateX(-40px); }
@@ -776,8 +786,29 @@
   .rwslide.on .rwmonths b { transform:none; transition-delay:calc(var(--j) * 60ms + 700ms); }
   .rwcard { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:26px; border-radius:24px; background:#ffffff14; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 0 0 1px #ffffff26; }
   .rwcard div small { display:block; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; opacity:.7; }
-  .rwcard div b { display:block; font:400 clamp(20px,2.8vw,34px)/1.1 var(--serif); margin-top:4px; overflow-wrap:anywhere; }
+  .rwcard div b { display:block; font:400 clamp(20px,2.8vw,34px)/1.1 var(--serif); margin-top:4px; overflow-wrap:break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .rwcard .wide { grid-column:1/-1; }
+  .rwcover { width:min(52vw,280px); aspect-ratio:1; flex:none; }
+  .rwcover img, .rwcover .ph { width:100%; height:100%; border-radius:18px; object-fit:cover; display:grid; place-items:center; font:900 72px var(--serif); box-shadow:0 30px 80px #0009; }
+  .rwmid.rwsong { font-size:clamp(30px,5vw,64px); line-height:1.05; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+  .rwcal { display:grid; grid-template-columns:repeat(31,minmax(0,1fr)); gap:2px; max-width:620px; width:100%; }
+  .rwcal i { aspect-ratio:1; border-radius:2px; background:#ffffff1c; }
+  .rwcal i.on { background:rgb(255 255 255 / calc(.3 + var(--v) * .6)); }
+  .rwcal i.pk { background:var(--hot); }
+  .rwcal i.no { visibility:hidden; }
+  /* tela baixa (celular pequeno ou deitado): resumo e calendário mais compactos para caber inteiros */
+  @media (max-height:760px) {
+    .rwslide { gap:10px; padding-top:92px; padding-bottom:40px; }
+    .rwin { gap:10px; }
+    .rwin .rwmid { font-size:clamp(28px,min(7.5vw,7vh),80px); }
+    .rwcard { gap:10px; padding:14px; grid-template-columns:repeat(3,1fr); }
+    .rwcard div b { font-size:clamp(15px,min(2.8vw,3.2vh),30px); }
+    .rwcard div small { font-size:9px; letter-spacing:.08em; }
+    .rwcover { width:min(42vw,28vh); }
+    .rwclock { --cs:min(60vw,30vh); }
+    .rwmonths { height:80px; }
+    .rwbtns .btn { padding:8px 12px; }
+  }
   .rwbtns { display:flex; gap:10px; flex-wrap:wrap; position:relative; z-index:2; }
   .rwbtns .btn { border-color:#fff; color:#fff; }
   .rwbtns .btn:hover, .rwbtns .btn.hot { background:#fff; color:#000; }
@@ -1101,7 +1132,7 @@ const I18N = {
     agoNow: 'agora', agoMin: 'há {0} min', agoH: 'há {0} h', agoD: 'há {0} d',
     uMin1: 'minuto', uMin: 'minutos', uHour1: 'hora', uHour: 'horas', uDay1: 'dia', uDay: 'dias', uYear1: 'ano', uYear: 'anos', and: ' e ',
     hTime: 'Tempo ouvindo música no GHMusic', hTotalMin: '{0} minutos no total', hStreak: '{0} dias seguidos', hYear: 'Em {0}: {1}', hToday: 'Hoje: {0}', hRecent: 'Ouvidas recentemente', hArtists: 'Seus artistas', hArtistsHint: 'Toque para uma rádio do artista', hTrend: 'Em alta agora', hAll: 'Ver tudo', hEmpty: 'Toque numa música e o contador começa.', hRadio: 'Rádio de {0}',
-    rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver agora', rwLive: 'Seu ano em música. Atualiza até 31 de dezembro.', rwSoon: 'Sua Retrospectiva {0} chega em {1} dias', rwSoonB: 'Continue ouvindo: ela conta tudo o que você ouvir até lá.', rwPast: 'Anteriores',
+    rwMore: '{0}% a mais que em {1}.', rwLess: '{0}% a menos que em {1}.', rwReplayT: 'Essa ficou no repeat', rwReplayN: 'Tocou {0} vezes', rwCal: 'Seu calendário', rwDaysT: '{0} dias com música', rwBestDay: 'Seu dia mais musical: {0}, com {1}.', rwStreakT: 'Maior sequência: {0} dias seguidos.', rwWeekday: 'Seu dia da semana: {0}.', rwPlays: '{0} plays no ano.', rwKindT: 'Seu perfil de ouvinte', rwDaysS: 'Dias com música', rwStreakS: 'Maior sequência', rwKindS: 'Perfil', rwKindFan: 'Fã de carteirinha', rwKindFanB: '{0} foi {1}% de tudo o que você ouviu.', rwKindReplay: 'Modo repeat', rwKindReplayB: '“{0}” tocou {1} vezes.', rwKindExplorer: 'Alma exploradora', rwKindExplorerB: 'Foram {0} artistas diferentes.', rwKindOwl: 'Coruja da madrugada', rwKindOwlB: 'É de madrugada que a sua música acontece.', rwKindEarly: 'Trilha da manhã', rwKindEarlyB: 'Você começa o dia com música.', rwKindMix: 'Gosto equilibrado', rwKindMixB: 'Um pouco de tudo, na medida certa.', rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver agora', rwLive: 'Seu ano em música. Atualiza até 31 de dezembro.', rwSoon: 'Sua Retrospectiva {0} chega em {1} dias', rwSoonB: 'Continue ouvindo: ela conta tudo o que você ouvir até lá.', rwPast: 'Anteriores',
     rwHi: 'Seu ano em música', rwHeard: 'Neste ano você ouviu', rwMinutes: 'minutos de música', rwAlbums: 'É como ouvir {0} álbuns inteiros, em {1} dias diferentes.', rwTopA: 'Seu artista do ano', rwWith: '{0} juntos', rwTop5A: 'Quem mais tocou para você', rwTopS: 'Suas músicas do ano', rwTimes: '{0}×', rwHourT: 'Você é da {0}', rwPeak: 'Seu horário de pico é às {0}h.', rwMonth: 'Seu mês mais musical: {0}.', rwDj: 'O DJ GH montou {0} sets para você.', rwNoDj: 'Ano que vem, deixe o DJ ✦ montar sets para você.', rwVariety: 'Você passeou por', rwArtistsN: '{0} artistas', rwSongsN: '{0} músicas', rwLib: '{0} favoritas e {1} playlists na sua coleção.',
     rwSummary: 'Seu {0} em resumo', rwSave: 'Salvar como playlist', rwShare: 'Compartilhar', rwAgain: 'Ver de novo', rwSaved: 'Playlist “{0}” criada', rwPlName: 'Top {0} · Retrospectiva', rwShareTxt: 'Minha Retrospectiva {0} no GHMusic: {1} de música. Artista do ano: {2}.', rwCopied: 'Copiado para a área de transferência', rwThin: 'Ainda há pouco para contar. Ouça mais e volte: a Retrospectiva {0} se atualiza até 31 de dezembro.', rwFromLib: 'Com base na sua coleção', rwTap: 'Toque para avançar', rwNone: '—', rwP0: 'madrugada', rwP1: 'manhã', rwP2: 'tarde', rwP3: 'noite', rwMinShort: 'min', rwSongOfYear: 'Música do ano', rwTopArtistS: 'Artista do ano', rwHours: 'Horário de pico', rwListened: 'Tempo ouvindo',
     sLayout: 'Layout', sGrid: 'Listas de músicas', grBig: 'Grade', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra do player', barFloat: 'Flutuante', barDock: 'Fixa', barMini: 'Mini', sCorners: 'Cantos', cnRound: 'Arredondados', cnSharp: 'Retos', sCovers: 'Capas', cvSquare: 'Quadradas', cvRound: 'Discos', sBg: 'Fundo', bgPlain: 'Liso', bgGlow: 'Cor da capa', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo dos títulos', h1Solid: 'Cheio', h1Outline: 'Contorno', h1Grad: 'Degradê',
@@ -1118,7 +1149,7 @@ const I18N = {
     settings: 'Configurações', close: 'Fechar', add: 'Adicionar', save: 'Salvar', cancel: 'Cancelar', plName: 'Nome da playlist',
     nothing: 'Nada tocando', pickOne: 'Escolha um disco', position: 'Posição', shuffle: 'Aleatório', prev: 'Anterior', play: 'Tocar', pause: 'Pausar', next: 'Próxima', repeat: 'Repetir',
     lyrics: 'Letra', showVideo: 'Mostrar vídeo do YouTube', volume: 'Volume', openNp: 'Abrir a tela da música', nowPlaying: 'Tocando agora', lyEarlier: 'Letra mais cedo', lyLater: 'Letra mais tarde',
-    syncTitle: 'Sincronizar <em>aparelhos</em>', syncIntro: 'Leve suas favoritas e playlists do PC para o celular (ou ao contrário).', sync1: '1. No aparelho que já tem tudo', copyCode: 'Copiar meu código', yourCode: 'Seu código',
+    syncTitle: 'Transferir <em>por código</em>', syncIntro: 'Leve suas favoritas e playlists do PC para o celular (ou ao contrário).', sync1: '1. No aparelho que já tem tudo', copyCode: 'Copiar meu código', yourCode: 'Seu código',
     sendYourself: 'Mande o código para você mesmo (WhatsApp, e-mail…).', sync2: '2. No outro aparelho', pasteCode: 'Cole o código aqui', otherCode: 'Código do outro aparelho', import: 'Importar',
     sync3: '3. Músicas completas no app', ytIntro: 'Músicas comerciais tocam inteiras pelo player oficial do YouTube, dentro do GHMusic. Para isso, cole uma chave gratuita da YouTube Data API (100 buscas por dia; cada música fica salva e não gasta de novo). Ela vai junto no código acima.',
     ytKey: 'Chave da API do YouTube', saveKey: 'Salvar chave', howKey: 'Como criar a chave ↗',
@@ -1150,7 +1181,7 @@ const I18N = {
     sAppearance: 'Aparência', sTheme: 'Tema', thDark: 'Escuro', thLight: 'Claro', thAuto: 'Automático', sAccent: 'Cor de destaque', sFont: 'Fonte dos títulos', fSerif: 'Serifada', fSans: 'Moderna', sSize: 'Tamanho do texto', szS: 'P', szM: 'M', szL: 'G',
     sMotion: 'Animações', anFull: 'Completas', anRed: 'Reduzidas', anOff: 'Desligadas', sMotionHint: 'Disco girando, fundo da letra e transições',
     sPlayback: 'Reprodução', sAutoLy: 'Abrir a letra ao tocar', sAutoLyHint: 'Quando você escolhe uma música', sVideo: 'Mostrar vídeo do YouTube', sVolume: 'Volume', sFull: 'Músicas completas (chave do YouTube)', sFullOn: 'Ativado', sFullOff: 'Desativado', configure: 'Configurar',
-    sLang: 'Idioma', sData: 'Dados', sSync: 'Sincronizar aparelhos', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
+    sLang: 'Idioma', sData: 'Dados', sSync: 'Transferir por código', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
   },
   en: {
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
@@ -1168,7 +1199,7 @@ const I18N = {
     agoNow: 'now', agoMin: '{0} min ago', agoH: '{0} h ago', agoD: '{0} d ago',
     uMin1: 'minute', uMin: 'minutes', uHour1: 'hour', uHour: 'hours', uDay1: 'day', uDay: 'days', uYear1: 'year', uYear: 'years', and: ' and ',
     hTime: 'Time listening on GHMusic', hTotalMin: '{0} minutes in total', hStreak: '{0} days in a row', hYear: 'In {0}: {1}', hToday: 'Today: {0}', hRecent: 'Recently played', hArtists: 'Your artists', hArtistsHint: 'Tap for an artist radio', hTrend: 'Trending now', hAll: 'See all', hEmpty: 'Play a song and the counter starts.', hRadio: '{0} radio',
-    rwTitle: 'Retrospective {0}', rwOpen: 'Watch now', rwLive: 'Your year in music. Updates until December 31.', rwSoon: 'Your Retrospective {0} arrives in {1} days', rwSoonB: 'Keep listening: it counts everything until then.', rwPast: 'Past years',
+    rwMore: '{0}% more than in {1}.', rwLess: '{0}% less than in {1}.', rwReplayT: 'This one stayed on repeat', rwReplayN: 'Played {0} times', rwCal: 'Your calendar', rwDaysT: '{0} days with music', rwBestDay: 'Your most musical day: {0}, with {1}.', rwStreakT: 'Longest streak: {0} days in a row.', rwWeekday: 'Your day of the week: {0}.', rwPlays: '{0} plays this year.', rwKindT: 'Your listener profile', rwDaysS: 'Days with music', rwStreakS: 'Longest streak', rwKindS: 'Profile', rwKindFan: 'Devoted fan', rwKindFanB: '{0} was {1}% of everything you heard.', rwKindReplay: 'Repeat mode', rwKindReplayB: '“{0}” played {1} times.', rwKindExplorer: 'Explorer', rwKindExplorerB: '{0} different artists.', rwKindOwl: 'Night owl', rwKindOwlB: 'Your music happens after midnight.', rwKindEarly: 'Morning soundtrack', rwKindEarlyB: 'You start the day with music.', rwKindMix: 'Balanced taste', rwKindMixB: 'A bit of everything, just right.', rwTitle: 'Retrospective {0}', rwOpen: 'Watch now', rwLive: 'Your year in music. Updates until December 31.', rwSoon: 'Your Retrospective {0} arrives in {1} days', rwSoonB: 'Keep listening: it counts everything until then.', rwPast: 'Past years',
     rwHi: 'Your year in music', rwHeard: 'This year you listened to', rwMinutes: 'minutes of music', rwAlbums: 'That’s like {0} full albums, across {1} different days.', rwTopA: 'Your artist of the year', rwWith: '{0} together', rwTop5A: 'Who played for you the most', rwTopS: 'Your songs of the year', rwTimes: '{0}×', rwHourT: 'You’re {0}', rwPeak: 'Your peak hour is {0}:00.', rwMonth: 'Your most musical month: {0}.', rwDj: 'DJ GH built {0} sets for you.', rwNoDj: 'Next year, let the ✦ DJ build sets for you.', rwVariety: 'You wandered through', rwArtistsN: '{0} artists', rwSongsN: '{0} songs', rwLib: '{0} liked songs and {1} playlists in your collection.',
     rwSummary: 'Your {0} in a nutshell', rwSave: 'Save as playlist', rwShare: 'Share', rwAgain: 'Watch again', rwSaved: 'Playlist “{0}” created', rwPlName: 'Top {0} · Retrospective', rwShareTxt: 'My GHMusic Retrospective {0}: {1} of music. Artist of the year: {2}.', rwCopied: 'Copied to the clipboard', rwThin: 'Not much to tell yet. Listen more and come back: Retrospective {0} updates until December 31.', rwFromLib: 'Based on your collection', rwTap: 'Tap to continue', rwNone: '—', rwP0: 'a night owl', rwP1: 'a morning person', rwP2: 'an afternoon listener', rwP3: 'an evening listener', rwMinShort: 'min', rwSongOfYear: 'Song of the year', rwTopArtistS: 'Artist of the year', rwHours: 'Peak hour', rwListened: 'Time listening',
     sLayout: 'Layout', sGrid: 'Song lists', grBig: 'Grid', grCompact: 'Compact', grList: 'List', sBar: 'Player bar', barFloat: 'Floating', barDock: 'Docked', barMini: 'Mini', sCorners: 'Corners', cnRound: 'Rounded', cnSharp: 'Sharp', sCovers: 'Covers', cvSquare: 'Square', cvRound: 'Records', sBg: 'Background', bgPlain: 'Plain', bgGlow: 'Cover color', bgAurora: 'Aurora', bgGrain: 'Grain', sH1: 'Title style', h1Solid: 'Solid', h1Outline: 'Outline', h1Grad: 'Gradient',
@@ -1185,7 +1216,7 @@ const I18N = {
     settings: 'Settings', close: 'Close', add: 'Add', save: 'Save', cancel: 'Cancel', plName: 'Playlist name',
     nothing: 'Nothing playing', pickOne: 'Pick a record', position: 'Position', shuffle: 'Shuffle', prev: 'Previous', play: 'Play', pause: 'Pause', next: 'Next', repeat: 'Repeat',
     lyrics: 'Lyrics', showVideo: 'Show YouTube video', volume: 'Volume', openNp: 'Open the song screen', nowPlaying: 'Now playing', lyEarlier: 'Lyrics earlier', lyLater: 'Lyrics later',
-    syncTitle: 'Sync <em>devices</em>', syncIntro: 'Take your liked songs and playlists from the PC to the phone (or the other way).', sync1: '1. On the device that has everything', copyCode: 'Copy my code', yourCode: 'Your code',
+    syncTitle: 'Transfer <em>by code</em>', syncIntro: 'Take your liked songs and playlists from the PC to the phone (or the other way).', sync1: '1. On the device that has everything', copyCode: 'Copy my code', yourCode: 'Your code',
     sendYourself: 'Send the code to yourself (WhatsApp, email…).', sync2: '2. On the other device', pasteCode: 'Paste the code here', otherCode: 'Code from the other device', import: 'Import',
     sync3: '3. Full songs in the app', ytIntro: 'Commercial songs play in full through the official YouTube player, inside GHMusic. Paste a free YouTube Data API key (100 searches a day; each song is saved and never searched again). It goes along in the code above.',
     ytKey: 'YouTube API key', saveKey: 'Save key', howKey: 'How to create the key ↗',
@@ -1217,7 +1248,7 @@ const I18N = {
     sAppearance: 'Appearance', sTheme: 'Theme', thDark: 'Dark', thLight: 'Light', thAuto: 'Auto', sAccent: 'Accent color', sFont: 'Title font', fSerif: 'Serif', fSans: 'Modern', sSize: 'Text size', szS: 'S', szM: 'M', szL: 'L',
     sMotion: 'Animations', anFull: 'Full', anRed: 'Reduced', anOff: 'Off', sMotionHint: 'Spinning record, lyrics background and transitions',
     sPlayback: 'Playback', sAutoLy: 'Open lyrics when playing', sAutoLyHint: 'When you pick a song', sVideo: 'Show YouTube video', sVolume: 'Volume', sFull: 'Full songs (YouTube key)', sFullOn: 'On', sFullOff: 'Off', configure: 'Set up',
-    sLang: 'Language', sData: 'Data', sSync: 'Sync devices', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
+    sLang: 'Language', sData: 'Data', sSync: 'Transfer by code', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
   },
   es: {
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
@@ -1235,7 +1266,7 @@ const I18N = {
     agoNow: 'ahora', agoMin: 'hace {0} min', agoH: 'hace {0} h', agoD: 'hace {0} d',
     uMin1: 'minuto', uMin: 'minutos', uHour1: 'hora', uHour: 'horas', uDay1: 'día', uDay: 'días', uYear1: 'año', uYear: 'años', and: ' y ',
     hTime: 'Tiempo escuchando música en GHMusic', hTotalMin: '{0} minutos en total', hStreak: '{0} días seguidos', hYear: 'En {0}: {1}', hToday: 'Hoy: {0}', hRecent: 'Escuchadas recientemente', hArtists: 'Tus artistas', hArtistsHint: 'Toca para una radio del artista', hTrend: 'Tendencias ahora', hAll: 'Ver todo', hEmpty: 'Pon una canción y el contador empieza.', hRadio: 'Radio de {0}',
-    rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver ahora', rwLive: 'Tu año en música. Se actualiza hasta el 31 de diciembre.', rwSoon: 'Tu Retrospectiva {0} llega en {1} días', rwSoonB: 'Sigue escuchando: cuenta todo lo que escuches hasta entonces.', rwPast: 'Anteriores',
+    rwMore: '{0}% más que en {1}.', rwLess: '{0}% menos que en {1}.', rwReplayT: 'Esta se quedó en repetición', rwReplayN: 'Sonó {0} veces', rwCal: 'Tu calendario', rwDaysT: '{0} días con música', rwBestDay: 'Tu día más musical: {0}, con {1}.', rwStreakT: 'Mayor racha: {0} días seguidos.', rwWeekday: 'Tu día de la semana: {0}.', rwPlays: '{0} reproducciones en el año.', rwKindT: 'Tu perfil de oyente', rwDaysS: 'Días con música', rwStreakS: 'Mayor racha', rwKindS: 'Perfil', rwKindFan: 'Fan de corazón', rwKindFanB: '{0} fue el {1}% de todo lo que escuchaste.', rwKindReplay: 'Modo repetición', rwKindReplayB: '“{0}” sonó {1} veces.', rwKindExplorer: 'Alma exploradora', rwKindExplorerB: 'Fueron {0} artistas distintos.', rwKindOwl: 'Búho nocturno', rwKindOwlB: 'Tu música ocurre de madrugada.', rwKindEarly: 'Banda sonora de la mañana', rwKindEarlyB: 'Empiezas el día con música.', rwKindMix: 'Gusto equilibrado', rwKindMixB: 'Un poco de todo, en su justa medida.', rwTitle: 'Retrospectiva {0}', rwOpen: 'Ver ahora', rwLive: 'Tu año en música. Se actualiza hasta el 31 de diciembre.', rwSoon: 'Tu Retrospectiva {0} llega en {1} días', rwSoonB: 'Sigue escuchando: cuenta todo lo que escuches hasta entonces.', rwPast: 'Anteriores',
     rwHi: 'Tu año en música', rwHeard: 'Este año escuchaste', rwMinutes: 'minutos de música', rwAlbums: 'Es como escuchar {0} álbumes enteros, en {1} días distintos.', rwTopA: 'Tu artista del año', rwWith: '{0} juntos', rwTop5A: 'Quién más sonó para ti', rwTopS: 'Tus canciones del año', rwTimes: '{0}×', rwHourT: 'Eres de la {0}', rwPeak: 'Tu hora pico es a las {0}h.', rwMonth: 'Tu mes más musical: {0}.', rwDj: 'El DJ GH armó {0} sets para ti.', rwNoDj: 'El próximo año, deja que el DJ ✦ arme sets para ti.', rwVariety: 'Paseaste por', rwArtistsN: '{0} artistas', rwSongsN: '{0} canciones', rwLib: '{0} favoritas y {1} playlists en tu colección.',
     rwSummary: 'Tu {0} en resumen', rwSave: 'Guardar como playlist', rwShare: 'Compartir', rwAgain: 'Ver de nuevo', rwSaved: 'Playlist “{0}” creada', rwPlName: 'Top {0} · Retrospectiva', rwShareTxt: 'Mi Retrospectiva {0} en GHMusic: {1} de música. Artista del año: {2}.', rwCopied: 'Copiado al portapapeles', rwThin: 'Aún hay poco que contar. Escucha más y vuelve: la Retrospectiva {0} se actualiza hasta el 31 de diciembre.', rwFromLib: 'Según tu colección', rwTap: 'Toca para avanzar', rwNone: '—', rwP0: 'madrugada', rwP1: 'mañana', rwP2: 'tarde', rwP3: 'noche', rwMinShort: 'min', rwSongOfYear: 'Canción del año', rwTopArtistS: 'Artista del año', rwHours: 'Hora pico', rwListened: 'Tiempo escuchando',
     sLayout: 'Diseño', sGrid: 'Listas de canciones', grBig: 'Cuadrícula', grCompact: 'Compacta', grList: 'Lista', sBar: 'Barra del reproductor', barFloat: 'Flotante', barDock: 'Fija', barMini: 'Mini', sCorners: 'Esquinas', cnRound: 'Redondeadas', cnSharp: 'Rectas', sCovers: 'Portadas', cvSquare: 'Cuadradas', cvRound: 'Discos', sBg: 'Fondo', bgPlain: 'Liso', bgGlow: 'Color de la portada', bgAurora: 'Aurora', bgGrain: 'Granulado', sH1: 'Estilo de los títulos', h1Solid: 'Lleno', h1Outline: 'Contorno', h1Grad: 'Degradado',
@@ -1252,7 +1283,7 @@ const I18N = {
     settings: 'Ajustes', close: 'Cerrar', add: 'Añadir', save: 'Guardar', cancel: 'Cancelar', plName: 'Nombre de la playlist',
     nothing: 'Nada sonando', pickOne: 'Elige un disco', position: 'Posición', shuffle: 'Aleatorio', prev: 'Anterior', play: 'Reproducir', pause: 'Pausar', next: 'Siguiente', repeat: 'Repetir',
     lyrics: 'Letra', showVideo: 'Mostrar video de YouTube', volume: 'Volumen', openNp: 'Abrir la pantalla de la canción', nowPlaying: 'Sonando ahora', lyEarlier: 'Letra antes', lyLater: 'Letra después',
-    syncTitle: 'Sincronizar <em>equipos</em>', syncIntro: 'Lleva tus favoritas y playlists del PC al móvil (o al revés).', sync1: '1. En el equipo que ya tiene todo', copyCode: 'Copiar mi código', yourCode: 'Tu código',
+    syncTitle: 'Transferir <em>por código</em>', syncIntro: 'Lleva tus favoritas y playlists del PC al móvil (o al revés).', sync1: '1. En el equipo que ya tiene todo', copyCode: 'Copiar mi código', yourCode: 'Tu código',
     sendYourself: 'Envíate el código (WhatsApp, correo…).', sync2: '2. En el otro equipo', pasteCode: 'Pega el código aquí', otherCode: 'Código del otro equipo', import: 'Importar',
     sync3: '3. Canciones completas en la app', ytIntro: 'Las canciones comerciales suenan completas con el reproductor oficial de YouTube, dentro de GHMusic. Pega una clave gratuita de la YouTube Data API (100 búsquedas al día; cada canción se guarda y no se vuelve a buscar). Va incluida en el código de arriba.',
     ytKey: 'Clave de la API de YouTube', saveKey: 'Guardar clave', howKey: 'Cómo crear la clave ↗',
@@ -1284,7 +1315,7 @@ const I18N = {
     sAppearance: 'Apariencia', sTheme: 'Tema', thDark: 'Oscuro', thLight: 'Claro', thAuto: 'Automático', sAccent: 'Color de acento', sFont: 'Fuente de los títulos', fSerif: 'Serif', fSans: 'Moderna', sSize: 'Tamaño del texto', szS: 'P', szM: 'M', szL: 'G',
     sMotion: 'Animaciones', anFull: 'Completas', anRed: 'Reducidas', anOff: 'Desactivadas', sMotionHint: 'Disco girando, fondo de la letra y transiciones',
     sPlayback: 'Reproducción', sAutoLy: 'Abrir la letra al reproducir', sAutoLyHint: 'Cuando eliges una canción', sVideo: 'Mostrar video de YouTube', sVolume: 'Volumen', sFull: 'Canciones completas (clave de YouTube)', sFullOn: 'Activado', sFullOff: 'Desactivado', configure: 'Configurar',
-    sLang: 'Idioma', sData: 'Datos', sSync: 'Sincronizar equipos', sSyncHint: 'Favoritas, playlists y clave', open: 'Abrir', sStorage: 'Descargas en el equipo', sClear: 'Borrar todo', sClearConfirm: 'Toca de nuevo para borrar', cleared: 'Descargas borradas',
+    sLang: 'Idioma', sData: 'Datos', sSync: 'Transferir por código', sSyncHint: 'Favoritas, playlists y clave', open: 'Abrir', sStorage: 'Descargas en el equipo', sClear: 'Borrar todo', sClearConfirm: 'Toca de nuevo para borrar', cleared: 'Descargas borradas',
   },
 };
 console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Object.keys(I18N.es).length === Object.keys(I18N.pt).length, 'i18n: faltam traduções');
@@ -1365,6 +1396,21 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const audio = $('audio');
 let shown = [], queue = [], idx = -1, view = 'home', upNext = [];
+// telas visitadas, para o botão Voltar do Android: visit() anota cada troca
+const NAV_HOME = { key: 'home', open: () => show('home') };
+let navStack = [], navAt = NAV_HOME;
+function visit(key, open, gone) {
+  if (key === navAt.key) return;
+  navStack.push(navAt); if (navStack.length > 50) navStack.shift();
+  navAt = { key, open, gone };
+}
+function navBack() {
+  let p; do p = navStack.pop(); while (p && (p.key === navAt.key || p.gone?.())); // pula playlist apagada
+  if (!p && navAt.key === 'home') return; // no começo: não faz nada (nunca fecha o app)
+  navAt = p || NAV_HOME;
+  const to = navAt, go = () => { to.open(); }; // chaves: a transição não espera a busca na internet
+  if (set.anim === 'full' && document.startViewTransition && !document.hidden) document.startViewTransition(go); else go();
+}
 let favs = JSON.parse(localStorage.getItem('ghm-favs') || '[]');
 const canFetch = () => !!(window.ghm || window.Capacitor); // ler o Spotify precisa do app (PC ou celular)
 
@@ -2011,7 +2057,17 @@ function openAddTo(t, inPl) {
   $('addtolist').replaceChildren(...items);
   $('addto').showModal();
 }
-function toast(msg) { const a = $('nartist'), old = a.textContent; a.textContent = '✓ ' + msg; swapAnim(a); setTimeout(() => { if (a.textContent === '✓ ' + msg) a.textContent = queue[idx]?.artist || old; }, 2200); }
+// aviso por cima de tudo (letra em tela cheia, Retrospectiva, janelas): popover entra na camada de cima do navegador
+let toastT = 0;
+function toast(msg) {
+  let t = $('toast');
+  if (!t) { t = el('div'); t.id = 'toast'; t.popover = 'manual'; t.setAttribute('role', 'status'); document.body.append(t); }
+  clearTimeout(toastT);
+  try { t.hidePopover(); } catch {}
+  t.textContent = msg;
+  try { t.showPopover(); } catch {}
+  toastT = setTimeout(() => { try { t.hidePopover(); } catch {} t.textContent = ''; }, 2600);
+}
 
 // ---------- Telas ----------
 async function load(path, emptyKey) {
@@ -2060,7 +2116,10 @@ function navEdges() { const n = document.querySelector('nav'); if (!n) return; n
   n.addEventListener('wheel', e => { if (n.scrollWidth > n.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   n.addEventListener('scroll', navEdges, { passive: true }); addEventListener('resize', navEdges);
 }
+// seta "voltar" das telas: se veio de lá, desfaz (senão o Voltar do celular ficaria indo e vindo)
+const backTo = v => navStack.at(-1)?.key === v ? navBack() : show(v);
 function show(v) {
+  if (!['pl', 'artist', 'album'].includes(v)) visit(v, () => show(v)); // essas três anotam quem as abre (precisam saber qual)
   view = v; pageEnter();
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === ({ pl: 'playlists' }[v] || v)));
   $('srchbtn').setAttribute('aria-pressed', ['search', 'artist', 'album'].includes(v));
@@ -2105,6 +2164,7 @@ function pasteBox(target) {
     const text = $('plurl').value;
     if (!canFetch()) return say(T('needApp'));
     try {
+      if (/ghmusic/i.test(text) && /[#?&]d=(z[.])?[A-Za-z0-9_-]{4}/.test(text)) { $('plurl').value = ''; $('plstatus')?.remove(); await openLink(text); return; } // link compartilhado pelo próprio app
       const sc = scLinks(text);
       if (sc.length) { await importSc(sc, target, say); $('plurl').value = ''; $('plstatus')?.remove(); return; }
       const tids = spotifyTrackIds(text);
@@ -2159,6 +2219,8 @@ function showLibrary() {
 }
 
 function showPlaylist(p) {
+  const id = p.id, find = () => playlists.find(x => x.id === id);
+  visit('pl:' + id, () => showPlaylist(find()), () => !find());
   if (view !== 'pl') show('pl');
   openPl = p.id;
   const h = el('div', 'plhead');
@@ -2175,7 +2237,7 @@ function showPlaylist(p) {
   const total = p.tracks.reduce((s, t) => s + (t.duration || 0), 0);
   h.querySelector('.meta').innerHTML = `${p.owner ? '<b></b> · ' : ''}${nMus(p.tracks.length)}${total ? ', ' + fmtLong(total) : ''}`;
   if (p.owner) h.querySelector('.meta b').textContent = p.owner;
-  h.querySelector('.back').onclick = () => show('playlists');
+  h.querySelector('.back').onclick = () => backTo('playlists');
   h.querySelector('.bigplay').onclick = () => { if (p.tracks.length) { setShuffle(false); playFrom(p.tracks, 0); } };
   h.querySelector('[data-a=shuffle]').onclick = () => { if (p.tracks.length) { setShuffle(true); playFrom(p.tracks, Math.floor(Math.random() * p.tracks.length)); } };
   const box = el('div', 'addbox'); box.hidden = true;
@@ -2605,6 +2667,7 @@ if (WGN?.widget) { setTimeout(() => { wgListen(); widgetPush(); }, 1500); docume
 setInterval(() => {
   if (idx < 0) return;
   const d = curDur(), p = curTime();
+  window.ghm?.miniPos?.(p || 0, d || 0); // tempo do mini player (PC)
   if (!(d > 0) || !(p >= 0) || p > d) return;
   const pos = { duration: d, position: p, playbackRate: 1 };
   if (MSP) msp('setPositionState', pos);
@@ -3216,8 +3279,8 @@ function lyP(s) { const p = el('p', 'lyl', s || ' '); const tr = s && lyTrOf(s);
 const lyCredit = () => (ly?.src ? 'Letra: ' + ly.src : T('lySource')) + (ly?.est ? ' · ' + T('lyEst') : '') + (lyTr?.map ? ' · ' + T('trBy', lyTr.by) : '');
 function trPaint() {
   const b = $('trbtn'), on = !!lyTr?.to;
-  b.innerHTML = ic('translate'); b.append(el('span', 'trl', on ? lyTr.to.replace('ai:', '').toUpperCase() + (lyTr.to.startsWith('ai:') && (lyTr.busy || !['Google', 'MyMemory'].includes(lyTr.by)) ? ' ✦' : '') : T('trBtn')));
-  b.classList.toggle('busy', !!lyTr?.busy); b.setAttribute('aria-pressed', on);
+  b.innerHTML = lyTr?.busy ? '<span class="trdots" aria-hidden="true"><i></i><i></i><i></i></span>' : ic('translate'); b.append(el('span', 'trl', on ? lyTr.to.replace('ai:', '').toUpperCase() + (lyTr.to.startsWith('ai:') && (lyTr.busy || !['Google', 'MyMemory'].includes(lyTr.by)) ? ' ✦' : '') : T('trBtn')));
+  b.setAttribute('aria-busy', !!lyTr?.busy); b.setAttribute('aria-pressed', on);
   b.setAttribute('aria-label', T('trBtn')); b.title = T('trBtn');
 }
 function trMenu(open) {
@@ -3622,15 +3685,16 @@ function closeNp(fromHistory) {
   setTimeout(() => { if (!np.classList.contains('open')) np.hidden = true; }, 460);
   if (!fromHistory && history.state?.np) history.back();
 }
-// Botão Voltar do Android (MainActivity pergunta): fecha a camada de cima; false = nada aberto, o Android sai
+// Botão Voltar do Android (MainActivity pergunta): fecha a camada de cima; sem nada aberto, volta para a tela anterior
 window.ghmBack = () => {
   const d = document.querySelector('dialog[open]'); if (d) { d.close(); return true; }
   if (!$('qp').hidden) { qpOpen(false); return true; }
+  if (!$('trmenu').hidden) { trMenu(false); return true; }
   if (!$('notep').hidden) { closeNotes(); return true; }
   if (!$('djp').hidden) { $('djp').hidden = true; return true; }
   if (!$('rw').hidden) { closeRw(); return true; }
   if ($('np').classList.contains('open')) { closeNp(); return true; }
-  return false;
+  navBack(); return true;
 };
 addEventListener('popstate', e => { if (!$('qp').hidden) { qpOpen(false, true); return; } if ($('np').classList.contains('open') && !e.state?.np) closeNp(true); });
 $('npclose').onclick = () => closeNp();
@@ -4351,7 +4415,7 @@ function pageHead(cover, round, kicker, title, meta, tracks, extra = []) {
     <div class="plbtns"><button class="bigplay" aria-label="${T('playPl')}">${ic('play')}</button><button class="icon" data-a="shuffle" aria-label="${T('shufflePl')}" title="${T('shufflePl')}">${ic('shuffle')}</button></div></div>`;
   fillArt(h.querySelector('.art'), { title, cover });
   h.querySelector('.kicker').textContent = kicker; h.querySelector('h1').textContent = title; h.querySelector('.meta').append(...meta);
-  h.querySelector('.back').onclick = () => show('search');
+  h.querySelector('.back').onclick = () => backTo('search');
   h.querySelector('.bigplay').onclick = () => { if (tracks.length) { setShuffle(false); playFrom(tracks, 0); } };
   h.querySelector('[data-a=shuffle]').onclick = () => { if (tracks.length) { setShuffle(true); playFrom(tracks, Math.floor(Math.random() * tracks.length)); } };
   h.querySelector('.plbtns').append(...extra);
@@ -4361,6 +4425,7 @@ const btnX = (icon, label, fn) => { const b = el('button', 'btn'); b.innerHTML =
 function pageWait(v) { show(v); $('list').className = 'rows'; $('list').innerHTML = `<p class="msg">${T('searching')}</p>`; return ++pageSeq; }
 const uniqBy = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x); return !seen.has(k) && seen.add(k); }); };
 async function openArtist(id) {
+  visit('artist:' + id, () => openArtist(id));
   const seq = pageWait('artist');
   try {
     // a Apple devolve as músicas do artista já na ordem das mais ouvidas
@@ -4401,6 +4466,7 @@ async function openArtistNamed(name) {
   artistRadio(name);
 }
 async function openAlbum(id) {
+  visit('album:' + id, () => openAlbum(id));
   const seq = pageWait('album');
   try {
     const r = await itj(`lookup?id=${id}&entity=song&limit=200`);
@@ -4527,6 +4593,7 @@ async function openLink(raw) {
     if (t) { playFrom([t], 0); return; }
     lastQ = `${d.a} ${d.t}`.trim(); show('search'); return; // não achou pelo código: procura pelo nome
   }
+  visit('link:' + raw, () => openLink(raw)); // o Voltar sai da playlist compartilhada para onde se estava
   const seq = pageWait('album');
   let tracks = []; try { tracks = await tracksByIds(d.t); } catch {}
   if (seq !== pageSeq) return;
@@ -4597,6 +4664,26 @@ function showHome() {
 const rwOpenAt = y => new Date(y, 10, 27);
 const rwYears = () => Object.keys(stats.y).map(Number).filter(y => Date.now() >= rwOpenAt(y)).sort((a, b) => b - a);
 function rwCheck() { for (const y of rwYears()) addNote('rw', [y]); }
+// o ano dia a dia: melhor dia, maior sequência e o dia da semana em que mais se ouviu
+function rwDays(Y, days) {
+  let best = null, run = 0, long = 0; const wd = Array(7).fill(0);
+  for (const d = new Date(Y, 0, 1); d.getFullYear() === Y; d.setDate(d.getDate() + 1)) {
+    const v = days[dayKey(d)] || 0;
+    if (v <= 0) { run = 0; continue; }
+    long = Math.max(long, ++run); wd[d.getDay()] += v;
+    if (!best || v > best.v) best = { d: new Date(d), v };
+  }
+  return { best, long, weekday: wd.indexOf(Math.max(...wd)) };
+}
+console.assert((r => r.long === 3 && r.best.v === 90 && r.best.d.getDate() === 2 && r.weekday === 5)(rwDays(2026, { '0101': 10, '0102': 90, '0103': 5, '0210': 1 })), 'rwDays');
+// perfil de ouvinte: o traço mais forte do ano
+function rwKind(D) {
+  const share = D.secs ? (D.arts[0]?.[1] || 0) / D.secs : 0;
+  if (share >= .35) return ['Fan', D.arts[0][0], Math.round(Math.min(1, share) * 100)];
+  if (D.replay?.n >= 15) return ['Replay', D.replay.t.title, D.replay.n];
+  if (D.arts.length >= 40) return ['Explorer', D.arts.length];
+  return [['Owl', 'Early', 'Mix', 'Mix'][D.per]];
+}
 function rwData(Y) {
   const y = stats.y[Y] || newYear();
   const arts = Object.entries(y.a).sort((a, b) => b[1] - a[1]);
@@ -4608,7 +4695,8 @@ function rwData(Y) {
     if (lib.length) { fromLib = !topA.length; topA = [...topA, ...lib.map(n => ({ n, s: 0 }))]; }
   }
   const mx = a => a.indexOf(Math.max(...a));
-  return { Y, y, secs: y.s, days: Object.keys(y.d).length, arts, songs, topA, fromLib, peakH: mx(y.h), peakM: mx(y.m), per: mx(per) };
+  const replay = Object.values(y.k).filter(k => k.n >= 3).sort((a, b) => b.n - a.n || b.s - a.s)[0];
+  return { Y, y, secs: y.s, days: Object.keys(y.d).length, arts, songs, topA, fromLib, peakH: mx(y.h), peakM: mx(y.m), per: mx(per), replay, ...rwDays(Y, y.d) };
 }
 let rwI = 0, rwN = 0, rwAt = 0, rwHold = 0, rwRaf = 0, rwLast = 0;
 const RW_MS = 6500;
@@ -4643,11 +4731,17 @@ function openRw(Y) {
   const year = el('div', 'rwbig rwyear'); [...String(Y)].forEach((ch, j) => { const s = el('span', null, ch); s.style.setProperty('--j', j); year.append(s); });
   const ttl = el('h2', 'rwmid', T('rwTitle', '').trim()); ttl.id = 'rwt';
   slides.push(rwSlide(275, el('span', 'rwk', 'GHMusic'), ttl, year, txt(thin ? T('rwThin', Y) : cur ? T('rwLive') : T('rwHi'))));
+  // comparação com o ano anterior (quando houve um)
+  const prevTxt = () => {
+    const p = stats.y[Y - 1]?.s || 0, pct = p >= 600 ? Math.round((D.secs - p) / p * 100) : 0;
+    return pct ? txt(T(pct > 0 ? 'rwMore' : 'rwLess', Math.abs(pct).toLocaleString(locale()), Y - 1)) : null;
+  };
   // 2. minutos
   const mins = el('div', 'rwbig rwnum', '0'); mins.dataset.count = Math.floor(D.secs / 60);
   const albums = D.secs / 2700;
   slides.push(rwSlide(20, el('span', 'rwk', T('rwHeard')), mins, el('div', 'rwmid', T('rwMinutes')),
-    txt((Math.floor(D.secs / 60) >= 1000 ? fmtListen(D.secs) + '. ' : '') + T('rwAlbums', albums < 10 ? albums.toLocaleString(locale(), { maximumFractionDigits: 1 }) : Math.round(albums).toLocaleString(locale()), D.days))));
+    txt((Math.floor(D.secs / 60) >= 1000 ? fmtListen(D.secs) + '. ' : '') + T('rwAlbums', albums < 10 ? albums.toLocaleString(locale(), { maximumFractionDigits: 1 }) : Math.round(albums).toLocaleString(locale()), D.days)),
+    prevTxt()));
   // 3. artista do ano
   const A = D.topA[0];
   if (A) {
@@ -4665,6 +4759,28 @@ function openRw(Y) {
   if (D.songs.length) {
     slides.push(rwSlide(150, el('span', 'rwk', T('rwTopS')), rwList(D.songs.slice(0, 5).map(k => ({ img: rwCover(k.t), name: k.t.title, sub: k.t.artist, val: k.n > 1 ? T('rwTimes', k.n) : fmtListen(k.s) })))));
   }
+  // a música no repeat
+  if (D.replay) {
+    const cv = el('div', 'rwcover'); cv.append(rwCover(D.replay.t));
+    const info = el('div'); info.append(el('div', 'rwmid rwsong', D.replay.t.title), txt(D.replay.t.artist), txt(T('rwReplayN', D.replay.n.toLocaleString(locale()))));
+    const row = el('div', 'rwrow'); row.append(cv, info);
+    slides.push(rwSlide(100, el('span', 'rwk', T('rwReplayT')), row));
+  }
+  // calendário: um quadradinho por dia
+  if (!thin && D.days >= 2 && D.best) {
+    const cal = el('div', 'rwcal');
+    for (let m = 0; m < 12; m++) for (let day = 1; day <= 31; day++) {
+      const d = new Date(Y, m, day), real = d.getMonth() === m, v = real ? D.y.d[dayKey(d)] || 0 : 0;
+      const c = el('i', !real ? 'no' : v === D.best.v && +d === +D.best.d ? 'pk' : v > 0 ? 'on' : '');
+      if (v > 0) c.style.setProperty('--v', Math.min(1, v / D.best.v));
+      cal.append(c);
+    }
+    const big = el('div', 'rwmid'); withNums(big, T('rwDaysT', D.days));
+    const fmtD = o => new Intl.DateTimeFormat(locale(), o);
+    slides.push(rwSlide(180, el('span', 'rwk', T('rwCal')), big, cal,
+      txt(T('rwBestDay', fmtD({ day: 'numeric', month: 'long' }).format(D.best.d), fmtListen(D.best.v))),
+      txt((D.long >= 2 ? T('rwStreakT', D.long) + ' ' : '') + T('rwWeekday', fmtD({ weekday: 'long' }).format(new Date(2023, 0, 1 + D.weekday))))));
+  }
   // 6. relógio e meses
   if (!thin) {
     const hmax = Math.max(...D.y.h) || 1, clock = el('div', 'rwclock');
@@ -4680,11 +4796,15 @@ function openRw(Y) {
   // 7. variedade, DJ e coleção
   const an = el('div', 'rwmid'), sn = el('div', 'rwmid');
   withNums(an, T('rwArtistsN', D.arts.length.toLocaleString(locale()))); withNums(sn, T('rwSongsN', D.songs.length.toLocaleString(locale())));
-  slides.push(rwSlide(250, el('span', 'rwk', T('rwVariety')), an, sn, txt(D.y.dj ? T('rwDj', D.y.dj) : T('rwNoDj')), favs.length || playlists.length ? txt(T('rwLib', favs.length, playlists.length)) : null));
+  slides.push(rwSlide(250, el('span', 'rwk', T('rwVariety')), an, sn, D.y.n ? txt(T('rwPlays', D.y.n.toLocaleString(locale()))) : null, txt(D.y.dj ? T('rwDj', D.y.dj) : T('rwNoDj')), favs.length || playlists.length ? txt(T('rwLib', favs.length, playlists.length)) : null));
+  // perfil de ouvinte
+  const kind = thin ? null : rwKind(D), kindName = kind ? T('rwKind' + kind[0]) : '';
+  if (kind) slides.push(rwSlide(350, el('span', 'rwk', T('rwKindT')), el('div', 'rwmid', kindName), txt(T('rwKind' + kind[0] + 'B', ...kind.slice(1)))));
   // 8. resumo
   const card = el('div', 'rwcard'), cell = (k, v, wide) => { const d = el('div', wide ? 'wide' : ''); d.append(el('small', null, T(k)), el('b', null, v)); card.append(d); };
   cell('rwListened', fmtListen(D.secs), true);
   cell('rwTopArtistS', A?.n || T('rwNone')); cell('rwSongOfYear', D.songs[0] ? `${D.songs[0].t.title}` : T('rwNone')); cell('rwHours', D.secs ? D.peakH + 'h' : T('rwNone'));
+  if (kind) { cell('rwDaysS', D.days); cell('rwStreakS', unit(D.long, 'uDay')); cell('rwKindS', kindName); }
   const btns = el('div', 'rwbtns');
   const bSave = el('button', 'btn hot'); bSave.innerHTML = ic('plus'); bSave.append(T('rwSave')); bSave.onclick = () => rwSave(D, bSave); bSave.hidden = !D.songs.length;
   const bShare = el('button', 'btn'); bShare.innerHTML = ic('share'); bShare.append(T('rwShare')); bShare.onclick = () => rwShare(D, A);
@@ -4753,13 +4873,14 @@ async function rwSave(D, btn) {
   const need = top.filter(t => t.partial && ID_RE.test(t.id)).map(t => t.id);
   let got = []; if (need.length) try { got = await tracksByIds(need); } catch {}
   const byId = new Map([...top.filter(t => !t.partial), ...got].map(t => [t.id, t]));
-  const name = T('rwPlName', D.Y), p = newPlaylist(name);
+  const name = T('rwPlName', D.Y), p = playlists.find(x => x.name === name && !x.spotify && !x.localPl) || newPlaylist(name); // salvar de novo não duplica
   addTracks(p, top.map(t => byId.get(t.id)).filter(Boolean));
   btn.replaceChildren(T('rwSaved', name)); toast(T('rwSaved', name));
 }
 async function rwShare(D, A) {
   const text = T('rwShareTxt', D.Y, fmtListen(D.secs), A?.n || T('rwNone'));
-  try { if (navigator.share) { await navigator.share({ title: T('rwTitle', D.Y), text }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  if (GHN?.share) { try { await GHN.share({ title: T('rwTitle', D.Y), text }); return; } catch {} } // Android: menu do sistema
+  try { if (navigator.share && !window.ghm) { await navigator.share({ title: T('rwTitle', D.Y), text }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); toast(T('rwCopied')); } catch {}
 }
 
@@ -5238,7 +5359,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.0.3', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.0.4', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

@@ -28,6 +28,11 @@ bar.addEventListener('pointermove', e => {
 });
 const dragEnd = () => { if (drag?.moved) window.mini.moved(); drag = null; document.body.classList.remove('drag'); };
 bar.addEventListener('pointerup', dragEnd); bar.addEventListener('pointercancel', dragEnd);
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+window.mini.onPos((pos, dur) => {
+  $('cur').textContent = fmt(Math.min(pos, dur || pos)); $('dur').textContent = fmt(dur);
+  $('fill').style.transform = `scaleX(${dur ? Math.min(1, pos / dur) : 0})`;
+});
 window.mini.onState(s => {
   document.documentElement.classList.toggle('light', !!s.light);
   document.documentElement.dataset.anim = s.anim || 'full';

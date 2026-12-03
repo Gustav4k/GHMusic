@@ -15,8 +15,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GHNativePlugin.class);
         super.onCreate(savedInstanceState);
         current = this;
-        // Botão Voltar: pergunta à página se há algo aberto por cima (fila, letra, Retrospectiva, janela) e ela fecha.
-        // Sem nada aberto, faz o de sempre (vai para a tela inicial do Android).
+        // Botão Voltar: a página fecha o que está aberto por cima ou volta para a tela anterior.
+        // Se a página não responder (ainda carregando), faz o padrão do Android.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {

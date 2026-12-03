@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('ghm', {
   onTtsProgress: fn => ipcRenderer.on('ttsProgress', (_e, p) => fn(p)),
   mini: (state, mode) => ipcRenderer.send('mini', state, mode),
   onMiniCmd: fn => ipcRenderer.on('miniCmd', (_e, c) => fn(c)),
+  miniPos: (pos, dur) => ipcRenderer.send('miniPos', +pos, +dur),
   miniToggle: () => ipcRenderer.send('miniToggle'),
   onMiniVis: fn => ipcRenderer.on('miniVis', (_e, on) => fn(!!on)),
   secretGet: name => ipcRenderer.invoke('secretGet', name),

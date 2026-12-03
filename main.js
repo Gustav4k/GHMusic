@@ -300,8 +300,8 @@ app.whenReady().then(() => {
 // e (no modo padrão) só quando a janela principal não está na frente. Dá para arrastar; o lugar fica salvo.
 function setupMini(win) {
   const { screen } = require('electron'), fs = require('fs');
-  const W = 400, H = 56, posFile = path.join(app.getPath('userData'), 'mini.json');
-  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false, pinned = false, shown = null;
+  const W = 400, H = 76, posFile = path.join(app.getPath('userData'), 'mini.json');
+  let mini = null, ready = false, st = null, mode = 'bg', armed = false, closed = false, pinned = false, shown = null, time = [0, 0];
   const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
   const clean = s => ({ // o estado vem da página: só passa o que o mini usa, com tamanho e formato conferidos
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
@@ -314,7 +314,7 @@ function setupMini(win) {
     try {
       const p = JSON.parse(fs.readFileSync(posFile, 'utf8'));
       const wa = screen.getDisplayMatching({ x: p.x, y: p.y, width: W, height: H }).workArea;
-      if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= wa.x - W / 2 && p.y >= wa.y && p.x <= wa.x + wa.width - W / 2 && p.y <= wa.y + wa.height - H / 2) return p;
+      if (Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= wa.x - W / 2 && p.y >= wa.y && p.x <= wa.x + wa.width - W / 2 && p.y <= wa.y + wa.height - H / 2) return { x: p.x, y: Math.min(p.y, wa.y + wa.height - H) };
     } catch {}
     const wa = screen.getPrimaryDisplay().workArea;
     return { x: wa.x + wa.width - W - 16, y: wa.y + wa.height - H - 16 };
@@ -343,10 +343,15 @@ function setupMini(win) {
     const want = armed && st?.has && !closed && (pinned || (mode !== 'off' && (mode === 'always' || !front)));
     if (!want) { if (mini && !mini.isDestroyed() && mini.isVisible()) mini.hide(); }
     else if (!mini) make();
-    else if (ready) { mini.webContents.send('miniState', st); if (!mini.isVisible()) mini.showInactive(); }
+    else if (ready) { mini.webContents.send('miniState', st); mini.webContents.send('miniPos', ...time); if (!mini.isVisible()) mini.showInactive(); }
     const vis = !!(want && mini && ready); // o botão do app acende quando o mini está na tela
     if (vis !== shown) { shown = vis; win.webContents.send('miniVis', vis); }
   }
+  ipcMain.on('miniPos', (e, pos, dur) => {
+    if (e.sender !== win.webContents) return;
+    time = [pos, dur].map(n => Number.isFinite(n) && n > 0 ? n : 0);
+    if (ready && mini && !mini.isDestroyed()) mini.webContents.send('miniPos', ...time);
+  });
   ipcMain.on('miniToggle', e => {
     if (e.sender !== win.webContents) return;
     if (shown) { closed = true; pinned = false; } else { closed = false; pinned = true; armed = true; }
