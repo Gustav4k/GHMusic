@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Página dos links do GHMusic: só lê o que está depois do # e oferece abrir o app. Nada é enviado a lugar nenhum. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Eq3BQyZHjjXDakcj1UAaiLS7N2E+qUamYxHHRXzkOf0='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J+qA9n3MGsXXIUtj8aWzvvIeLWeQQ/iNHRLLYDu49pw='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GHMusic</title>
 <link rel="icon" href="icon.png">
@@ -61,7 +61,7 @@
   // tudo entra como texto (textContent), nunca como HTML
   $('k').textContent = T[d.k];
   $('t').textContent = s(d.k === 'p' ? d.n : d.t, 200) || 'GHMusic';
-  $('a').textContent = d.k === 's' ? s(d.a, 200) : d.k === 'p' && Array.isArray(d.t) ? T.n.replace('{0}', d.t.length) : '';
+  $('a').textContent = d.k === 's' ? s(d.a, 200) : d.k === 'p' && Array.isArray(d.t) ? T.n.replace('{0}', +d.q || d.t.length) : '';
   document.title = $('t').textContent + ' · GHMusic';
   const app = 'ghmusic://open?d=' + (m[1] || '') + m[2];
   // Android: pelo "intent" o Chrome abre o app; sem o app instalado, vai para a página de download

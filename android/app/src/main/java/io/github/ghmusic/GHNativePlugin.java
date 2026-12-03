@@ -232,7 +232,7 @@ public class GHNativePlugin extends Plugin {
     }
     @PluginMethod
     public void share(PluginCall call) { // menu de compartilhar do Android (WhatsApp, copiar link…)
-        String text = clip(call.getString("text", ""), 4000), title = clip(call.getString("title", "GHMusic"), 200);
+        String text = clip(call.getString("text", ""), 30000), title = clip(call.getString("title", "GHMusic"), 200);
         Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title);
         try { getActivity().startActivity(Intent.createChooser(i, title)); call.resolve(); } catch (Exception e) { call.reject("sem app para compartilhar"); }
     }

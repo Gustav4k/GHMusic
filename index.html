@@ -168,7 +168,7 @@
   /* fila e playlist: o botão dá um pulo e um "+1" sobe; linha nova entra, linha tirada sai */
   @keyframes bump { 0% { transform:scale(1); } 35% { transform:scale(1.32) rotate(-8deg); } 70% { transform:scale(.92); } 100% { transform:scale(1); } }
   [data-anim=full] .bump, [data-anim=reduced] .bump { animation:bump .5s cubic-bezier(.2,.8,.2,1); }
-  .plusone { position:fixed; z-index:9; pointer-events:none; font:800 13px var(--sans); color:var(--hot); transform:translate(-50%,-50%); animation:plusUp .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  .plusone { white-space:nowrap; position:fixed; z-index:9; pointer-events:none; font:800 13px var(--sans); color:var(--hot); transform:translate(-50%,-50%); animation:plusUp .9s cubic-bezier(.2,.8,.2,1) forwards; }
   @keyframes plusUp { 0% { opacity:0; transform:translate(-50%,-30%) scale(.7); } 25% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-260%) scale(1.15); } }
   @keyframes rowIn { from { opacity:0; transform:translateX(26px); background:color-mix(in srgb,var(--hot) 22%,transparent); } 60% { background:color-mix(in srgb,var(--hot) 14%,transparent); } }
   [data-anim=full] .qprow.fresh, [data-anim=reduced] .qprow.fresh { animation:rowIn .55s cubic-bezier(.2,.8,.2,1) both; }
@@ -4474,7 +4474,16 @@ async function zipBytes(bytes, mode) { const cs = mode === 'z' ? new Compression
 async function linkFor(d) {
   let bytes = new TextEncoder().encode(JSON.stringify(d)), pre = '';
   if (bytes.length > 500 && window.CompressionStream) { bytes = await zipBytes(bytes, 'z'); pre = 'z.'; } // playlist grande: link mais curto
-  return LINK_WEB + '#d=' + pre + b64u(bytes);
+  const url = LINK_WEB + '#d=' + pre + b64u(bytes);
+  // Playlist grande: o Windows não abre links com mais de ~2000 letras. As músicas vão cifradas para o servidor e o link leva só a chave.
+  if (url.length > 2000 && d.k === 'p' && d.t.length) try { return await shortLink(d); } catch (e) { console.warn('link curto', e); } // sem internet: vai o link longo
+  return url;
+}
+async function shortLink(d) {
+  const code = cleanCode(newSyncCode()), { chan, key } = await syncKeys(code, 'ghm-link');
+  const r = await rawFetch(SYNC_URL + chan, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: 0, data: await sealDoc(d, key) }) });
+  if (!r.ok) throw new Error('servidor ' + r.status);
+  return linkFor({ k: 'p', n: d.n, c: code, q: d.t.length, t: [] });
 }
 const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
 async function readLink(raw) {
@@ -4482,8 +4491,13 @@ async function readLink(raw) {
   if (!m) return null;
   try {
     let bytes = unb64u(m[2]); if (m[1]) bytes = await zipBytes(bytes, 'u');
-    const d = JSON.parse(new TextDecoder().decode(bytes));
+    let d = JSON.parse(new TextDecoder().decode(bytes));
     if (!d || typeof d !== 'object') return null;
+    if (d.k === 'p' && d.c) { // link curto: busca e decifra a playlist
+      const { chan, key } = await syncKeys(String(d.c), 'ghm-link'), r = await rawFetch(SYNC_URL + chan, { cache: 'no-store' });
+      if (!syncValid(d.c) || !r.ok) return null;
+      d = await openDoc((await r.json()).data, key);
+    }
     if (d.k === 's' && ID_RE.test(d.i || '')) return { k: 's', i: d.i, t: str(d.t, 200), a: str(d.a, 200) };
     if (d.k === 'p' && Array.isArray(d.t)) return { k: 'p', n: str(d.n, 80) || 'Playlist', s: /^[A-Za-z0-9]{22}$/.test(d.s || '') ? d.s : '', t: d.t.filter(x => typeof x === 'string' && ID_RE.test(x)).slice(0, 500) };
     if ((d.k === 'al' || d.k === 'ar') && /^\d{1,15}$/.test(String(d.i))) return { k: d.k, i: String(d.i), t: str(d.t, 200) };
@@ -4494,7 +4508,10 @@ async function shareIt(d, title) {
   const url = await linkFor(d), text = `${title} · GHMusic`;
   if (GHN?.share) { try { await GHN.share({ title: text, text: text + '\n' + url }); return; } catch {} } // Android: menu de compartilhar do sistema
   if (navigator.share && !window.ghm) { try { await navigator.share({ title: text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast(T('linkCopied')); } catch { prompt(T('linkCopy'), url); }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast(T('linkCopied')); bumpBtn(document.querySelectorAll(`button[aria-label="${T('share')}"]`), '✓ ' + T('linkCopied')); // o aviso do player passa despercebido: avisa também no botão
+  } catch { askName(T('linkCopy'), url); } // o app de PC não tem prompt()
 }
 const shareTrack = t => shareIt({ k: 's', i: t.id, t: t.title, a: t.artist }, `${t.title} — ${t.artist}`);
 const sharePl = p => shareIt({ k: 'p', n: p.name, s: p.spotify || '', t: p.tracks.filter(t => !t.local && ID_RE.test(t.id)).map(t => t.id).slice(0, 500) }, p.name);
@@ -4978,10 +4995,10 @@ const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 const newSyncCode = () => [...crypto.getRandomValues(new Uint8Array(20))].map(b => B32[b & 31]).join('').match(/.{4}/g).join('-');
 const cleanCode = c => String(c || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
 const syncValid = c => cleanCode(c).length === 20;
-async function syncKeys(code) {
+async function syncKeys(code, ns = 'ghm') {
   const c = cleanCode(code), enc = new TextEncoder();
-  const chan = await sha256hex(enc.encode('ghm-canal|' + c));
-  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('ghm-chave|' + c)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const chan = await sha256hex(enc.encode(ns + '-canal|' + c));
+  const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode(ns + '-chave|' + c)), 'AES-GCM', false, ['encrypt', 'decrypt']);
   return { chan, key };
 }
 const toB64 = u8 => { let b = ''; for (let i = 0; i < u8.length; i += 8192) b += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(b); };
@@ -5025,8 +5042,12 @@ function mergeDoc(mine, theirs) {
   const m = mergeDoc(a, b);
   console.assert(m.pl.x.p.name === 'B' && m.pl.y.del && m.fav.f.on === false && m.set.theme.v === 'light' && m.hist.length === 2 && m.stats.d1 && m.stats.d2, 'mergeDoc');
 }
+// o que aparece nas abas (para saber se a sincronização trouxe algo novo)
+const screenSig = () => JSON.stringify([playlists.map(p => ({ ...p, tracks: p.tracks.map(t => slim({ ...t })) })), favs.map(t => t.id)]);
 function applyDoc(d) { // põe o resultado da mescla no app (sem marcar como mudança nova)
   syncApplying = true;
+  const sig = screenSig(), oldPls = playlists, oldFavs = favs, oldOther = canon(otherStats);
+  let changed = false;
   try {
     const keepLocal = playlists.filter(p => p.localPl), byId = new Map(playlists.map(p => [p.id, p]));
     const live = Object.entries(d.pl || {}).filter(([, x]) => !x.del && x.p).map(([id, x]) => { const old = byId.get(id); const loc = old ? old.tracks.filter(t => t.local) : []; return { ...x.p, id, tracks: [...x.p.tracks, ...loc] }; });
@@ -5049,12 +5070,21 @@ function applyDoc(d) { // põe o resultado da mescla no app (sem marcar como mud
     otherStats = Object.fromEntries(Object.entries(d.stats || {}).filter(([dev, x]) => dev !== syncDev && x?.y));
     try { localStorage.setItem('ghm-stats-other', JSON.stringify(otherStats)); } catch {}
     stats = mergeStats([myStats, ...Object.values(otherStats)]); stats.y[new Date().getFullYear()] ||= newYear();
+    changed = screenSig() !== sig;
+    if (!changed) { playlists = oldPls; favs = oldFavs; } // nada novo: mantém os mesmos objetos que a tela já usa
     saveState(); saveMeta();
+    changed ||= setChanged;
     if (setChanged) { localStorage.setItem('ghm-set', JSON.stringify(set)); setSnap = { ...set }; applySettings(); coverLook?.(); if (langChanged) relang(); }
   } finally { syncApplying = false; }
-  if (view === 'home') paintCount(false);
-  if (!document.querySelector('dialog[open]')) refreshView();
+  if (view === 'home' && canon(otherStats) !== oldOther) paintCount(false); // só se o tempo do outro aparelho mudou
+  if (!changed || document.querySelector('dialog[open]')) return;
+  const y = scrollY;
+  if (view === 'pl' && !playlists.some(p => p.id === openPl)) show('playlists'); // apagada no outro aparelho
+  else if (['pl', 'playlists', 'offline', 'local'].includes(view)) { refreshView(); scrollTo(0, y); }
+  else if (view === 'favs') { show(view); scrollTo(0, y); }
 }
+// mesma informação, em qualquer ordem de chaves
+const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
 // ---- ida e volta com o servidor ----
 var syncCode = '', syncVer = +localStorage.getItem('ghm-sync-ver') || 0, syncBusy = null, syncAgain = false, syncT = 0, syncAt = +localStorage.getItem('ghm-sync-at') || 0, syncErr = '';
 const syncOn = () => !!syncCode && navigator.onLine;
@@ -5066,9 +5096,13 @@ function syncNow() {
     const { chan, key } = await syncKeys(syncCode), url = SYNC_URL + chan;
     let r = await rawFetch(url, { cache: 'no-store' }), remote = null;
     if (r.ok) { const j = await r.json(); syncVer = j.ver; remote = await openDoc(j.data, key); } else if (r.status === 404) syncVer = 0; else throw new Error('servidor ' + r.status);
+    const first = !syncAt || !!syncErr;
+    let wrote = false;
     for (let tries = 0; tries < 4; tries++) {
       const merged = mergeDoc(syncDoc(), remote);
       if (remote) applyDoc(merged);
+      if (remote && canon(merged) === canon(remote)) break; // o servidor já tem tudo: não grava de novo
+      wrote = true;
       const data = await sealDoc(merged, key);
       r = await rawFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ base: syncVer, data }) });
       const j = await r.json().catch(() => ({}));
@@ -5078,7 +5112,7 @@ function syncNow() {
     }
     syncAt = Date.now(); syncErr = '';
     localStorage.setItem('ghm-sync-ver', syncVer); localStorage.setItem('ghm-sync-at', syncAt);
-    if ($('settings').open && setCat === 'acc') renderSettings();
+    if ((first || wrote) && $('settings').open && setCat === 'acc') renderSettings();
     return true;
   })().catch(e => { syncErr = String(e.message || e); console.warn('sincronizar', e); return false; }).finally(() => { syncBusy = null; if (syncAgain) { syncAgain = false; syncSoon(300); } });
 }
@@ -5204,7 +5238,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.0.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.0.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
