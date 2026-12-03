@@ -1,0 +1,18 @@
+{
+ "tag_name": "v2.0.1",
+ "body": "## GHMusic 2.0.1\n\n**Sincronização muito mais rápida entre celular e PC**\n- Antes, uma mudança podia levar até 2 minutos para aparecer no outro aparelho. Agora aparece em poucos segundos (no máximo ~8 s com os dois apps abertos).\n- O app envia a mudança 1 segundo depois que você a faz (antes eram 6 s) e procura mudanças do outro aparelho a cada 8 s (antes era a cada 2 min). Ao abrir o app, ele também sincroniza na hora.\n- Corrigido: depois de parear um aparelho com o app já aberto, a busca automática só começava ao reiniciar o app. Agora começa no momento do pareamento.\n- Corrigido: uma mudança feita enquanto outra ainda estava sendo enviada podia ficar parada até a próxima busca; agora vai logo em seguida.\n",
+ "assets": [
+  {
+   "name": "GHMusic-2.0.1.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.1/GHMusic-2.0.1.exe",
+   "size": 120630801,
+   "digest": "sha256:fc81c67ca8577ac6967490ae6b7e456757e5004a5e9aa5837eb61e218dafd6e8"
+  },
+  {
+   "name": "GHMusic.apk",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.0.1/GHMusic.apk",
+   "size": 5504600,
+   "digest": "sha256:757646c7e3990cfa1eede7efe7a4130bfebeb92ec45a3f127377ed7c4aac36da"
+  }
+ ]
+}
