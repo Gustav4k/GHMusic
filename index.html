@@ -5056,12 +5056,13 @@ function applyDoc(d) { // põe o resultado da mescla no app (sem marcar como mud
   if (!document.querySelector('dialog[open]')) refreshView();
 }
 // ---- ida e volta com o servidor ----
-var syncCode = '', syncVer = +localStorage.getItem('ghm-sync-ver') || 0, syncBusy = null, syncT = 0, syncAt = +localStorage.getItem('ghm-sync-at') || 0, syncErr = '';
+var syncCode = '', syncVer = +localStorage.getItem('ghm-sync-ver') || 0, syncBusy = null, syncAgain = false, syncT = 0, syncAt = +localStorage.getItem('ghm-sync-at') || 0, syncErr = '';
 const syncOn = () => !!syncCode && navigator.onLine;
-function syncSoon(ms = 6000) { if (!syncCode || syncApplying) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
+function syncSoon(ms = 1200) { if (!syncCode || syncApplying) return; clearTimeout(syncT); syncT = setTimeout(syncNow, ms); }
 function syncNow() {
   if (!syncOn()) return Promise.resolve(false);
-  return syncBusy ||= (async () => {
+  if (syncBusy) { syncAgain = true; return syncBusy; } // já tem um envio: manda de novo logo que ele acabar
+  return syncBusy = (async () => {
     const { chan, key } = await syncKeys(syncCode), url = SYNC_URL + chan;
     let r = await rawFetch(url, { cache: 'no-store' }), remote = null;
     if (r.ok) { const j = await r.json(); syncVer = j.ver; remote = await openDoc(j.data, key); } else if (r.status === 404) syncVer = 0; else throw new Error('servidor ' + r.status);
@@ -5079,19 +5080,23 @@ function syncNow() {
     localStorage.setItem('ghm-sync-ver', syncVer); localStorage.setItem('ghm-sync-at', syncAt);
     if ($('settings').open && setCat === 'acc') renderSettings();
     return true;
-  })().catch(e => { syncErr = String(e.message || e); console.warn('sincronizar', e); return false; }).finally(() => { syncBusy = null; });
+  })().catch(e => { syncErr = String(e.message || e); console.warn('sincronizar', e); return false; }).finally(() => { syncBusy = null; if (syncAgain) { syncAgain = false; syncSoon(300); } });
 }
+// busca automática: começa ao abrir com código salvo e também logo que o aparelho é pareado com o app já aberto
+let syncPollT = 0;
+function startSyncPoll() { if (!syncPollT) syncPollT = setInterval(() => { if (syncCode && !document.hidden) syncNow(); }, 8000); }
 async function syncStartWith(code, join) {
   if (!syncValid(code)) return false;
   syncCode = cleanCode(code).match(/.{4}/g).join('-'); syncVer = 0;
   await keySave('synckey', syncCode);
   syncPreferRemote = !!join;
+  startSyncPoll();
   try { return await syncNow(); } finally { syncPreferRemote = false; }
 }
 async function syncOff() { syncCode = ''; await keySave('synckey', ''); localStorage.removeItem('ghm-sync-ver'); localStorage.removeItem('ghm-sync-at'); }
 keysReady.then(async () => {
   try { syncCode = SEC ? (await SEC.get('synckey')) || '' : localStorage.getItem('ghm-synckey') || ''; } catch {}
-  if (syncCode) { syncNow(); setInterval(() => { if (!document.hidden) syncNow(); }, 120000); }
+  if (syncCode) { syncNow(); startSyncPoll(); }
 });
 document.addEventListener('visibilitychange', () => { if (syncCode) document.hidden ? (saveStats(), syncNow()) : syncNow(); });
 
@@ -5199,7 +5204,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.0.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.0.1', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
