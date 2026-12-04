@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.2.2",
- "body": "## Novidades da 2.2.2\n\n**SoundCloud**\n- Músicas do SoundCloud agora tocam a própria faixa, no player oficial do SoundCloud. Antes eram puladas e o app trocava de música.\n- O botão de vídeo mostra o player do SoundCloud.\n\n**O app não troca mais a música que você escolheu**\n- Se a música escolhida não puder tocar, o app avisa e espera, sem pular.\n- Se você escolher outra enquanto o DJ pensa, a sua continua; o set do DJ entra na fila.\n- Apertar \"próxima\" duas vezes no fim da fila não faz o DJ avançar duas vezes.\n\n**Outras correções do DJ**\n- O próximo bloco preparado não é mais reaproveitado numa fila diferente.\n- Com nomes de artista desconhecidos, o DJ volta ao seu gosto em vez de puxar um artista nada a ver.\n- A música não volta ao volume cheio no meio de uma fala do DJ.\n",
+ "tag_name": "v2.2.3",
+ "body": "## Correção da 2.2.3\n\n**A música não pausa mais sozinha com o aviso de “outro app”**\n- Celular: o app contava o próprio player antigo como outro aplicativo ao trocar de música (acontecia sempre ao ir para uma faixa do SoundCloud). Agora ele reconhece os próprios players e nunca pausa sozinho com o GHMusic na tela.\n- Outro app que começa a tocar com o GHMusic em segundo plano continua pausando a música, e ela volta quando ele para.\n- PC: sons passageiros de outros programas (menos de 1,5 s) não pausam mais, e pausar pela tecla ou pelo fone não mostra mais esse aviso.\n",
  "assets": [
   {
-   "name": "GHMusic-2.2.2.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.2/GHMusic-2.2.2.exe",
-   "size": 120653920,
-   "digest": "sha256:79ffc08b33a2bc5b2d90f35e11945c6e6c0151cd53184d7608c704f1efa9d441"
+   "name": "GHMusic-2.2.3.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.3/GHMusic-2.2.3.exe",
+   "size": 120657369,
+   "digest": "sha256:60e397d4b130940a0041596d943f3fd30d1024b911ff7deb3ddcc68e7adb29f0"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.2/GHMusic.apk",
-   "size": 5542860,
-   "digest": "sha256:d41325629012dd589a772b2da628d7c55dbffae44c8cc593e0d93bbce501d855"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.3/GHMusic.apk",
+   "size": 5543364,
+   "digest": "sha256:1b7d594dda62bddb957dee2529b384b3a495bb63fea6d0eccf82e764f2526add"
   }
  ]
 }
