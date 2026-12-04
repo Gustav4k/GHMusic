@@ -51,6 +51,7 @@ public class GHNativePlugin extends Plugin {
         String art = call.getString("art", "");
         if (art == null || !(art.startsWith("https://") || art.startsWith("data:image/"))) art = "";
         boolean want = Boolean.TRUE.equals(call.getBoolean("want", false));
+        sounding = Boolean.TRUE.equals(call.getBoolean("playing", false));
         if (want != playing) { playing = want; MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::keepAlive); }
         MusicWidget.save(getContext(), clip(call.getString("title", ""), 300), clip(call.getString("artist", ""), 300),
             Boolean.TRUE.equals(call.getBoolean("playing", false)), Boolean.TRUE.equals(call.getBoolean("has", false)),
@@ -139,7 +140,7 @@ public class GHNativePlugin extends Plugin {
             android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
             if (audioWatch == null) {
                 audioWatch = new android.media.AudioManager.AudioPlaybackCallback() {
-                    @Override public void onPlaybackConfigChanged(java.util.List<android.media.AudioPlaybackConfiguration> cs) { audioPlayers(cs); }
+                    @Override public void onPlaybackConfigChanged(java.util.List<android.media.AudioPlaybackConfiguration> cs) { audioPlayers(cs); learnOwn(cs); }
                 };
                 am.registerAudioPlaybackCallback(audioWatch, new android.os.Handler(android.os.Looper.getMainLooper()));
             }
@@ -147,7 +148,23 @@ public class GHNativePlugin extends Plugin {
         }
         call.resolve();
     }
-    // Pausada porque outro app começou a tocar: espera os outros calarem por 3 s (e não haver ligação) e avisa a página.
+    // Qual player é o do próprio app (o Android esconde o dono, mas não o número "piid"): o que fica 1,5 s tocando sozinho
+    // enquanto a página toca. Assim o som do app, que demora uns 10 s para desligar, não conta como "outro app".
+    private int ownPlayer = -1;
+    private boolean sounding; // a música do app está saindo agora (não só querendo tocar)
+    private Runnable learn;
+    private void learnOwn(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
+        if (learn != null) holdH.removeCallbacks(learn);
+        learn = null;
+        final java.util.List<Integer> solo = mediaIds(cs);
+        if (holdTick != null || solo.size() != 1) return;
+        learn = () -> {
+            android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            if (sounding && holdTick == null && solo.equals(mediaIds(am.getActivePlaybackConfigurations()))) ownPlayer = solo.get(0);
+        };
+        holdH.postDelayed(learn, 1500);
+    }
+    // Pausada porque outro app começou a tocar: assim que os outros calam (e não há ligação), avisa a página.
     private final android.os.Handler holdH = new android.os.Handler(android.os.Looper.getMainLooper());
     private Runnable holdTick;
     // fone tirado ou Bluetooth desligado enquanto espera: não volta sozinha (sairia pelo alto-falante)
@@ -170,32 +187,39 @@ public class GHNativePlugin extends Plugin {
             final long start = android.os.SystemClock.elapsedRealtime();
             holdTick = new Runnable() {
                 boolean seen = known; long quiet = 0;
+                final int own = mediaIds(am.getActivePlaybackConfigurations()).contains(ownPlayer) ? ownPlayer : -1;
                 @Override public void run() {
                     long now = android.os.SystemClock.elapsedRealtime(), age = now - start;
-                    int n = mediaPlayers(am.getActivePlaybackConfigurations());
+                    java.util.List<Integer> ids = mediaIds(am.getActivePlaybackConfigurations());
+                    ids.remove(Integer.valueOf(own));
+                    int n = ids.size();
                     boolean call = am.getMode() != android.media.AudioManager.MODE_NORMAL, busy = call || n > 0;
-                    // o som do próprio app ainda conta como "tocando" por uns 10 s depois da pausa: sozinho, não prova que há outro app
-                    if (call || n >= 2 || (age > 14000 && n >= 1)) seen = true;
+                    // sem saber qual é o player do app: ele ainda conta por uns 10 s depois da pausa e sozinho não prova que há outro
+                    if (call || (own >= 0 ? n >= 1 : n >= 2 || (age > 14000 && n >= 1))) seen = true;
                     if (busy) quiet = 0; else if (quiet == 0) quiet = now;
                     // pausa que não foi por outro app, ou espera de mais de 3 h: não volta sozinha
                     if ((!seen && age > 20000) || age > 3 * 3600_000L) { holdDone(false); return; }
-                    if (seen && quiet > 0 && now - quiet >= 3000) { holdDone(true); return; }
-                    holdH.postDelayed(this, 500);
+                    // 0,5 s de silêncio: menos que isso, a troca de vídeo do outro app já traria a música de volta
+                    if (seen && quiet > 0 && now - quiet >= 500) { holdDone(true); return; }
+                    holdH.postDelayed(this, 100);
                 }
             };
             holdH.post(holdTick);
         });
         call.resolve();
     }
-    private int mediaPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
-        int n = 0;
+    private int mediaPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) { return mediaIds(cs).size(); }
+    private java.util.List<Integer> mediaIds(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
         for (android.media.AudioPlaybackConfiguration c : cs) {
             int u = c.getAudioAttributes().getUsage();
             // shortcut: o estado do player só aparece no texto (getPlayerState é API interna); se o Android mudar o texto, o vigia para de contar (nada quebra)
-            boolean playing = String.valueOf(c).contains("state:started");
-            if (playing && (u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_GAME || u == AudioAttributes.USAGE_UNKNOWN)) n++;
+            String s = String.valueOf(c);
+            if (!s.contains("state:started") || (u != AudioAttributes.USAGE_MEDIA && u != AudioAttributes.USAGE_GAME && u != AudioAttributes.USAGE_UNKNOWN)) continue;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("piid:(\\d+)").matcher(s);
+            ids.add(m.find() ? Integer.parseInt(m.group(1)) : -2);
         }
-        return n;
+        return ids;
     }
     private void audioPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
         JSObject o = new JSObject(); o.put("n", mediaPlayers(cs)); notifyListeners("audioPlayers", o);
