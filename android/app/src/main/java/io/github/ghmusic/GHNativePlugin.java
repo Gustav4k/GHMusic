@@ -208,7 +208,6 @@ public class GHNativePlugin extends Plugin {
         });
         call.resolve();
     }
-    private int mediaPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) { return mediaIds(cs).size(); }
     private java.util.List<Integer> mediaIds(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
         java.util.List<Integer> ids = new java.util.ArrayList<>();
         for (android.media.AudioPlaybackConfiguration c : cs) {
@@ -222,7 +221,11 @@ public class GHNativePlugin extends Plugin {
         return ids;
     }
     private void audioPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
-        JSObject o = new JSObject(); o.put("n", mediaPlayers(cs)); notifyListeners("audioPlayers", o);
+        JSArray ids = new JSArray();
+        for (int id : mediaIds(cs)) ids.put(id);
+        JSObject o = new JSObject(); o.put("ids", ids);
+        o.put("fg", getActivity().getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)); // GHMusic na tela
+        notifyListeners("audioPlayers", o);
     }
     // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
     // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.

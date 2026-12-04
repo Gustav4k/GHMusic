@@ -2776,7 +2776,7 @@ let visAt = 0; document.addEventListener('visibilitychange', () => { visAt = per
 function externalPause() {
   if (!wantPlay || performance.now() - startAt < 2000) return; // troca de música: pausas normais do player
   if (performance.now() - visAt < 3000) return; // o app acabou de sair/voltar da tela: pausa do sistema, o app retoma sozinho
-  wantPlay = false; toast(T('otherApp')); holdResume();
+  wantPlay = false; if (GHN) toast(T('otherApp')); holdResume(); // no PC, pausa assim é tecla ou fone, não outro app
 }
 function playingUI(on) {
   mediaState(on);
@@ -3987,11 +3987,21 @@ function openVolume() {
 }
 window.ghm?.onOtherMedia?.(() => fadeStop(2500, T('otherApp')));
 // Android: outro app tocando junto (ex.: TikTok só abaixa o volume dos outros, então o sistema não pausa a música).
-// O vigia nativo conta os players de mídia tocando no aparelho; com a música do app tocando e mais um por 1,5 s, para aos poucos.
+// O Android não diz de quem é cada player, e o próprio app deixa o antigo "tocando" por uns 10 s depois de trocar de
+// música. Por isso: os que existem ou nascem até 5 s depois de a música (re)começar são do app; "outro app" é um player
+// novo depois disso, com o GHMusic fora da tela (na tela, quem está ouvindo é você: nunca pausa sozinho).
+const foreign = (ids, mine, fg) => !fg && ids.length > 1 && ids.some(i => !mine.has(i));
+console.assert(!foreign([1, 2], new Set([1, 2]), false) && !foreign([1, 3], new Set([1]), true) && !foreign([3], new Set([1]), false) && foreign([1, 3], new Set([1]), false), 'foreign');
 if (GHN?.watchAudio) {
-  let otherSince = 0;
-  const onPlayers = ({ n } = {}) => { otherSince = n >= 2 && idx >= 0 && !isPaused() && !switching && !djTalking ? otherSince || Date.now() : 0; };
-  setInterval(() => { if (otherSince && Date.now() - otherSince > 1500) { otherSince = 0; if (!isPaused() && !switching && !djTalking) fadeStop(1500, T('otherApp')); } }, 500);
+  let ids = [], fg = true, mine = new Set(), calm = 0, since = 0;
+  const onPlayers = o => { ids = o?.ids || []; fg = !!o?.fg; };
+  setInterval(() => {
+    const now = Date.now();
+    if (switching || isPaused() || djTalking || ytInAd() || (mode === 'audio' && audio.readyState < 3)) calm = now;
+    if (idx < 0 || now - calm < 5000) { mine = new Set(ids); since = 0; return; }
+    since = foreign(ids, mine, fg) ? since || now : 0;
+    if (since && now - since > 1500) { mine = new Set(ids); since = 0; fadeStop(1500, T('otherApp')); }
+  }, 500);
   const watch = () => nativeOn(GHN, 'audioPlayers', onPlayers).then(() => GHN.watchAudio()).catch(() => {});
   setTimeout(watch, 2000); document.addEventListener('visibilitychange', watch);
 }
@@ -6126,7 +6136,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.2.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.2.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

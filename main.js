@@ -145,8 +145,10 @@ function watchOtherMedia(win) {
     buf += d;
     for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
       const now = new Set(buf.slice(0, i).trim().split('|').filter(id => id && !OWN_MEDIA.test(id)));
-      if (prev && [...now].some(id => !prev.has(id)) && !win.isDestroyed()) win.webContents.send('otherMedia');
+      const added = prev ? [...now].filter(id => !prev.has(id)) : [];
       prev = now;
+      // só avisa se continuar tocando 1,5 s depois: som de notificação ou prévia que passa não pausa a música
+      if (added.length) setTimeout(() => { if (added.some(id => prev.has(id)) && !win.isDestroyed()) win.webContents.send('otherMedia'); }, 1500);
     }
   });
   p.on('error', () => {});
