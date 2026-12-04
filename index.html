@@ -355,8 +355,21 @@
   .help { color:var(--dim); font-size:13px; }
   .help + .bar { margin-top:14px; }
   /* acompanhando outro aparelho: a barra é só um espelho, e a letra daqui não é da música mostrada */
-  html.following :is(#seek, #npseek) { pointer-events:none; }
-  html.following :is(#ly, #offs, #lytog, #trbtn, #lyalt) { visibility:hidden; } /* o campo (e o anel de foco) não encosta no texto de ajuda */
+  html.following :is(#ly, #offs, #lytog, #trbtn, #lyalt, #slbtn) { visibility:hidden; }
+  /* timer para dormir, gestos do player e volume do outro aparelho */
+  #slbtn { position:relative; }
+  .slmin { position:absolute; right:-1px; bottom:2px; min-width:16px; padding:0 3px; border-radius:999px; background:var(--hot); color:var(--onhot); font:800 9px/14px var(--sans); letter-spacing:0; text-align:center; }
+  footer { touch-action:none; }
+  .nphead { touch-action:pan-y; position:relative; }
+  #npcover { touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+  footer .info, .nphead { translate:var(--swx,0px) 0; transition:translate .25s cubic-bezier(.22,1,.36,1); }
+  footer[style*="--swx"] .info, .nphead[style*="--swx"] { transition:none; }
+  .heartpop { position:absolute; z-index:2; pointer-events:none; color:var(--hot); translate:-50% -50%; animation:heartPop .75s cubic-bezier(.22,1,.36,1) forwards; }
+  .heartpop .ic { width:56px; height:56px; filter:drop-shadow(0 4px 10px #000a); }
+  @keyframes heartPop { 0% { scale:.2; opacity:0; } 35% { scale:1.15; opacity:1; } 60% { scale:1; opacity:1; } 100% { scale:1.3; opacity:0; } }
+  [data-anim=off] .heartpop { display:none; }
+  .devvol { display:flex; align-items:center; gap:12px; padding:4px 8px 10px; }
+  .devvol input { flex:1; min-width:0; } /* o campo (e o anel de foco) não encosta no texto de ajuda */
   /* puxar para atualizar */
   html { overscroll-behavior-y:contain; }
   #ptr { position:fixed; z-index:60; left:50%; top:0; width:42px; height:42px; margin-left:-21px; display:grid; place-items:center; border-radius:50%; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px #0005; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(var(--pull, 0px)); }
@@ -510,6 +523,14 @@
   #settings .sethead .x { top:18px; right:18px; }
   .settabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
   .settabs::-webkit-scrollbar { display:none; }
+  .howto { border-bottom:1px solid var(--line); }
+  .howto summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 0; font-weight:700; cursor:pointer; list-style:none; }
+  .howto summary::-webkit-details-marker { display:none; }
+  .howto summary::after { content:'+'; flex:none; font-size:20px; line-height:1; color:var(--hot); }
+  .howto[open] summary::after { content:'−'; }
+  .howto ul { margin:0 0 16px; padding-left:18px; color:var(--dim); font-size:14px; line-height:1.5; }
+  .howto li + li { margin-top:7px; }
+  [data-anim=full] .howto[open] ul { animation:swapIn .3s cubic-bezier(.2,.8,.2,1) both; }
   .settabs button { flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--line); font-weight:700; font-size:13px; color:var(--dim); white-space:nowrap; transition:background .2s, color .2s, border-color .2s; }
   .settabs button:hover { color:var(--ink); }
   .settabs button[aria-selected=true] { background:var(--hot); border-color:var(--hot); color:var(--onhot); }
@@ -674,7 +695,7 @@
   .trmenu button:hover, .trmenu button:focus-visible { background:#ffffff1a; }
   .trmenu button[aria-checked=true]::after { content:'✓'; color:var(--hot); }
   /* sem letra: capa e controles no meio da tela */
-  #np.nolyr .ly, #np.nolyr #trbtn, #np.nolyr .trmenu, #np.nolyr #offs { display:none !important; }
+  #np.nolyr .ly, #np.nolyr #trbtn, #np.nolyr #trmenu, #np.nolyr #offs { display:none !important; }
   #np.nolyr .npgrid { grid-template-columns:minmax(0,440px); justify-content:center; }
   #np.nolyr .npleft { text-align:center; }
   #np.nolyr .nphead { align-items:center; }
@@ -1086,6 +1107,7 @@
   <div class="npbar">
     <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
     <span class="npk" data-i18n="nowPlaying"></span><span class="sp"></span>
+    <span class="trwrap"><button class="ib trb" id="slbtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" data-i18n-al="sleepT"></button><div class="trmenu" id="slmenu" role="menu" hidden></div></span>
     <span class="trwrap"><button class="ib trb" id="trbtn" hidden aria-haspopup="menu" aria-expanded="false"></button><div class="trmenu" id="trmenu" role="menu" hidden></div></span>
     <button class="ib" id="lyalt" hidden data-icon="refresh"></button>
     <button class="ib" id="lytog"></button>
@@ -1127,6 +1149,7 @@
 <script>
 // ---------- Ícones (desenho próprio, traço fino no estilo dos players modernos) ----------
 const ICONS = {
+  moon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4z"/>',
   play: '<path class="f" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10.2-6.8a1 1 0 0 0 0-1.6L9.6 4.4C8.9 3.9 8 4.4 8 5.2z"/>',
   pause: '<rect class="f" x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect class="f" x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',
   prev: '<path d="M6 5v14"/><path class="f" d="M19 5.9v12.2c0 .8-.9 1.3-1.6.8l-8.6-6.1a1 1 0 0 1 0-1.6l8.6-6.1c.7-.5 1.6 0 1.6.8z"/>',
@@ -1179,7 +1202,8 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 // ---------- Idiomas ----------
 const I18N = {
   pt: {
-    pageRefreshed: 'Página atualizada', refreshOff: 'Sem internet: mostrando o que está salvo', backPlay: 'Voltando a tocar',
+    pageRefreshed: 'Página atualizada', refreshOff: 'Sem internet: mostrando o que está salvo', backPlay: 'Voltando a tocar', devPlayHere: 'Tocar aqui', devVol: 'Volume em {0}', devOld: 'Atualize o GHMusic no outro aparelho para controlar daqui', sleepT: 'Timer para dormir', sleepOff: 'Desligado', sleepMin: '{0} minutos', sleepEnd: 'Ao fim da música', sleepSet: 'A música para em {0} minutos', sleepSetEnd: 'A música para ao fim desta', sleepDone: 'Timer: música pausada', favOn: 'Adicionada às favoritas', favOff: 'Removida das favoritas',
+    scHelp: "Como usar", hlIntro: "Toque num assunto para ver como usar.", hlPlayT: "Tocar música", hlPlay1: "Toque numa capa para tocar. Use a busca para achar músicas e artistas.", hlPlay2: "Para ouvir músicas comerciais inteiras, ative a chave grátis do YouTube em Configurações › Conta. Sem ela, tocam só 30 segundos.", hlPlay3: "No PC: Espaço toca e pausa, Esc fecha a tela da música e F5 atualiza a página. No celular, puxe a tela para baixo para atualizar.", hlGestT: "Gestos no player", hlGest1: "Com o dedo, deslize o player para os lados para trocar de música e para cima para abrir a tela da música.", hlGest2: "Na tela da música, deslize a capa ou o nome para os lados.", hlGest3: "Dois toques (ou dois cliques) na capa colocam ou tiram das favoritas.", hlGest4: "Numa lista, arraste a música para a direita com o dedo para pôr na fila.", hlLibT: "Fila, favoritas e playlists", hlLib1: "O ＋ (ou ⋯) de uma música abre as opções: tocar em seguida, pôr na fila ou numa playlist.", hlLib2: "O botão da fila mostra o que vem depois e o que você tocou há pouco. Dá para tirar músicas ou limpar.", hlLib3: "O coração guarda a música em Favoritas.", hlLib4: "Em Playlists você cria as suas ou cola o link de uma playlist do Spotify ou do SoundCloud.", hlOffT: "Ouvir sem internet", hlOff1: "Toque em “Baixar” numa música do Audius, ou no botão de baixar de uma playlist.", hlOff2: "Músicas comerciais não podem ser baixadas. Se você tem os arquivos, adicione em “No aparelho”.", hlSleepT: "Timer para dormir", hlSleep1: "Na tela da música, toque na lua e escolha 15, 30 ou 60 minutos, ou “Ao fim da música”.", hlSleep2: "O volume diminui aos poucos e a música pausa. O timer vale só no aparelho em que você ligou.", hlLyrT: "Letras", hlLyr1: "A letra aparece na tela da música. Toque numa linha para ir àquele ponto.", hlLyr2: "Se estiver adiantada ou atrasada, ajuste com − e +. Se for a letra errada, o botão de setas busca em outra fonte.", hlLyr3: "Quando a letra é em outro idioma, aparece o botão de traduzir. O microfone esconde ou mostra a letra.", hlSynT: "PC e celular juntos", hlSyn1: "Em Configurações › Conta › Sincronizar aparelhos, toque em “Ativar” num aparelho e em “Entrar com código” no outro.", hlSyn2: "Playlists, favoritas, aparência, histórico e tempo ouvido ficam iguais nos dois.", hlRemT: "Controlar o PC pelo celular", hlRem1: "Com a sincronização ligada e o GHMusic aberto no PC, o celular mostra o que toca lá: pausar, pular, voltar e arrastar a barra controlam o PC.", hlRem2: "Toque em “Tocando em …” para mudar o volume do PC ou, em “Tocar aqui”, trazer a música para o celular.", hlRem3: "Para levar a música para outro aparelho, toque no botão de aparelhos e escolha o destino.", hlDjT: "DJ com IA", hlDj1: "O ✦ no canto abre o DJ: “Tocar meu mix” monta uma sequência com o seu gosto.", hlDj2: "Funciona sem chave. Com uma chave de IA (Configurações › DJ e IA) ele escolhe e apresenta como um DJ de rádio e traduz letras sem limite.", hlBgT: "Outros apps e bateria", hlBg1: "Se outro app começar a tocar, a música abaixa e pausa. No celular, ela volta sozinha quando você sai dele.", hlBg2: "Se o celular parar a música em segundo plano, toque em “Liberar” em Configurações › Reprodução › Tocar sem interrupções.", hlMoreT: "Widget, avisos e atualizações", hlMore1: "No PC há um mini player na área de trabalho; no celular, um widget na tela inicial (Configurações › Reprodução).", hlMore2: "A Home mostra o seu tempo ouvindo. O sino guarda avisos, conquistas e a sua Retrospectiva.", hlMore3: "Em Configurações › Atualizações você procura versões novas ou deixa o app se atualizar sozinho.",
     mnCustom: 'Personalizar o mini player', mnBg: 'Fundo', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Pílula', mnCard: 'Cartão', mnCompact: 'Compacto', mnAccent: 'Destaque', mnOpacity: 'Opacidade', mnProg: 'Mostrar o tempo da música', mnFav: 'Mostrar o botão de favoritar',
     onDev: 'Tocando em {0}', devBtn: 'Conectar a um dispositivo', devTitle: 'Conectar a um <em>dispositivo</em>', devThis: 'Este aparelho', devHere: 'Este aparelho · toque para ouvir aqui', devOthers: 'Seus outros aparelhos', devNoBt: 'Nenhum dispositivo Bluetooth conectado.', devOutput: 'Escolher a saída de som', devActive: 'Saída atual', devConnected: 'Conectado', bt_speaker: 'Caixa de som', bt_car: 'Carro', bt_earbuds: 'Fone de ouvido', bt_headset: 'Headset', devPlaying: 'Tocando: {0}', devReady: 'Toque para ouvir lá', devOpen: 'Abra o GHMusic no outro aparelho para ele aparecer aqui.', devNeedSync: 'Para passar a música entre o PC e o celular, ligue a sincronização nos dois.', devSyncOn: 'Ligar sincronização', devConnecting: 'Conectando a {0}…', devFail: '{0} não respondeu. Veja se o GHMusic está aberto lá.', devPickSong: 'Escolha uma música primeiro.', devLocal: 'Arquivos deste aparelho não podem ser enviados para outro.', devMoved: 'A música passou para {0}',
     openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
@@ -1249,7 +1273,8 @@ const I18N = {
     sLang: 'Idioma', sData: 'Dados', sSync: 'Transferir por código', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
   },
   en: {
-    pageRefreshed: 'Page refreshed', refreshOff: 'No internet: showing what is saved', backPlay: 'Resuming playback',
+    pageRefreshed: 'Page refreshed', refreshOff: 'No internet: showing what is saved', backPlay: 'Resuming playback', devPlayHere: 'Play here', devVol: 'Volume on {0}', devOld: 'Update GHMusic on the other device to control it from here', sleepT: 'Sleep timer', sleepOff: 'Off', sleepMin: '{0} minutes', sleepEnd: 'End of song', sleepSet: 'Music stops in {0} minutes', sleepSetEnd: 'Music stops after this song', sleepDone: 'Sleep timer: paused', favOn: 'Added to likes', favOff: 'Removed from likes',
+    scHelp: "How to use", hlIntro: "Tap a topic to see how to use it.", hlPlayT: "Playing music", hlPlay1: "Tap a cover to play. Use search to find songs and artists.", hlPlay2: "To hear commercial songs in full, turn on the free YouTube key in Settings › Account. Without it, only 30 seconds play.", hlPlay3: "On PC: Space plays and pauses, Esc closes the song screen and F5 refreshes the page. On the phone, pull the screen down to refresh.", hlGestT: "Player gestures", hlGest1: "With your finger, swipe the player sideways to change songs and up to open the song screen.", hlGest2: "On the song screen, swipe the cover or the title sideways.", hlGest3: "Double tap (or double click) the cover to add it to or remove it from your likes.", hlGest4: "In a list, drag a song to the right with your finger to add it to the queue.", hlLibT: "Queue, likes and playlists", hlLib1: "The ＋ (or ⋯) of a song opens the options: play next, add to the queue or to a playlist.", hlLib2: "The queue button shows what comes next and what you played recently. You can remove songs or clear it.", hlLib3: "The heart keeps the song in your likes.", hlLib4: "In Playlists you create your own or paste the link of a Spotify or SoundCloud playlist.", hlOffT: "Listening offline", hlOff1: "Tap “Download” on an Audius song, or the download button of a playlist.", hlOff2: "Commercial songs cannot be downloaded. If you have the files, add them in “On device”.", hlSleepT: "Sleep timer", hlSleep1: "On the song screen, tap the moon and pick 15, 30 or 60 minutes, or “End of song”.", hlSleep2: "The volume fades out and the music pauses. The timer only affects the device where you set it.", hlLyrT: "Lyrics", hlLyr1: "Lyrics appear on the song screen. Tap a line to jump there.", hlLyr2: "If they run early or late, adjust with − and +. If they are the wrong lyrics, the arrows button looks in another source.", hlLyr3: "When the lyrics are in another language, a translate button appears. The microphone hides or shows the lyrics.", hlSynT: "PC and phone together", hlSyn1: "In Settings › Account › Sync devices, tap “Turn on” on one device and “Enter code” on the other.", hlSyn2: "Playlists, likes, appearance, history and listening time stay the same on both.", hlRemT: "Control the PC from the phone", hlRem1: "With sync on and GHMusic open on the PC, the phone shows what plays there: pause, skip, go back and drag the bar to control the PC.", hlRem2: "Tap “Playing on …” to change the PC volume or, with “Play here”, bring the music to the phone.", hlRem3: "To send the music to another device, tap the devices button and pick where.", hlDjT: "AI DJ", hlDj1: "The ✦ in the corner opens the DJ: “Play my mix” builds a set from your taste.", hlDj2: "It works without a key. With an AI key (Settings › DJ & AI) it picks and hosts like a radio DJ and translates lyrics with no limit.", hlBgT: "Other apps and battery", hlBg1: "If another app starts playing, the music fades out and pauses. On the phone, it comes back by itself when you leave that app.", hlBg2: "If the phone stops the music in the background, tap “Allow” in Settings › Playback › Play without interruptions.", hlMoreT: "Widget, notices and updates", hlMore1: "On PC there is a desktop mini player; on the phone, a home screen widget (Settings › Playback).", hlMore2: "Home shows your listening time. The bell keeps notices, milestones and your Retrospective.", hlMore3: "In Settings › Updates you check for new versions or let the app update by itself.",
     mnCustom: 'Customize mini player', mnBg: 'Background', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Shape', mnBar: 'Bar', mnPill: 'Pill', mnCard: 'Card', mnCompact: 'Compact', mnAccent: 'Accent', mnOpacity: 'Opacity', mnProg: 'Show song time', mnFav: 'Show favorite button',
     onDev: 'Playing on {0}', devBtn: 'Connect to a device', devTitle: 'Connect to a <em>device</em>', devThis: 'This device', devHere: 'This device · tap to listen here', devOthers: 'Your other devices', devNoBt: 'No Bluetooth device connected.', devOutput: 'Choose sound output', devActive: 'Current output', devConnected: 'Connected', bt_speaker: 'Speaker', bt_car: 'Car', bt_earbuds: 'Earphones', bt_headset: 'Headset', devPlaying: 'Playing: {0}', devReady: 'Tap to listen there', devOpen: 'Open GHMusic on the other device to see it here.', devNeedSync: 'To move music between PC and phone, turn on sync on both.', devSyncOn: 'Turn on sync', devConnecting: 'Connecting to {0}…', devFail: '{0} did not respond. Check that GHMusic is open there.', devPickSong: 'Pick a song first.', devLocal: 'Files on this device cannot be sent to another one.', devMoved: 'Music moved to {0}',
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
@@ -1319,7 +1344,8 @@ const I18N = {
     sLang: 'Language', sData: 'Data', sSync: 'Transfer by code', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
   },
   es: {
-    pageRefreshed: 'Página actualizada', refreshOff: 'Sin internet: se muestra lo guardado', backPlay: 'Volviendo a sonar',
+    pageRefreshed: 'Página actualizada', refreshOff: 'Sin internet: se muestra lo guardado', backPlay: 'Volviendo a sonar', devPlayHere: 'Reproducir aquí', devVol: 'Volumen en {0}', devOld: 'Actualiza GHMusic en el otro dispositivo para controlarlo desde aquí', sleepT: 'Temporizador para dormir', sleepOff: 'Desactivado', sleepMin: '{0} minutos', sleepEnd: 'Al terminar la canción', sleepSet: 'La música se detiene en {0} minutos', sleepSetEnd: 'La música se detiene al terminar esta', sleepDone: 'Temporizador: en pausa', favOn: 'Añadida a favoritas', favOff: 'Quitada de favoritas',
+    scHelp: "Cómo usar", hlIntro: "Toca un tema para ver cómo usarlo.", hlPlayT: "Reproducir música", hlPlay1: "Toca una portada para reproducir. Usa la búsqueda para encontrar canciones y artistas.", hlPlay2: "Para oír canciones comerciales completas, activa la clave gratuita de YouTube en Configuración › Cuenta. Sin ella solo suenan 30 segundos.", hlPlay3: "En PC: Espacio reproduce y pausa, Esc cierra la pantalla de la canción y F5 actualiza la página. En el móvil, tira de la pantalla hacia abajo para actualizar.", hlGestT: "Gestos en el reproductor", hlGest1: "Con el dedo, desliza el reproductor hacia los lados para cambiar de canción y hacia arriba para abrir la pantalla de la canción.", hlGest2: "En la pantalla de la canción, desliza la portada o el nombre hacia los lados.", hlGest3: "Dos toques (o dos clics) en la portada la ponen o la quitan de favoritas.", hlGest4: "En una lista, arrastra la canción a la derecha con el dedo para ponerla en la cola.", hlLibT: "Cola, favoritas y playlists", hlLib1: "El ＋ (o ⋯) de una canción abre las opciones: reproducir a continuación, poner en la cola o en una playlist.", hlLib2: "El botón de la cola muestra lo que viene y lo que sonó hace poco. Puedes quitar canciones o vaciarla.", hlLib3: "El corazón guarda la canción en Favoritas.", hlLib4: "En Playlists creas las tuyas o pegas el enlace de una playlist de Spotify o SoundCloud.", hlOffT: "Escuchar sin internet", hlOff1: "Toca “Descargar” en una canción de Audius, o el botón de descarga de una playlist.", hlOff2: "Las canciones comerciales no se pueden descargar. Si tienes los archivos, añádelos en “En el equipo”.", hlSleepT: "Temporizador para dormir", hlSleep1: "En la pantalla de la canción, toca la luna y elige 15, 30 o 60 minutos, o “Al terminar la canción”.", hlSleep2: "El volumen baja poco a poco y la música se pausa. El temporizador solo vale en el aparato donde lo activaste.", hlLyrT: "Letras", hlLyr1: "La letra aparece en la pantalla de la canción. Toca una línea para ir a ese punto.", hlLyr2: "Si va adelantada o atrasada, ajústala con − y +. Si es la letra equivocada, el botón de flechas busca en otra fuente.", hlLyr3: "Cuando la letra está en otro idioma, aparece el botón de traducir. El micrófono oculta o muestra la letra.", hlSynT: "PC y móvil juntos", hlSyn1: "En Configuración › Cuenta › Sincronizar aparatos, toca “Activar” en un aparato y “Entrar con código” en el otro.", hlSyn2: "Playlists, favoritas, apariencia, historial y tiempo escuchado quedan iguales en los dos.", hlRemT: "Controlar el PC desde el móvil", hlRem1: "Con la sincronización activada y GHMusic abierto en el PC, el móvil muestra lo que suena allí: pausar, saltar, volver y arrastrar la barra controlan el PC.", hlRem2: "Toca “Sonando en …” para cambiar el volumen del PC o, con “Reproducir aquí”, traer la música al móvil.", hlRem3: "Para llevar la música a otro aparato, toca el botón de aparatos y elige el destino.", hlDjT: "DJ con IA", hlDj1: "El ✦ de la esquina abre el DJ: “Poner mi mix” arma una secuencia con tus gustos.", hlDj2: "Funciona sin clave. Con una clave de IA (Configuración › DJ e IA) elige y presenta como un DJ de radio y traduce letras sin límite.", hlBgT: "Otras apps y batería", hlBg1: "Si otra app empieza a sonar, la música baja y se pausa. En el móvil vuelve sola cuando sales de ella.", hlBg2: "Si el móvil detiene la música en segundo plano, toca “Permitir” en Configuración › Reproducción › Reproducir sin interrupciones.", hlMoreT: "Widget, avisos y actualizaciones", hlMore1: "En PC hay un mini reproductor en el escritorio; en el móvil, un widget en la pantalla de inicio (Configuración › Reproducción).", hlMore2: "Inicio muestra tu tiempo escuchando. La campana guarda avisos, logros y tu Retrospectiva.", hlMore3: "En Configuración › Actualizaciones buscas versiones nuevas o dejas que la app se actualice sola.",
     mnCustom: 'Personalizar el mini reproductor', mnBg: 'Fondo', mnApp: 'App', mnTitle: 'Mini reproductor', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Píldora', mnCard: 'Tarjeta', mnCompact: 'Compacto', mnAccent: 'Acento', mnOpacity: 'Opacidad', mnProg: 'Mostrar el tiempo de la canción', mnFav: 'Mostrar el botón de favorito',
     onDev: 'Sonando en {0}', devBtn: 'Conectar a un dispositivo', devTitle: 'Conectar a un <em>dispositivo</em>', devThis: 'Este dispositivo', devHere: 'Este dispositivo · toca para escuchar aquí', devOthers: 'Tus otros dispositivos', devNoBt: 'Ningún dispositivo Bluetooth conectado.', devOutput: 'Elegir la salida de sonido', devActive: 'Salida actual', devConnected: 'Conectado', bt_speaker: 'Altavoz', bt_car: 'Coche', bt_earbuds: 'Auriculares', bt_headset: 'Auriculares con micrófono', devPlaying: 'Sonando: {0}', devReady: 'Toca para escuchar allí', devOpen: 'Abre GHMusic en el otro dispositivo para verlo aquí.', devNeedSync: 'Para pasar la música entre PC y móvil, activa la sincronización en ambos.', devSyncOn: 'Activar sincronización', devConnecting: 'Conectando a {0}…', devFail: '{0} no respondió. Comprueba que GHMusic esté abierto allí.', devPickSong: 'Elige una canción primero.', devLocal: 'Los archivos de este dispositivo no se pueden enviar a otro.', devMoved: 'La música pasó a {0}',
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
@@ -2692,11 +2718,19 @@ function externalPause() {
 }
 function playingUI(on) {
   mediaState(on);
+  playingIcons(on);
+}
+function playingIcons(on) {
   document.querySelectorAll('[data-ctl=play]').forEach(b => { b.innerHTML = ic(on ? 'pause' : 'play'); b.setAttribute('aria-label', T(on ? 'pause' : 'play')); });
   document.querySelector('footer').classList.toggle('playing', on);
   $('np').classList.toggle('paused', !on);
 }
-const ended = () => { logListen(true); repeat ? start(idx) : next(); };
+const ended = () => {
+  logListen(true);
+  // timer: para no fim da música; quem deu play de novo depois dele (por qualquer botão) segue a fila
+  if (sleepAt === 'end' || (sleptSeq === playSeq && !wantPlay)) { sleepAt = 0; sleptSeq = 0; sleepPaint(); wantPlay = false; playingUI(false); return; }
+  repeat ? start(idx) : next();
+};
 let adShown = false;
 const tick = () => {
   if (follow) return; // o player mostra a música do outro aparelho
@@ -2710,14 +2744,22 @@ const setVid = on => { $('ytbox').classList.toggle('off', !on); $('vidbtn').setA
 $('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
 setVid(!!localStorage.getItem('ghm-vid'));
 const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
-document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => follow && takeFollow(b.dataset.ctl) || CTL[b.dataset.ctl]());
+const act = c => (follow && remoteCtl(c)) || CTL[c](); // acompanhando outro aparelho, o comando vai para ele
+document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => act(b.dataset.ctl));
+var scrubAt = 0; // arrastando a barra do outro aparelho: não repinta por cima do dedo
+function followScrub(bar, label, send) {
+  const to = bar.value / 100 * (follow.d || follow.t.duration || 0);
+  $(label).textContent = fmt(to); scrubAt = send ? 0 : Date.now();
+  if (send) remoteCtl('seek', to);
+}
 audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } cameBack(); wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
 audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
 audio.ontimeupdate = tick;
 setInterval(() => { if (mode === 'yt' && yt?.getCurrentTime) { ytSkipCheck(); tick(); } }, 500);
-$('seek').oninput = e => { const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
+$('seek').oninput = e => { if (follow) return followScrub(e.target, 'cur'); const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
+$('seek').onchange = e => { if (follow) followScrub(e.target, 'cur', true); };
 const setVol = v => { audio.volume = v; yt?.setVolume?.(v * 100); localStorage.setItem('ghm-vol', v); $('vol').value = v; paintRange($('vol')); const s = $('svol'); if (s) { s.value = v; paintRange(s); } };
 $('vol').oninput = e => setVol(+e.target.value);
 setVol(+(localStorage.getItem('ghm-vol') ?? 0.8));
@@ -3364,8 +3406,8 @@ const setLyOff = d => { const t = queue[idx]; if (!t) return; lyOff = Math.round
 $('lyminus').onclick = () => setLyOff(-.5);
 $('lyplus').onclick = () => setLyOff(.5);
 let npSeeking = false;
-$('npseek').oninput = e => { npSeeking = true; const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
-$('npseek').onchange = () => npSeeking = false;
+$('npseek').oninput = e => { if (follow) return followScrub(e.target, 'npcur'); npSeeking = true; const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
+$('npseek').onchange = e => { npSeeking = false; if (follow) followScrub(e.target, 'npcur', true); };
 
 // ---------- Tradução da letra ----------
 // O idioma é detectado no próprio app. Em inglês: oferece português; em português: oferece inglês; em outro idioma: os dois.
@@ -3414,7 +3456,10 @@ function trMenu(open) {
   const item = (label, to) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', (lyTr?.to || '') === to); x.onclick = () => { trMenu(false); trApply(to); }; return x; };
   const ai = djKey && canFetch() ? trTargets(lyLang).map(c => item('✦ ' + T('trToAI', langName(c), aiName()), 'ai:' + c)) : []; // com chave de IA: tradução que entende gírias
   m.replaceChildren(el('small', null, lyLang ? T('trSong', langName(lyLang)) : T('trUnknown')), ...trTargets(lyLang).map(c => item(T('trTo', langName(c)), c)), ...ai, item(T('trOrig'), ''));
-  // celular: a caixa (do tamanho do texto) abre embaixo do botão e é empurrada para dentro da tela se passar da borda
+  menuPlace(m, b);
+}
+// celular: a caixa (do tamanho do texto) abre embaixo do botão e é empurrada para dentro da tela se passar da borda
+function menuPlace(m, b) {
   m.style.left = '';
   if (getComputedStyle(b.parentElement).position === 'static') {
     const bar = b.closest('.npbar'), w = m.offsetWidth, max = bar.clientWidth - w - 10;
@@ -3422,7 +3467,7 @@ function trMenu(open) {
   }
 }
 $('trbtn').onclick = e => { e.stopPropagation(); trMenu(); };
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.trwrap')) trMenu(false); });
+document.addEventListener('pointerdown', e => { const w = e.target.closest('.trwrap'); if (!w?.contains($('trmenu'))) trMenu(false); if (!w?.contains($('slmenu'))) slMenu(false); });
 function trSetup(t) {
   const lines = lyTexts().filter(Boolean);
   if (!lines.length || lyFor !== t.id) return;
@@ -3803,7 +3848,7 @@ function openNp() {
 }
 function closeNp(fromHistory) {
   const np = $('np');
-  np.classList.remove('open');
+  np.classList.remove('open'); slMenu(false);
   document.documentElement.classList.remove('npopen'); window.ghm?.titleBar?.(isLight());
   setTimeout(() => { if (!np.classList.contains('open')) np.hidden = true; }, 460);
   if (!fromHistory && history.state?.np) history.back();
@@ -3813,6 +3858,7 @@ window.ghmBack = () => {
   const d = document.querySelector('dialog[open]'); if (d) { d.close(); return true; }
   if (!$('qp').hidden) { qpOpen(false); return true; }
   if (!$('trmenu').hidden) { trMenu(false); return true; }
+  if (!$('slmenu').hidden) { slMenu(false); return true; }
   if (!$('notep').hidden) { closeNotes(); return true; }
   if (!$('djp').hidden) { $('djp').hidden = true; return true; }
   if (!$('rw').hidden) { closeRw(); return true; }
@@ -3821,7 +3867,8 @@ window.ghmBack = () => {
 };
 addEventListener('popstate', e => { if (!$('qp').hidden) { qpOpen(false, true); return; } if ($('np').classList.contains('open') && !e.state?.np) closeNp(true); });
 $('npclose').onclick = () => closeNp();
-$('npopen').onclick = $('lybtn').onclick = $('ntitle').onclick = () => idx >= 0 && openNp();
+const tryOpenNp = () => (idx >= 0 || follow) && openNp(); // acompanhando outro aparelho também há o que mostrar
+$('npopen').onclick = $('lybtn').onclick = $('ntitle').onclick = tryOpenNp;
 addEventListener('resize', () => lyLines.length && lyPlace());
 
 // ---------- Pausa suave quando outro app toca ----------
@@ -3831,9 +3878,9 @@ const GHN = window.Capacitor?.Plugins?.GHNative;
 const savedVol = () => +(localStorage.getItem('ghm-vol') ?? 0.8);
 const setLevel = v => { audio.volume = v; yt?.setVolume?.(v * 100); };
 let fadeT = 0;
-function fadeStop(ms, msg) {
+function fadeStop(ms, msg, hold = true) {
   if (idx < 0 || isPaused()) return;
-  wantPlay = false; clearInterval(fadeT); holdResume(true);
+  wantPlay = false; clearInterval(fadeT); if (hold) holdResume(true);
   const v0 = savedVol(), t0 = performance.now(), seq = playSeq;
   fadeT = setInterval(() => {
     const k = Math.max(0, 1 - (performance.now() - t0) / ms);
@@ -3885,6 +3932,89 @@ if (GHN?.watchAudio) {
   const watch = () => nativeOn(GHN, 'audioPlayers', onPlayers).then(() => GHN.watchAudio()).catch(() => {});
   setTimeout(watch, 2000); document.addEventListener('visibilitychange', watch);
 }
+
+// ---------- Timer para dormir ----------
+// 0 = desligado; número = hora de parar; 'end' = no fim da música. Confere pelo relógio: em segundo plano os timers atrasam.
+var sleepAt = 0, sleptSeq = 0;
+function sleepSet(min) {
+  sleepAt = min === 'end' ? 'end' : min ? Date.now() + min * 60000 : 0;
+  sleepPaint();
+  if (min) toast(min === 'end' ? T('sleepSetEnd') : T('sleepSet', min));
+}
+function sleepPaint() {
+  const b = $('slbtn'), left = sleepAt && sleepAt !== 'end' ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) : 0, sig = `${left}|${sleepAt === 'end'}`;
+  if (b._sig === sig) return;
+  b._sig = sig;
+  b.innerHTML = ic('moon') + (left ? `<span class="slmin">${left}</span>` : '');
+  b.setAttribute('aria-pressed', !!sleepAt);
+}
+function sleepStop(ms) {
+  sleepAt = 0; sleptSeq = playSeq; sleepPaint();
+  dropHold(); // estava esperando outro app calar: não volta mais sozinha
+  if (!isPaused()) fadeStop(ms, T('sleepDone'), false); else wantPlay = false;
+}
+function sleepCheck() {
+  if (!sleepAt) return;
+  if (sleepAt === 'end') { const d = curDur(), left = d - curTime(); if (wantPlay && !isPaused() && d > 0 && left <= 8) sleepStop(Math.max(500, (left - .5) * 1000)); }
+  else if (Date.now() >= sleepAt) sleepStop(8000);
+  else sleepPaint();
+}
+setInterval(sleepCheck, 500);
+function slMenu(open) {
+  const m = $('slmenu'), b = $('slbtn');
+  if (open == null) open = m.hidden;
+  m.hidden = !open; b.setAttribute('aria-expanded', open);
+  if (!open) return;
+  const item = (label, v, on) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', on); x.onclick = () => { slMenu(false); sleepSet(v); }; return x; };
+  m.replaceChildren(el('small', null, T('sleepT')), item(T('sleepOff'), 0, !sleepAt), ...[15, 30, 60].map(n => item(T('sleepMin', n), n, false)), item(T('sleepEnd'), 'end', sleepAt === 'end'));
+  menuPlace(m, b);
+}
+$('slbtn').onclick = e => { e.stopPropagation(); slMenu(); };
+sleepPaint();
+
+// ---------- Gestos no player ----------
+// Deslizar para os lados troca de música, para cima abre a tela cheia; dois toques na capa favoritam.
+function swipeable(elm, up) {
+  let x0 = null, y0 = 0, dx = 0, dy = 0, dir = '';
+  elm.addEventListener('touchstart', e => {
+    x0 = e.touches.length === 1 && !e.target.closest('input, .onchip') ? e.touches[0].clientX : null;
+    y0 = e.touches[0].clientY; dx = dy = 0; dir = '';
+  }, { passive: true });
+  elm.addEventListener('touchmove', e => {
+    if (x0 == null) return;
+    dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (!dir && Math.hypot(dx, dy) > 12) dir = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : dy < 0 && up ? 'up' : 'no';
+    if (dir === 'x') elm.style.setProperty('--swx', Math.max(-56, Math.min(56, dx * .45)) + 'px');
+  }, { passive: true });
+  const end = e => {
+    if (x0 == null) return;
+    x0 = null; elm.style.removeProperty('--swx');
+    if (!dir) return;
+    elm._swiped = true; setTimeout(() => elm._swiped = false, 80); // o dedo que desliza não "clica"
+    if (e.type === 'touchcancel') return;
+    if (dir === 'x' && Math.abs(dx) > 60 && (idx >= 0 || follow)) act2(dx < 0 ? 'next' : 'back');
+    else if (dir === 'up' && dy < -40) up();
+  };
+  elm.addEventListener('touchend', end); elm.addEventListener('touchcancel', end);
+  elm.addEventListener('click', e => { if (elm._swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+// no gesto, "voltar" troca de música mesmo (o botão ⏮ volta ao começo se já passou de 3 s)
+const act2 = c => (follow && remoteCtl(c)) || (c === 'back' ? start(idx - 1) : next());
+swipeable(document.querySelector('footer'), tryOpenNp);
+swipeable(document.querySelector('.nphead'));
+function coverFav(x, y) {
+  const t = follow?.t || queue[idx];
+  if (!t || t.local) return;
+  favs = isFav(t) ? favs.filter(f => f.id !== t.id) : [...favs, t];
+  saveFavs(); view === 'favs' ? show('favs') : syncFavViews(t); $('nfav')._paint?.();
+  toast(T(isFav(t) ? 'favOn' : 'favOff'));
+  const box = document.querySelector('.nphead'), r = box.getBoundingClientRect(), h = el('span', 'heartpop');
+  h.innerHTML = ic(isFav(t) ? 'heartF' : 'heart'); h.style.left = x - r.left + 'px'; h.style.top = y - r.top + 'px';
+  h.onanimationend = () => h.remove(); setTimeout(() => h.remove(), 1200);
+  box.append(h);
+}
+let coverTap = 0;
+$('npcover').addEventListener('click', e => { const now = performance.now(); if (now - coverTap < 350) { coverTap = 0; coverFav(e.clientX, e.clientY); } else coverTap = now; });
 
 // ---------- DJ com IA ----------
 // Aprende com o que você ouve neste aparelho: músicas completas, puladas, favoritas, playlists e horário.
@@ -5201,6 +5331,13 @@ function renderSettings() {
   const ub = el('button', 'btn'); ub.innerHTML = ic('refresh') + T('updCheck'); ub.onclick = () => { $('settings').close(); checkUpdate(true); };
   row('sAutoUpd', sw(set.autoUpd, on => { set.autoUpd = on; saveSet(); }), 'sAutoUpdHint');
   const vr = row('updCheck', ub); vr.querySelector('span').textContent = 'GHMusic'; vr.querySelector('span').append(el('small', null, T('sVersion', APP_VERSION)));
+  // como usar: um assunto por <details>, fechado até tocar
+  box.help.append(el('p', 'a', T('hlIntro')), ...HELP.map(([k, n]) => {
+    const d = el('details', 'howto'), ul = el('ul');
+    for (let i = 1; i <= n; i++) ul.append(el('li', null, T(k + i)));
+    d.append(el('summary', null, T(k + 'T')), ul);
+    return d;
+  }));
   const cats = SET_CATS.filter(([c]) => box[c].childElementCount);
   if (!cats.some(([c]) => c === setCat)) setCat = cats[0][0];
   const tabs = $('settabs');
@@ -5208,8 +5345,10 @@ function renderSettings() {
   body.replaceChildren(...cats.map(([c]) => box[c]));
   setCatShow(setCat);
 }
-const SET_CATS = [['acc', 'scAccount'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
+const SET_CATS = [['acc', 'scAccount'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
 const SET_OF = { sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'gen', sNotes: 'gen', sAbout: 'upd' };
+const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlMore', 3]]; // [chave, quantos itens]
+console.assert(HELP.every(([k, n]) => ['pt', 'en', 'es'].every(l => I18N[l][k + 'T'] && I18N[l][k + n] && !I18N[l][k + (n + 1)])), 'ajuda: textos');
 let setCat = 'acc';
 function setCatShow(c, byUser) {
   setCat = c;
@@ -5464,7 +5603,7 @@ console.assert(liveTrack({ id: 'dz_1', title: 'a', cover: 'javascript:x' }).cove
 function liveClean(d) {
   const out = { dev: {}, cmd: {} }, now = Date.now();
   for (const [id, v] of Object.entries(d?.dev || {})) if (/^[0-9a-f]{16}$/.test(id) && v && Math.abs(now - v.at) < 864e5)
-    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, d: +v.d || 0, ack: String(v.ack || '') };
+    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, d: +v.d || 0, v: Math.min(1, Math.max(0, +v.v || 0)), rc: !!v.rc, ack: String(v.ack || '') };
   for (const [id, a] of Object.entries(d?.cmd || {})) if (out.dev[id] && Array.isArray(a)) {
     const l = a.filter(c => c && typeof c.id === 'string' && Math.abs(now - c.at) < 120000);
     if (l.length) out.cmd[id] = l.slice(-5);
@@ -5485,9 +5624,9 @@ const playingHere = () => idx >= 0 && !!queue[idx] && wantPlay;
 function myLive() {
   const t = idx >= 0 ? queue[idx] : null;
   return { n: devName, k: DEV_KIND, at: Date.now(), playing: playingHere(), title: t?.title || '', t: t ? liveTrack(t) : null,
-    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t ? +(curTime() || 0).toFixed(1) : 0, d: t ? Math.round(curDur() || t.duration || 0) : 0, ack: liveAck };
+    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t && !switching ? +(curTime() || 0).toFixed(1) : 0, v: +savedVol().toFixed(2), rc: 1, d: t ? Math.round(curDur() || t.duration || 0) : 0, ack: liveAck };
 }
-const liveSignature = () => { const m = myLive(); return JSON.stringify([m.n, m.playing, m.title, m.t?.id, m.q.map(x => x.id)]); };
+const liveSignature = () => { const m = myLive(); return JSON.stringify([m.n, m.playing, m.title, m.t?.id, m.q.map(x => x.id), m.v]); };
 const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 : 0))) > 2;
 
 // toca aqui a fila recebida, a partir do ponto em que ela estava
@@ -5506,10 +5645,22 @@ function playTaken(q, p, from, since = Date.now()) {
 }
 function liveRun(c, from) {
   if (c.c === 'stop') { if (playingHere()) { toggle(); toast(T('devMoved', from)); } liveAck = c.id; return; }
+  if (c.c === 'ctl') { liveCtl(c.a, +c.v); liveAck = c.id; liveDirty = true; return; }
   if (c.c !== 'take') return;
   const q = (Array.isArray(c.q) ? c.q : []).slice(0, 50).map(liveTrack).filter(Boolean);
   if (!q.length) return;
   playTaken(q, +c.p || 0, from, c.at).then(ok => { if (ok) { liveAck = c.id; liveDirty = true; } });
+}
+// controle remoto: o outro aparelho (pareado) mandou pausar, pular, ir a um ponto ou mudar o volume
+function liveCtl(a, v) {
+  if (a === 'vol') { if (v >= 0 && v <= 1) setVol(v); return; }
+  if (idx < 0 || !queue[idx]) return;
+  if (a === 'play') { if (!playingHere() || isPaused()) { wantPlay = true; kickTries = 0; resume(); widgetPush(); } }
+  else if (a === 'pause') { dropHold(); wantPlay = false; mode === 'yt' ? yt?.pauseVideo?.() : audio.pause(); widgetPush(); }
+  else if (a === 'next') next();
+  else if (a === 'prev') prev();
+  else if (a === 'back') start(idx - 1);
+  else if (a === 'seek' && v >= 0 && curDur() > 0) seekTo(Math.min(v, curDur() - 1));
 }
 function devSend(to, cmd) {
   const id = syncDev.slice(0, 6) + '-' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
@@ -5566,15 +5717,17 @@ async function liveTick() {
 }
 // de quanto em quanto tempo olhar o canal (0 = parado: celular em segundo plano sem tocar)
 function liveEvery() {
-  if (livePending || $('devs').open) return 2500;
   const others = Object.keys(liveDevs).some(id => id !== syncDev && devOnline(id));
+  // controle remoto: quem acompanha e quem pode ser controlado olham o canal mais vezes
+  if (others && ((follow && !document.hidden) || (DEV_KIND === 'pc' && idx >= 0))) return 1800;
+  if (livePending || $('devs').open) return 2500;
   if (!document.hidden) return others ? 4000 : 12000;
   return DEV_KIND === 'pc' || playingHere() ? 10000 : 0;
 }
 
 // passa a música para o aparelho escolhido (ou traz para cá a que toca em outro)
 function moveTo(to) {
-  const r = playingHere() ? null : remotePlaying(), src = r ? r.id : syncDev;
+  const r = playingHere() ? null : remotePlaying() || follow, src = r ? r.id : syncDev;
   if (to === src) return $('devs').close();
   let q, p, from;
   if (r) { q = [r.t, ...r.q].filter(Boolean); p = remotePos(r); from = r.n; }
@@ -5585,19 +5738,20 @@ function moveTo(to) {
   }
   if (!q.length) return toast(T('devLocal'));
   $('devs').close();
-  if (to === syncDev) { playTaken(q, p, from); devSend(src, { c: 'stop', from: devName }); return; }
+  if (to === syncDev) { playTaken(q, p, from, r && !r.playing ? Infinity : Date.now()); devSend(src, { c: 'stop', from: devName }); return; }
   const name = liveDevs[to]?.n || '';
   livePending = { id: devSend(to, { c: 'take', q, p, from }), to, src, name, at: Date.now() };
   toast(T('devConnecting', name));
 }
 
 // Celular: com a música tocando em outro aparelho, o player daqui acompanha ao vivo (mesma música, mesmo ponto).
-// Pausou lá, continua mostrando onde parou. Play, próxima ou anterior aqui trazem a música para cá e param lá.
-var follow = null;
+// E controla de longe: play/pausa, próxima, anterior, ponto da música e volume. "Tocar aqui" traz a música para cá.
+var follow = null, ctlWait = null; // ctlWait: o que mandamos e o outro ainda não confirmou (a tela já mostra)
 function followed() {
   if (DEV_KIND !== 'phone' || playingHere() || extHold || livePending) return null;
   const same = follow && devOnline(follow.id) && liveDevs[follow.id];
-  const r = remotePlaying() || (same ? { id: follow.id, ...same } : null);
+  let r = remotePlaying() || (same ? { id: follow.id, ...same } : null);
+  if (r && ctlWait?.to === r.id) { if (r.ack === ctlWait.id || Date.now() > ctlWait.until) ctlWait = null; else r = { ...r, ...ctlWait.show }; }
   return r?.t ? r : null;
 }
 const setText = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
@@ -5612,25 +5766,30 @@ function followPaint() {
   if ($('ncover').dataset.f !== cv) { $('ncover').dataset.f = cv; $('ncover').src = $('npcover').src = cv; $('ncover').style.visibility = ''; if (coverOf(t)) setNpBg(coverOf(t)); }
   if ($('nfav')._t?.id !== t.id) { $('nfav')._t = t; favBtn($('nfav'), t); }
   $('nadd').hidden = $('npadd').hidden = false;
+  if (document.querySelector('footer').classList.contains('playing') !== r.playing) playingIcons(r.playing);
+  if (Date.now() - scrubAt < 3000) return;
   for (const [c, n, bar] of [['cur', 'dur', 'seek'], ['npcur', 'npdur', 'npseek']]) {
     setText(c, fmt(p)); setText(n, fmt(d)); $(bar).value = d ? p / d * 100 : 0; paintRange($(bar));
   }
 }
 function followEnd() { // volta a mostrar a música deste aparelho
   const t = queue[idx];
+  ctlWait = null; playingIcons(!!t && !isPaused());
   if (t) { paintNow(); $('nartist').textContent = t.artist; tick(); return; }
-  paintIdle(); $('ncover').style.visibility = 'hidden'; delete $('ncover').dataset.f;
+  if ($('np').classList.contains('open')) closeNp(); // não há música própria para a tela cheia mostrar
+  paintIdle();$('ncover').style.visibility = 'hidden'; delete $('ncover').dataset.f;
   $('nfav').hidden = $('nadd').hidden = $('npadd').hidden = true; $('nfav')._t = null;
   for (const id of ['cur', 'dur', 'npcur', 'npdur']) $(id).textContent = '0:00';
   $('seek').value = $('npseek').value = 0; paintRange($('seek')); paintRange($('npseek'));
 }
-function takeFollow(ctl) {
-  if (!['play', 'next', 'prev'].includes(ctl)) return false;
-  const r = follow;
-  let q = [r.t, ...r.q], p = remotePos(r);
-  if (ctl === 'next') { if (q.length < 2) return true; q = q.slice(1); p = 0; }
-  if (ctl === 'prev') p = 0;
-  playTaken(q, p, r.n, r.playing ? Date.now() : Infinity); devSend(r.id, { c: 'stop', from: devName });
+function remoteCtl(c, v) {
+  if (!follow || !['play', 'next', 'prev', 'back', 'seek', 'vol'].includes(c)) return false;
+  if (!follow.rc) { toast(T('devOld')); return true; }
+  const r = follow, a = c === 'play' && r.playing ? 'pause' : c;
+  const show = a === 'play' || a === 'pause' ? { playing: a === 'play', p: remotePos(r), at: Date.now() }
+    : a === 'seek' ? { p: v, at: Date.now() } : a === 'vol' ? { v } : {};
+  ctlWait = { id: devSend(r.id, { c: 'ctl', a, v }), to: r.id, until: Date.now() + 8000, show };
+  followPaint(); liveTick();
   return true;
 }
 setInterval(() => { if (!document.hidden) followPaint(); }, 500);
@@ -5650,11 +5809,12 @@ function devPaint() {
     for (const b of [$('devbtn'), $('npdevbtn')]) b.classList.toggle('away', !!r);
   }
   if ($('devs').open) devRender();
+  const rv = $('rvol'); if (rv && follow && document.activeElement !== rv) { rv.value = follow.v; paintRange(rv); }
 }
 function devRender() {
-  const here = playingHere(), r = here ? null : remotePlaying(), track = idx >= 0 ? queue[idx] : null;
+  const here = playingHere(), r = here ? null : remotePlaying() || follow, track = idx >= 0 ? queue[idx] : null;
   const others = Object.entries(liveDevs).filter(([id]) => id !== syncDev && devOnline(id));
-  const sig = JSON.stringify([set.lang, devName, here, here && track?.title, r?.id, btList, others.map(([id, d]) => [id, d.n, d.k, d.playing, d.title]), !!syncCode]);
+  const sig = JSON.stringify([set.lang, devName, here, here && track?.title, r?.id, follow?.id, follow?.rc, btList, others.map(([id, d]) => [id, d.n, d.k, d.playing, d.title]), !!syncCode]);
   if (sig === devListSig) return;
   devListSig = sig;
   const box = $('devbody'), focus = document.activeElement?.dataset?.dev;
@@ -5669,6 +5829,17 @@ function devRender() {
   };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
   const kids = [row(DEV_KIND, devName, here && track ? T('devPlaying', track.title) : r ? T('devHere') : T('devThis'), here, r ? () => moveTo(syncDev) : null, syncDev)];
+  if (follow) {
+    if (follow.rc) {
+      const lab = el('label', 'devvol'), rg = el('input');
+      lab.innerHTML = ic('vol');
+      Object.assign(rg, { type: 'range', id: 'rvol', min: 0, max: 1, step: .01, value: follow.v });
+      rg.setAttribute('aria-label', T('devVol', follow.n)); rg.onchange = () => remoteCtl('vol', +rg.value);
+      lab.append(rg); paintRange(rg);
+      kids.push(el('h3', '', T('devVol', follow.n)), lab);
+    }
+    kids.push(btn('btn hot', T('devPlayHere'), () => moveTo(syncDev)));
+  }
   kids.push(el('h3', '', T('devOthers')));
   if (!syncCode) kids.push(el('p', 'a', T('devNeedSync')), btn('btn hot', T('devSyncOn'), () => { $('devs').close(); openSettingsAt('set-sync'); }));
   else if (!others.length) kids.push(el('p', 'a', T('devOpen')));
@@ -5876,7 +6047,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.1.4', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.2.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
