@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.1.1",
- "body": "- Capas das músicas e playlists aparecem mesmo sem internet (precisam ter carregado uma vez com internet).\n- Capas do Audius que não carregavam agora vêm do servidor oficial.\n- Atualizar a página: deslize o dedo para baixo no celular ou aperte F5 no PC.\n- Celular: depois que você sai de um app de música ou vídeo, a música volta com uma abertura suave.\n- Novas animações na saída de avisos, janelas, painéis e ícones.\n- Textos que ficavam sobrepostos com o teclado aberto foram corrigidos.\n",
+ "tag_name": "v2.1.2",
+ "body": "- Celular: a música volta em cerca de 1 segundo depois que você sai do TikTok, YouTube ou outro app (antes, de 5 a 10 segundos).\n",
  "assets": [
   {
-   "name": "GHMusic-2.1.1.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.1/GHMusic-2.1.1.exe",
-   "size": 120645866,
-   "digest": "sha256:4cd6ac0e5c0bf5cb07c318cd0e67c5b72ad86da3736a7d67217393bdedf5aa11"
+   "name": "GHMusic-2.1.2.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.2/GHMusic-2.1.2.exe",
+   "size": 120645800,
+   "digest": "sha256:5f9281ca2c49783aecf92760bbacf52d1a6b437a5c9421d74cd28768c372c870"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.1/GHMusic.apk",
-   "size": 5527192,
-   "digest": "sha256:9bce010d8bac1dcce14e13d3a973e7f3223cc54c2cd175cef2c0247277c4eb6c"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.2/GHMusic.apk",
+   "size": 5527980,
+   "digest": "sha256:3fd259015452a409f6866546cdf43b3ecba8ce7d90e2c4881f52deb17175e51b"
   }
  ]
 }
