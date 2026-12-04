@@ -353,7 +353,10 @@
   .addbox, .notice { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px; }
   .notice { border-color:var(--hot); }
   .help { color:var(--dim); font-size:13px; }
-  .help + .bar { margin-top:14px; } /* o campo (e o anel de foco) não encosta no texto de ajuda */
+  .help + .bar { margin-top:14px; }
+  /* acompanhando outro aparelho: a barra é só um espelho, e a letra daqui não é da música mostrada */
+  html.following :is(#seek, #npseek) { pointer-events:none; }
+  html.following :is(#ly, #offs, #lytog, #trbtn, #lyalt) { visibility:hidden; } /* o campo (e o anel de foco) não encosta no texto de ajuda */
   /* puxar para atualizar */
   html { overscroll-behavior-y:contain; }
   #ptr { position:fixed; z-index:60; left:50%; top:0; width:42px; height:42px; margin-left:-21px; display:grid; place-items:center; border-radius:50%; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px #0005; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(var(--pull, 0px)); }
@@ -2013,7 +2016,7 @@ function favBtn(b, t, after) {
   b._paint = paint; paint();
 }
 // Coração da barra do player e da lista mostram o mesmo estado.
-$('nadd').onclick = $('npadd').onclick = () => openAddTo(queue[idx]);
+$('nadd').onclick = $('npadd').onclick = () => openAddTo(follow?.t || queue[idx]);
 function syncFavViews(t) { document.querySelectorAll('.fav, #nfav').forEach(b => b._t?.id === t.id && b._paint?.()); if (queue[idx]?.id === t.id) widgetPush(); }
 function playFrom(list, i) { queue = list.slice(); qFrom = qSource(); qStop = false; start(i, true); }
 let qStop = false; // fila limpa: quando a música atual acabar, para (não volta para as que já tocaram)
@@ -2536,7 +2539,7 @@ function paintNow() {
   if ($('ntitle').textContent !== t.title) { swapAnim($('ntitle'), $('nartist'), $('nptitle'), $('npartist')); for (const e of [$('ncover'), $('npcover')]) { e.classList.remove('cswap', 'swap'); void e.offsetWidth; e.classList.add('cswap'); } }
   $('ntitle').textContent = t.title;
   const cv = coverOf(t);
-  $('ncover').src = cv || letterArt(t); $('ncover').style.visibility = ''; coverKeep(cv);
+  $('ncover').src = cv || letterArt(t); $('ncover').style.visibility = ''; delete $('ncover').dataset.f; coverKeep(cv);
   $('nptitle').textContent = t.title; $('npartist').textContent = t.artist;
   $('npcover').src = cv || letterArt(t); if (cv) { setNpBg(cv); coverLook(); }
   const nf = $('nfav'); nf._t = t; favBtn(nf, t);
@@ -2551,7 +2554,7 @@ async function start(i, byUser) {
   listen = t;
   if (djExtends() && !djAhead && canFetch()) djAhead = djBuild('continue', 'continue: ' + queue.slice(-6).map(x => `${x.artist} — ${x.title}`).join('; '), djSeeds()); // prepara o próximo bloco
   switching = true; audio.pause(); yt?.stopVideo?.();
-  wantPlay = true; kickTries = 0; startAt = performance.now(); dropHold();
+  wantPlay = true; kickTries = 0; startAt = performance.now(); dropHold(); if (follow) followPaint();
   $('nartist').textContent = t.artist;
   paintNow(); qpRecent(t); qpPaint();
   document.title = `${t.title} · GHMusic`;
@@ -2696,6 +2699,7 @@ function playingUI(on) {
 const ended = () => { logListen(true); repeat ? start(idx) : next(); };
 let adShown = false;
 const tick = () => {
+  if (follow) return; // o player mostra a música do outro aparelho
   const ad = ytInAd();
   if (ad !== adShown) { adShown = ad; const t = queue[idx]; if (t) $('nartist').textContent = ad ? `${t.artist} · ${T('adShort')}` : t.artist; }
   const c = curTime(), d = curDur(); $('cur').textContent = fmt(c); $('dur').textContent = fmt(d); if (d) { $('seek').value = c / d * 100; paintRange($('seek')); }
@@ -2706,7 +2710,7 @@ const setVid = on => { $('ytbox').classList.toggle('off', !on); $('vidbtn').setA
 $('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
 setVid(!!localStorage.getItem('ghm-vid'));
 const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
-document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => CTL[b.dataset.ctl]());
+document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => follow && takeFollow(b.dataset.ctl) || CTL[b.dataset.ctl]());
 audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } cameBack(); wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
@@ -3328,7 +3332,7 @@ function smoothTime(now) {
 function lyFrame(now) {
   if (!$('np').classList.contains('open')) { lyRaf = 0; return; }
   lyRaf = requestAnimationFrame(lyFrame);
-  if (idx < 0) return;
+  if (follow || idx < 0) return;
   const ad = ytInAd();
   $('lyad').hidden = !ad || !lyLines.length; $('lyad').textContent = T('lyAd');
   if (ad) { stBase = 0; stAt = now; if (lyIdx !== -1) { lyLines.forEach(l => l.el.classList.remove('on', 'fill', 'past')); lyIdx = -1; lyPlace(); } } // segura a letra no começo
@@ -5460,7 +5464,7 @@ console.assert(liveTrack({ id: 'dz_1', title: 'a', cover: 'javascript:x' }).cove
 function liveClean(d) {
   const out = { dev: {}, cmd: {} }, now = Date.now();
   for (const [id, v] of Object.entries(d?.dev || {})) if (/^[0-9a-f]{16}$/.test(id) && v && Math.abs(now - v.at) < 864e5)
-    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, ack: String(v.ack || '') };
+    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, d: +v.d || 0, ack: String(v.ack || '') };
   for (const [id, a] of Object.entries(d?.cmd || {})) if (out.dev[id] && Array.isArray(a)) {
     const l = a.filter(c => c && typeof c.id === 'string' && Math.abs(now - c.at) < 120000);
     if (l.length) out.cmd[id] = l.slice(-5);
@@ -5474,17 +5478,17 @@ function remotePlaying() {
 }
 function remotePos(r) {
   const age = (Date.now() - r.at) / 1000, since = age >= 0 && age < 60 ? age : (Date.now() - liveSeen.get(r.id)) / 1000;
-  return Math.min(r.t?.duration || 1e9, r.p + (r.playing ? since : 0));
+  return Math.min(r.d || r.t?.duration || 1e9, r.p + (r.playing ? since : 0));
 }
 
 const playingHere = () => idx >= 0 && !!queue[idx] && wantPlay;
 function myLive() {
   const t = idx >= 0 ? queue[idx] : null;
   return { n: devName, k: DEV_KIND, at: Date.now(), playing: playingHere(), title: t?.title || '', t: t ? liveTrack(t) : null,
-    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t ? Math.round(curTime() || 0) : 0, ack: liveAck };
+    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t ? +(curTime() || 0).toFixed(1) : 0, d: t ? Math.round(curDur() || t.duration || 0) : 0, ack: liveAck };
 }
 const liveSignature = () => { const m = myLive(); return JSON.stringify([m.n, m.playing, m.title, m.t?.id, m.q.map(x => x.id)]); };
-const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 : 0))) > 8;
+const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 : 0))) > 2;
 
 // toca aqui a fila recebida, a partir do ponto em que ela estava
 function playTaken(q, p, from, since = Date.now()) {
@@ -5587,9 +5591,53 @@ function moveTo(to) {
   toast(T('devConnecting', name));
 }
 
+// Celular: com a música tocando em outro aparelho, o player daqui acompanha ao vivo (mesma música, mesmo ponto).
+// Pausou lá, continua mostrando onde parou. Play, próxima ou anterior aqui trazem a música para cá e param lá.
+var follow = null;
+function followed() {
+  if (DEV_KIND !== 'phone' || playingHere() || extHold || livePending) return null;
+  const same = follow && devOnline(follow.id) && liveDevs[follow.id];
+  const r = remotePlaying() || (same ? { id: follow.id, ...same } : null);
+  return r?.t ? r : null;
+}
+const setText = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
+function followPaint() {
+  const was = follow, r = follow = followed();
+  document.documentElement.classList.toggle('following', !!r);
+  if (!r) return was && followEnd();
+  const t = r.t, d = r.d || t.duration, p = remotePos(r), cv = coverOf(t) || letterArt(t);
+  if ($('ntitle').textContent !== t.title) swapAnim($('ntitle'), $('nartist'), $('nptitle'), $('npartist'));
+  for (const id of ['ntitle', 'nptitle']) setText(id, t.title);
+  for (const id of ['nartist', 'npartist']) setText(id, t.artist);
+  if ($('ncover').dataset.f !== cv) { $('ncover').dataset.f = cv; $('ncover').src = $('npcover').src = cv; $('ncover').style.visibility = ''; if (coverOf(t)) setNpBg(coverOf(t)); }
+  if ($('nfav')._t?.id !== t.id) { $('nfav')._t = t; favBtn($('nfav'), t); }
+  $('nadd').hidden = $('npadd').hidden = false;
+  for (const [c, n, bar] of [['cur', 'dur', 'seek'], ['npcur', 'npdur', 'npseek']]) {
+    setText(c, fmt(p)); setText(n, fmt(d)); $(bar).value = d ? p / d * 100 : 0; paintRange($(bar));
+  }
+}
+function followEnd() { // volta a mostrar a música deste aparelho
+  const t = queue[idx];
+  if (t) { paintNow(); $('nartist').textContent = t.artist; tick(); return; }
+  paintIdle(); $('ncover').style.visibility = 'hidden'; delete $('ncover').dataset.f;
+  $('nfav').hidden = $('nadd').hidden = $('npadd').hidden = true; $('nfav')._t = null;
+  for (const id of ['cur', 'dur', 'npcur', 'npdur']) $(id).textContent = '0:00';
+  $('seek').value = $('npseek').value = 0; paintRange($('seek')); paintRange($('npseek'));
+}
+function takeFollow(ctl) {
+  if (!['play', 'next', 'prev'].includes(ctl)) return false;
+  const r = follow;
+  let q = [r.t, ...r.q], p = remotePos(r);
+  if (ctl === 'next') { if (q.length < 2) return true; q = q.slice(1); p = 0; }
+  if (ctl === 'prev') p = 0;
+  playTaken(q, p, r.n, r.playing ? Date.now() : Infinity); devSend(r.id, { c: 'stop', from: devName });
+  return true;
+}
+setInterval(() => { if (!document.hidden) followPaint(); }, 500);
+
 let devChipSig = '', devListSig = '';
 function devPaint() {
-  const here = playingHere(), r = here ? null : remotePlaying(), bt = btList.find(b => b.out);
+  const here = playingHere(), r = here ? null : remotePlaying() || follow, bt = btList.find(b => b.out);
   const name = here ? bt?.name || devName : r ? r.n : '';
   const icon = r ? r.k : bt ? btKind(bt.name, bt.cod) : DEV_KIND;
   const sig = [name, icon, !!r, set.lang].join('|');
@@ -5828,7 +5876,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.1.3', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.1.4', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
