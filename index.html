@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-theme="dark" data-anim="full" data-font="serif" data-lyfx="fill">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GHMusic</title>
 <link rel="icon" href="icon.png">
@@ -607,6 +607,7 @@
   /* Player do YouTube: fica escondido por padrão (o botão de vídeo mostra). */
   #ytbox { position:fixed; right:24px; bottom:calc(var(--foot,113px) + 18px); width:356px; height:200px; border-radius:12px; overflow:hidden; box-shadow:0 18px 40px #000, 0 0 0 1px var(--line); background:#000; z-index:4; }
   #ytbox iframe { width:100%; height:100%; border:0; display:block; }
+  #ytbox.sc #yt, #ytbox:not(.sc) #sc { display:none; }
   #ytbox.off { opacity:0; pointer-events:none; width:200px; height:200px; right:0; bottom:0; left:auto; z-index:-1; }
 
   /* ---------- Tela "tocando agora" com letra ---------- */
@@ -1263,7 +1264,7 @@ const I18N = {
     plEmpty: 'Playlist vazia. Use “Adicionar” ou o ＋ de qualquer disco.', dlPlDone: 'Baixada: toca sem internet', dlPlCan: '{0} podem ser baixadas', dlOffOf: '{0} de {1} tocam sem internet', dlPlNone: 'Nenhuma música desta playlist pode ser baixada (só as do Audius e arquivos do aparelho)', dlBusy: ' · baixando…',
     allDone: 'Já está tudo baixado', noneDl: 'Músicas comerciais não podem ser baixadas. Se você tem os arquivos (comprados), adicione em “No aparelho”: elas tocam offline aqui na playlist.', dlProg: 'Baixando {0}/{1}…', dlRes: '{0} baixadas, {1} falharam (tente de novo)', dlOk: '{0} música(s) prontas para ouvir offline',
     dlStart: 'Baixando {0}…', dlReady: 'Pronto para ouvir offline: {0}', dlErr: 'Não deu para baixar agora', fromDevice: 'do aparelho',
-    noPrevMsg: 'sem prévia. Ative a música completa nas configurações', noFull: 'Sem versão completa; tocando prévia', ytDown: 'YouTube indisponível (chave ou limite diário); tocando prévia', skipping: 'Indisponível, pulando…',
+    noPrevMsg: 'sem prévia. Ative a música completa nas configurações', noFull: 'Sem versão completa; tocando prévia', ytDown: 'YouTube indisponível (chave ou limite diário); tocando prévia', skipping: 'Indisponível, pulando…', unavail: 'Indisponível agora', scNoPlay: 'o SoundCloud não deixou tocar esta música aqui',
     badCode: 'Código inválido. Ele começa com GHM2: (ou GHM1:)', importing: 'Importando…', favsProg: 'Favoritas… {0}/{1}', plProg: '“{0}”: {1}/{2} músicas…', importOk: 'Pronto! {0} favorita(s) e {1} playlist(s).', importErr: 'Não deu para importar. Verifique a internet e tente de novo.',
     copied: 'Código copiado ({0} favoritas, {1} playlists).', badKey: 'Essa chave não parece válida (começa com AIza…).', keySaved: 'Chave salva! Agora as músicas tocam completas.',
     lyLoading: 'Buscando a letra…', lyNone: 'Não achamos a letra desta música.', lyInstr: 'Instrumental ♪', lyPreview: 'Prévia de 30s: a letra aparece sem acompanhar o tempo.', lySource: 'Letra: LRCLIB', lyOffline: 'Sem internet para buscar a letra.', lyAd: 'Anúncio do YouTube: a letra começa junto com a música', adShort: 'anúncio do YouTube',
@@ -1334,7 +1335,7 @@ const I18N = {
     plEmpty: 'Empty playlist. Use “Add” or any record’s ＋.', dlPlDone: 'Downloaded: plays offline', dlPlCan: '{0} can be downloaded', dlOffOf: '{0} of {1} play offline', dlPlNone: 'No song in this playlist can be downloaded (only Audius songs and device files)', dlBusy: ' · downloading…',
     allDone: 'Everything is already downloaded', noneDl: 'Commercial songs can’t be downloaded. If you own the files (bought), add them in “On device”: they’ll play offline right here in the playlist.', dlProg: 'Downloading {0}/{1}…', dlRes: '{0} downloaded, {1} failed (try again)', dlOk: '{0} song(s) ready for offline',
     dlStart: 'Downloading {0}…', dlReady: 'Ready offline: {0}', dlErr: 'Couldn’t download right now', fromDevice: 'from device',
-    noPrevMsg: 'no preview. Enable full songs in settings', noFull: 'No full version; playing preview', ytDown: 'YouTube unavailable (key or daily limit); playing preview', skipping: 'Unavailable, skipping…',
+    noPrevMsg: 'no preview. Enable full songs in settings', noFull: 'No full version; playing preview', ytDown: 'YouTube unavailable (key or daily limit); playing preview', skipping: 'Unavailable, skipping…', unavail: 'Unavailable right now', scNoPlay: 'SoundCloud didn’t allow this song to play here',
     badCode: 'Invalid code. It starts with GHM2: (or GHM1:)', importing: 'Importing…', favsProg: 'Liked… {0}/{1}', plProg: '“{0}”: {1}/{2} songs…', importOk: 'Done! {0} liked song(s) and {1} playlist(s).', importErr: 'Couldn’t import. Check the internet and try again.',
     copied: 'Code copied ({0} liked, {1} playlists).', badKey: 'That key doesn’t look valid (it starts with AIza…).', keySaved: 'Key saved! Songs now play in full.',
     lyLoading: 'Looking for the lyrics…', lyNone: 'We couldn’t find lyrics for this song.', lyInstr: 'Instrumental ♪', lyPreview: '30s preview: lyrics are shown without timing.', lySource: 'Lyrics: LRCLIB', lyOffline: 'No internet to fetch the lyrics.', lyAd: 'YouTube ad: the lyrics start with the song', adShort: 'YouTube ad',
@@ -1405,7 +1406,7 @@ const I18N = {
     plEmpty: 'Playlist vacía. Usa “Añadir” o el ＋ de cualquier disco.', dlPlDone: 'Descargada: suena sin internet', dlPlCan: '{0} se pueden descargar', dlOffOf: '{0} de {1} suenan sin internet', dlPlNone: 'Ninguna canción de esta playlist se puede descargar (solo las de Audius y archivos del equipo)', dlBusy: ' · descargando…',
     allDone: 'Ya está todo descargado', noneDl: 'Las canciones comerciales no se pueden descargar. Si tienes los archivos (comprados), añádelos en “En el equipo”: sonarán offline aquí en la playlist.', dlProg: 'Descargando {0}/{1}…', dlRes: '{0} descargadas, {1} fallaron (inténtalo de nuevo)', dlOk: '{0} canción(es) listas para escuchar offline',
     dlStart: 'Descargando {0}…', dlReady: 'Lista para escuchar offline: {0}', dlErr: 'No se pudo descargar ahora', fromDevice: 'del equipo',
-    noPrevMsg: 'sin avance. Activa las canciones completas en ajustes', noFull: 'Sin versión completa; sonando el avance', ytDown: 'YouTube no disponible (clave o límite diario); sonando el avance', skipping: 'No disponible, saltando…',
+    noPrevMsg: 'sin avance. Activa las canciones completas en ajustes', noFull: 'Sin versión completa; sonando el avance', ytDown: 'YouTube no disponible (clave o límite diario); sonando el avance', skipping: 'No disponible, saltando…', unavail: 'No disponible ahora', scNoPlay: 'SoundCloud no dejó reproducir esta canción aquí',
     badCode: 'Código inválido. Empieza con GHM2: (o GHM1:)', importing: 'Importando…', favsProg: 'Favoritas… {0}/{1}', plProg: '“{0}”: {1}/{2} canciones…', importOk: '¡Listo! {0} favorita(s) y {1} playlist(s).', importErr: 'No se pudo importar. Revisa internet e inténtalo de nuevo.',
     copied: 'Código copiado ({0} favoritas, {1} playlists).', badKey: 'Esa clave no parece válida (empieza con AIza…).', keySaved: '¡Clave guardada! Ahora las canciones suenan completas.',
     lyLoading: 'Buscando la letra…', lyNone: 'No encontramos la letra de esta canción.', lyInstr: 'Instrumental ♪', lyPreview: 'Avance de 30s: la letra se muestra sin seguir el tiempo.', lySource: 'Letra: LRCLIB', lyOffline: 'Sin internet para buscar la letra.', lyAd: 'Anuncio de YouTube: la letra empieza con la canción', adShort: 'anuncio de YouTube',
@@ -2516,6 +2517,56 @@ async function ytIds(t) {
   localStorage.setItem('ghm-yt', JSON.stringify(ytCache));
   return ids;
 }
+// ---------- SoundCloud: toca a própria música no player oficial deles ----------
+// Música do SoundCloud não tem prévia e quase nunca está igual no YouTube: antes ela era pulada.
+// Conversa por mensagens com o player (sem rodar script de fora dentro do app); imita o player do YouTube.
+const SC_ORIGIN = 'https://w.soundcloud.com';
+const scw = {
+  f: null, st: 0, pos: 0, dur: 0, done: null,
+  say(method, value) { this.f?.contentWindow?.postMessage(JSON.stringify({ method, value }), SC_ORIGIN); },
+  load(id) { // true = carregada e pronta para tocar
+    this.stopVideo();
+    const f = this.f = el('iframe'); f.id = 'sc'; f.allow = 'autoplay'; f.title = 'SoundCloud';
+    this.st = 3; this.pos = this.dur = 0;
+    return new Promise(res => {
+      const timer = setTimeout(() => this.done?.(false), 10000);
+      this.done = ok => { clearTimeout(timer); this.done = null; res(ok); };
+      f.src = `${SC_ORIGIN}/player/?url=${encodeURIComponent('https://api.soundcloud.com/tracks/' + Number(id))}&auto_play=false&show_teaser=false&show_artwork=false&buying=false&sharing=false&download=false`;
+      $('ytbox').append(f);
+    });
+  },
+  stopVideo() { this.done?.(false); this.f?.remove(); this.f = null; this.st = 0; },
+  playVideo() { this.say('play'); },
+  pauseVideo() { this.say('pause'); },
+  seekTo(t) { this.pos = t; this.say('seekTo', t * 1000); },
+  setVolume(v) { this.say('setVolume', v); },
+  getCurrentTime() { return this.pos; },
+  getDuration() { return this.dur; },
+  getPlayerState() { return this.st; }, // mesmos números do YouTube: 0 fim, 1 tocando, 2 pausado, 3 carregando
+};
+addEventListener('message', e => {
+  if (!scw.f || e.source !== scw.f.contentWindow || e.origin !== SC_ORIGIN) return;
+  let m; try { m = JSON.parse(e.data); } catch { return; }
+  const at = (+m.value?.currentPosition || 0) / 1000, live = mode === 'sc' && !switching;
+  if (m.method === 'ready') { for (const n of ['play', 'pause', 'finish', 'playProgress', 'error']) scw.say('addEventListener', n); scw.setVolume(audio.volume * 100); scw.say('getDuration'); }
+  else if (m.method === 'getDuration') { scw.dur = (+m.value || 0) / 1000; if (scw.dur) scw.st = 2; scw.done?.(scw.dur > 0); }
+  else if (m.method === 'error') { if (scw.done) scw.done(false); else if (live) cantPlay(T('scNoPlay')); }
+  else if (!live) { if (m.method === 'play') scw.pauseVideo(); }
+  else if (m.method === 'playProgress') scw.pos = at;
+  else if (m.method === 'play') { if (!wantPlay && document.hidden) return scw.pauseVideo(); scw.st = 1; cameBack(); wantPlay = true; playingUI(true); }
+  else if (m.method === 'pause') { scw.st = 2; playingUI(false); if (at < scw.dur - 1.5) externalPause(); } // no fim ele "pausa" antes de avisar que acabou
+  else if (m.method === 'finish') { scw.st = 0; ended(); }
+});
+const emb = () => mode === 'sc' ? scw : yt; // player de música completa em uso
+const pausePlayer = () => mode === 'audio' ? audio.pause() : emb()?.pauseVideo?.();
+// Não deu para tocar. Se a pessoa escolheu essa música, avisa e espera: nunca troca por outra. Na fila, segue em frente.
+let chosenSeq = 0;
+function cantPlay(msg) {
+  const seq = playSeq, chosen = chosenSeq === seq;
+  $('nartist').textContent = `${queue[idx].artist} · ${msg}`;
+  switching = false; wantPlay = false; playingUI(false);
+  if (!chosen && queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
+}
 function ytState(e) {
   if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
   if (e.data === 1 && !wantPlay && document.hidden) { yt.pauseVideo(); return; } // o sistema retomou sozinho depois de outro app tocar: continua pausado
@@ -2525,11 +2576,12 @@ function ytState(e) {
 }
 function ytError() { // vídeo bloqueado para players embutidos: tenta o próximo resultado, senão toca a prévia
   const t = queue[idx], ids = ytCache[t.id] || [];
+  if (mode !== 'yt') return; // erro atrasado de um vídeo antigo
   t.ytTry = (t.ytTry || 0) + 1;
   if (ids[t.ytTry]) ytLoad(ids[t.ytTry], sbCache.get(ids[t.ytTry])); else playAudio(t, T('noFull'));
 }
 async function playAudio(t, note) {
-  mode = 'audio'; $('ytbox').hidden = true; $('vidbtn').hidden = true; yt?.stopVideo?.();
+  mode = 'audio'; $('ytbox').hidden = true; $('vidbtn').hidden = true; yt?.stopVideo?.(); scw.stopVideo();
   const off = offline.has(t.id) ? t : localFor(t);
   if (off) { // baixada ou arquivo seu: toca do aparelho, sem internet
     const seq = playSeq, rec = await idb.get(off.id).catch(() => null);
@@ -2547,11 +2599,9 @@ async function playAudio(t, note) {
     if (!t.src) t.noPreview = true;
     if (seq !== playSeq) return;
   }
-  if (!t.src) { // música do Spotify sem prévia e sem chave do YouTube
-    $('nartist').textContent = `${t.artist} · ${T('noPrevMsg')}`;
-    audio.removeAttribute('src'); switching = false; playingUI(false);
-    const seq = playSeq; if (queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
-    return;
+  if (!t.src) { // música do Spotify sem prévia e sem chave do YouTube, ou do SoundCloud que não abriu
+    audio.removeAttribute('src');
+    return cantPlay(T(t.id.startsWith('sc_') ? 'scNoPlay' : 'noPrevMsg'));
   }
   if (note) $('nartist').textContent = `${t.artist} · ${note}`;
   switching = false; audio.src = t.src; audio.play().catch(() => {}); // só agora a música nova está no player
@@ -2577,9 +2627,10 @@ async function start(i, byUser) {
   logListen(false);
   idx = (i + queue.length) % queue.length;
   const t = queue[idx], seq = ++playSeq;
+  if (byUser) chosenSeq = seq;
   listen = t;
-  if (djExtends() && !djAhead && canFetch()) djAhead = djBuild('continue', 'continue: ' + queue.slice(-6).map(x => `${x.artist} — ${x.title}`).join('; '), djSeeds()); // prepara o próximo bloco
-  switching = true; audio.pause(); yt?.stopVideo?.();
+  if (djExtends() && canFetch()) djPrepare(); // prepara o próximo bloco
+  switching = true; audio.pause(); yt?.stopVideo?.(); scw.stopVideo();
   wantPlay = true; kickTries = 0; startAt = performance.now(); dropHold(); if (follow) followPaint();
   $('nartist').textContent = t.artist;
   paintNow(); qpRecent(t); qpPaint();
@@ -2590,12 +2641,23 @@ async function start(i, byUser) {
   mediaMeta(t);
   loadLyrics(t);
   if (byUser && set.autoLy) openNp();
+  if (t.id.startsWith('sc_') && navigator.onLine && !isOff(t)) { // toca a própria, não uma "parecida" do YouTube
+    $('ytbox').hidden = $('vidbtn').hidden = false; $('ytbox').classList.add('sc');
+    const ok = await scw.load(t.id.slice(3));
+    if (seq !== playSeq) return;
+    if (ok) {
+      mode = 'sc'; ytSkip = []; ytVid = ''; switching = false; audio.pause();
+      $('nartist').textContent = `${t.artist} · SoundCloud`;
+      scw.setVolume(audio.volume * 100); scw.playVideo(); lySynced(); return;
+    }
+    scw.stopVideo(); // o SoundCloud não liberou: tenta pelo caminho de sempre
+  }
   if (t.preview && ytKey && !isOff(t)) {
     try {
       const ids = await ytIds(t);
       const [, segs] = await Promise.all([ytApi(), ids.length ? sbQuick(ids[0]) : null]);
       if (seq !== playSeq) return; // o usuário já trocou de música
-      if (ids.length) { mode = 'yt'; switching = false; audio.pause(); t.ytTry = 0; $('ytbox').hidden = false; $('vidbtn').hidden = false; yt.setVolume(audio.volume * 100); ytLoad(ids[0], segs); lySynced(); }
+      if (ids.length) { mode = 'yt'; $('ytbox').classList.remove('sc'); switching = false; audio.pause(); t.ytTry = 0; $('ytbox').hidden = false; $('vidbtn').hidden = false; yt.setVolume(audio.volume * 100); ytLoad(ids[0], segs); lySynced(); }
       else playAudio(t, T('noFull'));
     } catch { if (seq === playSeq) playAudio(t, T('ytDown')); }
   } else playAudio(t);
@@ -2686,28 +2748,28 @@ function ytSkipCheck() { // a cada meio segundo: entrou num trecho marcado, pula
   if (d && seg[1] >= d - 1.5) return ended();
   yt.seekTo(seg[1], true);
 }
-const curTime = () => mode === 'yt' ? (ytInAd() ? 0 : v2s(yt?.getCurrentTime?.() || 0)) : audio.currentTime;
-const curDur = () => mode === 'yt' ? (ytInAd() ? queue[idx]?.duration || 0 : Math.max(0, (yt?.getDuration?.() || 0) - ytSkip.reduce((n, [a, b]) => n + b - a, 0))) : audio.duration;
-const seekTo = s => mode === 'yt' ? (!ytInAd() && yt.seekTo(s2v(s), true)) : (audio.currentTime = s);
-const isPaused = () => mode === 'yt' ? yt?.getPlayerState?.() !== 1 : audio.paused;
+const curTime = () => mode === 'audio' ? audio.currentTime : ytInAd() ? 0 : v2s(emb()?.getCurrentTime?.() || 0);
+const curDur = () => mode === 'audio' ? audio.duration : ytInAd() ? queue[idx]?.duration || 0 : Math.max(0, (emb()?.getDuration?.() || 0) - ytSkip.reduce((n, [a, b]) => n + b - a, 0));
+const seekTo = s => mode === 'audio' ? (audio.currentTime = s) : (!ytInAd() && emb().seekTo(s2v(s), true));
+const isPaused = () => mode === 'audio' ? audio.paused : emb()?.getPlayerState?.() !== 1;
 const prev = () => curTime() > 3 ? seekTo(0) : start(idx - 1);
 // wantPlay: o app deve estar tocando. Só o usuário (pausar) desliga. Se o player parar sozinho
 // (troca de música na fila, Android bloqueando o play sem toque, tela apagada), o app dá play de novo.
 let wantPlay = false, kickTries = 0, startAt = 0, switching = false; // switching: entre parar uma música e a próxima começar
-const resume = () => mode === 'yt' ? yt?.playVideo?.() : audio.play().catch(() => {});
+const resume = () => mode === 'audio' ? audio.play().catch(() => {}) : emb()?.playVideo?.();
 // um pulinho no botão de play/pausa
 const pulse = () => document.querySelectorAll('[data-ctl=play]').forEach(b => { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); });
 const toggle = () => {
   pulse();
   if (idx < 0) return shown.length && playFrom(shown, 0);
   dropHold(); // a pessoa mandou: não volta mais sozinha
-  if (isPaused()) { wantPlay = true; kickTries = 0; resume(); } else { wantPlay = false; mode === 'yt' ? yt.pauseVideo() : audio.pause(); }
+  if (isPaused()) { wantPlay = true; kickTries = 0; resume(); } else { wantPlay = false; pausePlayer(); }
   widgetPush(); // Android: avisa logo que quer tocar (a página volta a ficar "visível" para tocar em segundo plano)
 };
 setInterval(() => {
   if (!wantPlay || switching || idx < 0 || !isPaused() || kickTries > 8) return; // trocando de música: nunca retoma o player antigo
   if (mode === 'audio' && (!audio.getAttribute('src') || audio.ended)) return;
-  if (mode === 'yt' && [0, 3].includes(yt?.getPlayerState?.())) return; // terminou ou ainda carregando
+  if (mode !== 'audio' && [0, 3].includes(emb()?.getPlayerState?.())) return; // terminou ou ainda carregando
   kickTries++; resume();
 }, 1200);
 let visAt = 0; document.addEventListener('visibilitychange', () => { visAt = performance.now(); });
@@ -2755,12 +2817,12 @@ function followScrub(bar, label, send) {
 audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } cameBack(); wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
-audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
+audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) cantPlay(T(chosenSeq === playSeq ? 'unavail' : 'skipping')); };
 audio.ontimeupdate = tick;
-setInterval(() => { if (mode === 'yt' && yt?.getCurrentTime) { ytSkipCheck(); tick(); } }, 500);
+setInterval(() => { if (mode !== 'audio' && emb()?.getCurrentTime) { ytSkipCheck(); tick(); } }, 500);
 $('seek').oninput = e => { if (follow) return followScrub(e.target, 'cur'); const d = curDur(); if (d) seekTo(e.target.value / 100 * d); };
 $('seek').onchange = e => { if (follow) followScrub(e.target, 'cur', true); };
-const setVol = v => { audio.volume = v; yt?.setVolume?.(v * 100); localStorage.setItem('ghm-vol', v); $('vol').value = v; paintRange($('vol')); const s = $('svol'); if (s) { s.value = v; paintRange(s); } };
+const setVol = v => { audio.volume = v; yt?.setVolume?.(v * 100); scw.setVolume(v * 100); localStorage.setItem('ghm-vol', v); $('vol').value = v; paintRange($('vol')); const s = $('svol'); if (s) { s.value = v; paintRange(s); } };
 $('vol').oninput = e => { if (!follow?.rc) return setVol(+e.target.value); scrubAt = Date.now(); paintRange(e.target); };
 $('vol').onchange = e => { if (follow?.rc) { scrubAt = 0; remoteCtl('vol', +e.target.value); } };
 setVol(+(localStorage.getItem('ghm-vol') ?? 0.8));
@@ -3171,7 +3233,7 @@ async function aiTranscribe(t) {
 // Trechos com pausa, anúncio ou pulo são descartados; trechos "sem voz" também (o Whisper inventa frases no silêncio).
 // Quando cobre 80% da música, a letra é guardada: da próxima vez abre direto, até sem internet.
 let LT = null;
-const liveOk = t => (!!window.ghm || !!SYA) && set.aiLive && canHear() && navigator.onLine && !t.local && (mode === 'yt' || (t.preview && !!ytKey));
+const liveOk = t => (!!window.ghm || !!SYA) && set.aiLive && canHear() && navigator.onLine && !t.local && (mode !== 'audio' || (t.preview && !!ytKey));
 function liveStop() {
   if (!LT) return;
   const s = LT; LT = null; s.stopped = true; clearTimeout(s.timer);
@@ -3226,7 +3288,7 @@ async function liveTranscribe(t) {
   const round = () => {
     if (s.stopped || LT !== s || queue[idx]?.id !== s.id) return liveStop();
     const rec = new MediaRecorder(new MediaStream([track]), { mimeType: mime, audioBitsPerSecond: 64000 });
-    const parts = [], at = curTime(), t0 = performance.now(), okStart = !isPaused() && !ytInAd() && mode === 'yt';
+    const parts = [], at = curTime(), t0 = performance.now(), okStart = !isPaused() && !ytInAd() && mode !== 'audio';
     rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
     rec.onstop = () => {
       const secs = (performance.now() - t0) / 1000, moved = curTime() - at;
@@ -3286,7 +3348,7 @@ async function getLyrics(t) {
 let ly = null, lyFor = null, lyIdx = -1, lyOff = 0, lyRaf = 0, lyManual = 0, lyHold = 0, lyLines = [];
 const lyOffs = JSON.parse(localStorage.getItem('ghm-lyoff') || '{}'); // ajuste fino por música
 // A letra só acompanha o tempo quando a música toca inteira (YouTube, Audius ou baixada); prévia de 30 s não bate.
-const lyCanSync = () => { const t = queue[idx]; return !!t && (!t.preview || mode === 'yt' || isOff(t)); };
+const lyCanSync = () => { const t = queue[idx]; return !!t && (!t.preview || mode !== 'audio' || isOff(t)); };
 function lyMsg(text, small) { $('ly').className = 'ly plain'; $('lyin').style.transform = ''; $('lyin').replaceChildren(el('div', 'lymsg', text), ...(small ? [el('div', 'lysrc', small)] : [])); $('offs').hidden = true; lyLines = []; }
 async function loadLyrics(t) {
   lyTr = null; lyLang = ''; $('trbtn').hidden = true; trMenu(false);
@@ -3877,7 +3939,7 @@ addEventListener('resize', () => lyLines.length && lyPlace());
 // Android: o próprio sistema pausa a música quando outro app pega o áudio; o app só não pode dar play de novo (externalPause).
 const GHN = window.Capacitor?.Plugins?.GHNative;
 const savedVol = () => +(localStorage.getItem('ghm-vol') ?? 0.8);
-const setLevel = v => { audio.volume = v; yt?.setVolume?.(v * 100); };
+const setLevel = v => { audio.volume = v; yt?.setVolume?.(v * 100); scw.setVolume(v * 100); };
 let fadeT = 0;
 function fadeStop(ms, msg, hold = true) {
   if (idx < 0 || isPaused()) return;
@@ -3887,7 +3949,7 @@ function fadeStop(ms, msg, hold = true) {
     const k = Math.max(0, 1 - (performance.now() - t0) / ms);
     if (seq !== playSeq || wantPlay) { clearInterval(fadeT); setLevel(v0); return; } // trocou de música ou deu play de novo
     setLevel(v0 * k * k);
-    if (!k) { clearInterval(fadeT); mode === 'yt' ? yt?.pauseVideo?.() : audio.pause(); setTimeout(() => setLevel(v0), 250); if (msg) toast(msg); }
+    if (!k) { clearInterval(fadeT); pausePlayer(); setTimeout(() => setLevel(v0), 250); if (msg) toast(msg); }
   }, 40);
 }
 // Android: pausada porque outro app começou a tocar. Quando o outro calar (você saiu dele), volta sozinha, abrindo o som aos poucos.
@@ -4022,7 +4084,7 @@ $('npcover').addEventListener('click', e => { const now = performance.now(); if 
 // Sem chave: o DJ local monta sets com seus artistas e com artistas parecidos (rádio e "relacionados" do Deezer).
 // Com chave da Anthropic: o Claude Haiku 5.5 escolhe o set e apresenta como um DJ de rádio.
 let hist = JSON.parse(localStorage.getItem('ghm-hist') || '[]'), listen = null;
-let djKey = localStorage.getItem('ghm-djkey') || '', djBusy = false, djAhead = null;
+let djKey = localStorage.getItem('ghm-djkey') || '', djBusy = false, djAhead = null; // djAhead: { q: fila, p: próximo bloco }
 // ---------- IA do usuário (qualquer provedor) ----------
 // A mesma chave serve para o DJ e para traduzir letras. Claude usa o SDK oficial; os outros, a API no formato
 // "chat completions" que todos eles aceitam. A chave é do usuário e fica só no aparelho dele (cofre criptografado).
@@ -4217,7 +4279,9 @@ async function djLocal(kind, seeds) {
   seeds ||= shuffleArr(p.top.slice(0, 12)).slice(0, kind === 'discover' ? 3 : 4);
   const greet = T('djG' + period(new Date().getHours()));
   if (!seeds.length) return { say: T('djNewLine'), tracks: shuffleArr(await audius('/tracks/trending')).slice(0, 15) };
-  const arts = (await Promise.all(seeds.map(n => dzArtist(n).catch(() => null)))).filter(Boolean);
+  const known = async names => (await Promise.all(names.map(n => dzArtist(n).then(a => a && artistLike(a.name, n) ? a : null).catch(() => null)))).filter(Boolean);
+  let arts = await known(seeds);
+  if (!arts.length) arts = await known(shuffleArr(p.top.slice(0, 12)).slice(0, 3)); // nenhum achado: volta ao seu gosto
   const each = async (list, fn) => (await Promise.all(list.map(x => fn(x).catch(() => [])))).flat();
   if (kind === 'discover') {
     const known = new Set([...p.top, ...p.skipped].map(norm));
@@ -4337,7 +4401,7 @@ async function djSpeak(text) {
       const { pcm, rate } = await window.GHTTS.speak(text);
       let peak = 0; for (const x of pcm) peak = Math.max(peak, Math.abs(x)); if (peak > 0) { const g = .9 / peak; for (let i = 0; i < pcm.length; i++) pcm[i] *= g; }
       ttsCtx ||= new AudioContext(); await ttsCtx.resume();
-      try { ttsNode?.stop(); } catch {}
+      try { if (ttsNode) ttsNode.onended = null; ttsNode?.stop(); } catch {}
       const buf = ttsCtx.createBuffer(1, pcm.length, rate); buf.copyToChannel(pcm, 0);
       ttsNode = ttsCtx.createBufferSource(); ttsNode.buffer = buf; ttsNode.connect(ttsCtx.destination);
       ttsNode.onended = unduck; duck(); ttsNode.start(ttsCtx.currentTime + .25);
@@ -4358,10 +4422,12 @@ async function djSet(kind, ask, how) {
   if (djBusy) return;
   if (!ask && !djProfile().top.length) { tasteAsk(); return; } // ainda não sabe seu gosto: pede uma pesquisa
   djBusy = true; $('djorb').classList.add('busy'); $('djline').textContent = T('djThinking');
+  const picked = chosenSeq;
   const res = await djBuild(kind, ask).catch(() => null);
   djBusy = false; $('djorb').classList.remove('busy');
   if (!res?.tracks.length) { $('djline').textContent = T('djErr'); return; }
-  if (how === 'queue' && idx >= 0) { upNext.push(...res.tracks); res.tracks.forEach(t => qpFresh.add(t.id)); setTimeout(() => qpFresh.clear(), 1500); bumpBtn(document.querySelectorAll('.qbtn'), '+' + res.tracks.length); qpPaint(); }
+  // escolheu uma música enquanto o DJ pensava: o set entra na fila, não passa por cima dela
+  if (idx >= 0 && (how === 'queue' || picked !== chosenSeq)) { upNext.push(...res.tracks); res.tracks.forEach(t => qpFresh.add(t.id)); setTimeout(() => qpFresh.clear(), 1500); bumpBtn(document.querySelectorAll('.qbtn'), '+' + res.tracks.length); qpPaint(); }
   else { queue = res.tracks; start(0, false); }
   $('djorb').classList.add('live');
   for (const st of stats === myStats ? [myStats] : [myStats, stats]) (st.y[new Date().getFullYear()] ||= newYear()).dj++; statDirty = true;
@@ -4370,15 +4436,20 @@ async function djSet(kind, ask, how) {
 // DJ contínuo: quando a fila chega na última música, o próximo bloco já vem sendo preparado.
 const djExtends = () => set.dj && set.djAuto && !shuffle && idx >= 0 && idx === queue.length - 1;
 const djSeeds = () => [...new Set(queue.slice(-8).map(t => firstArtist(t.artist)).filter(Boolean))].slice(-3);
+function djPrepare() {
+  if (djAhead?.q !== queue) djAhead = { q: queue, p: djBuild('continue', 'continue: ' + queue.slice(-6).map(t => `${t.artist} — ${t.title}`).join('; '), djSeeds()).catch(() => null) };
+  return djAhead.p;
+}
 async function djExtend() {
-  const ahead = djAhead || djBuild('continue', 'continue: ' + queue.slice(-6).map(t => `${t.artist} — ${t.title}`).join('; '), djSeeds());
+  const seq = playSeq, res = await djPrepare();
+  if (seq !== playSeq) return; // outra música foi escolhida (ou já avançou) enquanto o DJ pensava: não troca
   djAhead = null;
   // nada repetido: nem a mesma faixa, nem a mesma música vinda de outra fonte (nome + artista), nem as 30 últimas tocadas
   const key = t => simTitle(t.title) + '|' + norm(firstArtist(t.artist)), seen = new Set([...queue, ...recent.slice(0, 30)].map(key));
-  const res = await ahead.catch(() => null), add = (res?.tracks || []).filter(t => !seen.has(key(t)) && seen.add(key(t)));
+  const add = (res?.tracks || []).filter(t => !seen.has(key(t)) && seen.add(key(t)));
   if (!add.length) { if (qStop) { if (!isPaused()) toggle(); return; } return start(idx + 1); }
   queue.push(...add);
-  start(idx + 1);
+  next(); // o que foi posto em "A seguir" enquanto isso toca antes
   djTalk(T('djMoreLine', add.length));
 }
 function djDna() {
@@ -5657,7 +5728,7 @@ function liveCtl(a, v) {
   if (a === 'vol') { if (v >= 0 && v <= 1) setVol(v); return; }
   if (idx < 0 || !queue[idx]) return;
   if (a === 'play') { if (!playingHere() || isPaused()) { wantPlay = true; kickTries = 0; resume(); widgetPush(); } }
-  else if (a === 'pause') { dropHold(); wantPlay = false; mode === 'yt' ? yt?.pauseVideo?.() : audio.pause(); widgetPush(); }
+  else if (a === 'pause') { dropHold(); wantPlay = false; pausePlayer(); widgetPush(); }
   else if (a === 'next') next();
   else if (a === 'prev') prev();
   else if (a === 'back') start(idx - 1);
@@ -6055,7 +6126,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.2.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.2.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
