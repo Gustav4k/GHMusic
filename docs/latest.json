@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.2.0",
- "body": "**GHMusic 2.2.0**\n\n- **Controle o PC pelo celular:** pausar, tocar, pular, voltar, arrastar a barra e mudar o volume do PC sem trazer a música para o celular. “Tocar aqui” agora é um botão separado, na janela de aparelhos.\n- **Timer para dormir:** na tela da música, toque na lua: 15, 30 ou 60 minutos, ou ao fim da música. O volume diminui antes de pausar.\n- **Gestos no player:** deslize para os lados para trocar de música, para cima para abrir a tela da música, e dê dois toques na capa para favoritar.\n- **Novo menu “Como usar”** em Configurações, explicando as principais funções do app.\n- Correção: acompanhando o PC, o celular sem música própria agora abre a tela da música.\n\nPara o controle remoto funcionar, atualize o PC e o celular.\n",
+ "tag_name": "v2.2.1",
+ "body": "**GHMusic 2.2.1**\n\n- **Agora o PC também controla o celular:** com a música tocando no celular, o player do PC acompanha ao vivo. Pausar, tocar (também com a barra de espaço), pular, voltar, arrastar a barra e o volume do player agem no celular. “Tocar aqui” traz a música para o PC.\n- O celular continua atendendo o controle em segundo plano, inclusive por alguns minutos depois de pausado.\n- O menu “Como usar” explica o controle nos dois sentidos.\n\nAtualize o PC e o celular.\n",
  "assets": [
   {
-   "name": "GHMusic-2.2.0.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.0/GHMusic-2.2.0.exe",
-   "size": 120653348,
-   "digest": "sha256:9c1b3f7b2dbc60d4be598e52f78b0ac647927c51157febe6d7f5a14194dc7d8f"
+   "name": "GHMusic-2.2.1.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.1/GHMusic-2.2.1.exe",
+   "size": 120653441,
+   "digest": "sha256:fefb8fff041728f2bed53046f94f7a586dd4dc05124440f923033ac8db61eaa8"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.0/GHMusic.apk",
-   "size": 5539152,
-   "digest": "sha256:bbde32651906d0b9c7ba668f1b184bca0928eb7553cee5dcfa3dd94e18abbadd"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.1/GHMusic.apk",
+   "size": 5539580,
+   "digest": "sha256:39d4796cba2d004599bd01934f01c918f9f3eaa868b40fa533dec8d178324e39"
   }
  ]
 }
