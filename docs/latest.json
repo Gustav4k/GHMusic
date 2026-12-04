@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.1.0",
- "body": "## GHMusic 2.1.0\n\n- **Tocando em…** o player mostra em qual aparelho a música está tocando (computador, celular, caixa de som, carro, fone ou headset).\n- **Conectar a um dispositivo:** novo botão no player para passar a música entre o PC e o celular. Os dois precisam estar com o GHMusic aberto e com a sincronização ligada.\n- **Bluetooth:** os aparelhos de áudio conectados aparecem na lista, com um ícone para cada tipo.\n- **Mini player (PC):** botão de personalização com formato (barra, pílula, cartão, compacto), fundo, opacidade, tempo e favorito.\n- **DJ:** o ícone não fica mais atrás do player.\n",
+ "tag_name": "v2.1.1",
+ "body": "- Capas das músicas e playlists aparecem mesmo sem internet (precisam ter carregado uma vez com internet).\n- Capas do Audius que não carregavam agora vêm do servidor oficial.\n- Atualizar a página: deslize o dedo para baixo no celular ou aperte F5 no PC.\n- Celular: depois que você sai de um app de música ou vídeo, a música volta com uma abertura suave.\n- Novas animações na saída de avisos, janelas, painéis e ícones.\n- Textos que ficavam sobrepostos com o teclado aberto foram corrigidos.\n",
  "assets": [
   {
-   "name": "GHMusic-2.1.0.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.0/GHMusic-2.1.0.exe",
-   "size": 120646943,
-   "digest": "sha256:2cbf263fb7eee26548122035d85c50a7f1db7e8b6205b6ed7158975284249775"
+   "name": "GHMusic-2.1.1.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.1/GHMusic-2.1.1.exe",
+   "size": 120645866,
+   "digest": "sha256:4cd6ac0e5c0bf5cb07c318cd0e67c5b72ad86da3736a7d67217393bdedf5aa11"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.0/GHMusic.apk",
-   "size": 5522276,
-   "digest": "sha256:122cea98e625cbbae8d5ff1a67244ca68f139d2d8fd48ec1feab3d28ae0ce2ad"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.1.1/GHMusic.apk",
+   "size": 5527192,
+   "digest": "sha256:9bce010d8bac1dcce14e13d3a973e7f3223cc54c2cd175cef2c0247277c4eb6c"
   }
  ]
 }
