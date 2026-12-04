@@ -523,6 +523,110 @@
   #settings .sethead .x { top:18px; right:18px; }
   .settabs { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
   .settabs::-webkit-scrollbar { display:none; }
+  .row.blk .rplay, .row.blk .d, .row.blk .n, .card.blk .art, .card.blk .t, .card.blk .a { opacity:.38; }
+  .set.wide { flex-direction:column; align-items:stretch; gap:10px; }
+  .blkchips { display:flex; flex-wrap:wrap; gap:8px; }
+  .blkchips:empty { display:none; }
+  .blkchips button { display:flex; align-items:center; gap:8px; max-width:100%; padding:7px 12px; border-radius:999px; border:1px solid var(--line); font-size:13px; font-weight:700; }
+  .blkchips span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .blkchips .ic { width:14px; height:14px; flex:none; }
+  .pinmark { display:inline-grid; color:var(--hot); }
+  .pinmark .ic { width:14px; height:14px; }
+  .plcard.folder .art { position:relative; overflow:hidden; background:var(--card); }
+  .fgrid { position:absolute; inset:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; opacity:.55; }
+  .fgrid .art { width:100%; height:100%; min-height:0; border-radius:0; box-shadow:none; }
+  .fmark { position:absolute; inset:0; display:grid; place-items:center; color:#fff; }
+  .fmark .ic { width:42%; height:42%; filter:drop-shadow(0 4px 12px #000b); }
+  [data-theme] .plcard.folder .fmark { color:#fff; }
+  .folderhead { margin-bottom:24px; }
+  .folderhead h1 { font-size:clamp(36px,6vw,72px); margin:6px 0 0; overflow-wrap:anywhere; }
+  .pltools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+  .pltools .field { flex:1 1 220px; width:auto; max-width:420px; border-width:1px; }
+  .pltools .help { flex:1 1 180px; }
+  .pltools [hidden] { display:none; }
+  .pltools .btn { margin-left:auto; }
+  .row.sort { grid-template-columns:36px minmax(0,1fr) 44px; }
+  .row.sort .rplay { cursor:default; }
+  .row.sort .grip { width:44px; height:44px; display:grid; place-items:center; color:var(--dim); cursor:grab; touch-action:none; border-radius:8px; }
+  .row.lifted { background:var(--card); box-shadow:0 10px 26px #0006; position:relative; z-index:2; }
+  .row.lifted .grip { color:var(--hot); cursor:grabbing; }
+  .plbtns [data-a=pin][aria-pressed=true] { color:var(--hot); }
+  .bdbtn { margin-top:16px; }
+  .medals { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-top:16px; }
+  .medal { display:flex; flex-direction:column; align-items:center; gap:8px; padding:14px 10px; text-align:center; border:1px solid var(--line); border-radius:14px; min-width:0; }
+  .medal .mi { width:44px; height:44px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--line); color:var(--dim); }
+  .medal .mi .ic { width:22px; height:22px; }
+  .medal b { font-size:13px; line-height:1.3; overflow-wrap:anywhere; }
+  .medal small { color:var(--dim); font-size:12px; margin-top:auto; }
+  .medal .mbar { width:100%; height:4px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .medal .mbar i { display:block; height:100%; background:var(--hot); }
+  .medal.got { border-color:var(--hot); }
+  .medal.got .mi { background:var(--hot); border-color:var(--hot); color:var(--onhot); }
+  .medal.got small { color:var(--hot); font-weight:800; }
+  .trmenu .rsitem { border-top:1px solid var(--line); }
+  #rest { position:fixed; inset:0; z-index:40; background:#000; color:#fff; overflow:hidden; opacity:0; transition:opacity .35s ease; cursor:pointer; -webkit-user-select:none; user-select:none; }
+  #rest.show { opacity:1; }
+  #rest[hidden] { display:none; }
+  .rsbg { position:absolute; inset:-60px; width:calc(100% + 120px); height:calc(100% + 120px); object-fit:cover; filter:blur(48px) brightness(.38); }
+  .rsin { position:relative; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:min(2.6vh,22px); padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom)); text-align:center; translate:var(--drift,0) var(--drift,0); transition:translate 2s ease; }
+  .rsclock b { display:block; font:400 clamp(52px,13vh,120px)/1 var(--serif); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .rsclock small { display:block; margin-top:6px; color:#ffffffb0; font-size:14px; }
+  .rscover { width:min(38vh,72vw,380px); aspect-ratio:1; object-fit:cover; border-radius:16px; box-shadow:0 24px 70px #000a; flex:0 1 auto; min-height:0; }
+  .rsinfo, .rsly { width:100%; max-width:760px; flex:none; }
+  .rstitle { font-weight:800; font-size:clamp(18px,3vh,28px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rsartist { color:#ffffffb0; font-size:15px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rsly p { margin:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  #rsline { font-weight:800; font-size:clamp(18px,3.4vh,32px); line-height:1.25; min-height:1.25em; }
+  #rsline.in { animation:toastIn .35s ease-out; }
+  #rsnext { color:#ffffff70; font-size:clamp(14px,2.2vh,20px); line-height:1.3; min-height:1.3em; margin-top:6px; }
+  .rsx { flex:none; background:none; border:0; color:#ffffff80; font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+  [data-anim=off] #rest, [data-anim=off] .rsin { transition:none; }
+  [data-anim=off] #rsline.in { animation:none; }
+  @media (orientation:landscape) and (max-height:520px) {
+    .rsin { display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:repeat(4,auto); align-content:center; column-gap:28px; row-gap:10px; }
+    .rscover { grid-column:1; grid-row:1 / 5; width:min(70vh,40vw); }
+    .rsclock, .rsinfo, .rsly, .rsx { grid-column:2; }
+    .rsclock b { font-size:18vh; }
+  }
+  .alrow { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); font-weight:600; }
+  .alrow input[type=time] { font:800 28px var(--sans); background:none; border:2px solid var(--line); border-radius:12px; padding:6px 12px; color:var(--ink); color-scheme:dark; }
+  [data-theme=light] .alrow input[type=time], [data-theme=sepia] .alrow input[type=time], [data-theme=rose] .alrow input[type=time], [data-theme=wb] .alrow input[type=time] { color-scheme:light; }
+  .alrow select.field { width:auto; max-width:100%; flex:1 1 200px; }
+  #alarmdlg .help { margin-top:12px; }
+  .albtns { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .albtns [hidden] { display:none; }
+  .ringin { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; }
+  .ringin h2 { padding:0; }
+  .ringin .albtns { justify-content:center; }
+  .ringin > b { font:400 72px/1 var(--serif); font-variant-numeric:tabular-nums; }
+  .ringic { color:var(--hot); }
+  .ringic .ic { width:44px; height:44px; animation:ringShake 1s ease-in-out infinite; }
+  @keyframes ringShake { 0%, 60%, 100% { rotate:0deg; } 10%, 30% { rotate:-14deg; } 20%, 40% { rotate:14deg; } }
+  [data-anim=off] .ringic .ic { animation:none; }
+  .recstage { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:10px 0; }
+  .recstage .albtns { margin-top:4px; justify-content:center; }
+  .recstage #recheard:empty { display:none; }
+  .recstage .btn[hidden] { display:none; }
+  .recorb { position:relative; width:108px; height:108px; margin:16px 0; border-radius:50%; background:var(--hot); color:var(--onhot); display:grid; place-items:center; box-shadow:0 14px 34px color-mix(in srgb,var(--hot) 40%,transparent); }
+  .recorb span { display:grid; }
+  .recorb .ic { width:46px; height:46px; }
+  .recorb i { position:absolute; inset:0; border-radius:50%; border:2px solid var(--hot); opacity:0; pointer-events:none; }
+  .recorb.on i { animation:recRing 1.8s ease-out infinite; }
+  .recorb.on i + i { animation-delay:.9s; }
+  .recorb.on .ic { animation:recBeat .9s ease-in-out infinite; }
+  @keyframes recRing { from { opacity:.7; transform:scale(1); } to { opacity:0; transform:scale(1.5); } }
+  @keyframes recBeat { 50% { transform:scale(.8); } }
+  [data-anim=off] .recorb i, [data-anim=off] .recorb .ic { animation:none !important; }
+  .recres:not(:empty) { margin-top:8px; }
+  .recrow { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; align-items:center; padding:8px; }
+  .recrow b, .recrow small { grid-column:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .recrow small { color:var(--dim); font-size:13px; }
+  .recrow .btn { grid-column:2; grid-row:1 / 3; }
+  #recdlg .qpmore { opacity:1; }
+  .recly { display:flex; gap:10px; flex-wrap:wrap; }
+  .recly .field { flex:1 1 200px; width:auto; border-width:1px; }
+  #reckey { width:100%; margin:10px 0 14px; border-width:1px; }
+  #recshort .help { margin-top:10px; }
   .howto { border-bottom:1px solid var(--line); }
   .howto summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 0; font-weight:700; cursor:pointer; list-style:none; }
   .howto summary::-webkit-details-marker { display:none; }
@@ -901,6 +1005,7 @@
     .rhead { display:none; }
     .row { grid-template-columns:minmax(0,1fr) 40px 40px; gap:4px; padding:6px 0; }
     .row .n, .row .d { display:none; }
+    .row.sort { grid-template-columns:minmax(0,1fr) 44px; }
     footer { border-radius:22px; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:10px 12px; width:calc(100% - 20px); bottom:calc(10px + env(safe-area-inset-bottom)); }
     .disc { width:52px; height:52px; }
     .btns { grid-column:1/-1; justify-content:space-around; } .vol { display:none; }
@@ -1041,6 +1146,52 @@
   <div id="devbody"></div>
 </dialog>
 
+<dialog id="recdlg" aria-labelledby="rect">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="rect" data-i18n="recTitle"></h2>
+  <div class="recstage">
+    <button class="recorb" id="recorb"><i></i><i></i><span data-icon="listen"></span></button>
+    <p class="a" id="recmsg" role="status"></p>
+    <p class="help" id="recheard"></p>
+    <div class="albtns"><button class="btn" id="recalt"></button><button class="btn" id="recstop" data-i18n="recCancel" hidden></button></div>
+  </div>
+  <div class="recres" id="recres"></div>
+  <h3 data-i18n="recLyH"></h3>
+  <form class="recly" id="recly"><input class="field" id="recq" maxlength="200" autocomplete="off" data-i18n-ph="recLyPh" data-i18n-al="recLyPh"><button class="btn hot" data-i18n="recFind"></button></form>
+  <div id="rechistbox" hidden><h3 data-i18n="recHist"></h3><div class="rechist" id="rechist"></div></div>
+  <div id="recshort" hidden><h3 data-i18n="recShort"></h3><div class="albtns"><button class="btn" id="rectile" data-i18n="recTile"></button><button class="btn" id="recwidget" data-i18n="recWidget"></button></div><p class="help" data-i18n="recShortHint"></p></div>
+  <details class="howto"><summary data-i18n="recAdv"></summary><p class="help" data-i18n="recAdvHint"></p><input class="field" type="password" id="reckey" autocomplete="off" spellcheck="false" data-i18n-al="recKeyPh"></details>
+</dialog>
+<dialog id="alarmdlg" aria-labelledby="alt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="alt" data-i18n="alTitle"></h2>
+  <label class="alrow"><span data-i18n="alTime"></span><input type="time" id="altime" required></label>
+  <label class="alrow"><span data-i18n="alSrc"></span><select id="alsrc" class="field"></select></label>
+  <div class="alrow"><span id="aldl" data-i18n="alDaily"></span><button class="sw" id="aldaily" role="switch" aria-labelledby="aldl"></button></div>
+  <p class="help" id="alstatus" role="status"></p>
+  <p class="help" id="alhint"></p>
+  <div class="albtns"><button class="btn hot" id="alsave" data-i18n="alSave"></button><button class="btn" id="aloff" data-i18n="alOff"></button></div>
+</dialog>
+<dialog id="ringdlg" aria-labelledby="ringt">
+  <div class="ringin"><span class="ringic" data-icon="alarm"></span><b id="ringclock"></b><h2 id="ringt" data-i18n="alWake"></h2><p class="a" id="ringsong"></p>
+  <div class="albtns"><button class="btn hot" id="ringkeep" data-i18n="alKeep"></button><button class="btn" id="ringsnooze" data-i18n="alSnooze"></button><button class="btn" id="ringstop" data-i18n="alStop"></button></div></div>
+</dialog>
+<dialog id="badges" aria-labelledby="bdt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="bdt" data-i18n="bdTitle"></h2>
+  <p class="a" id="bdsum"></p>
+  <div class="medals" id="bdlist"></div>
+</dialog>
+<section id="rest" hidden role="dialog" aria-modal="true" aria-labelledby="rstitle">
+  <img class="rsbg" id="rsbg" alt="">
+  <div class="rsin">
+    <div class="rsclock"><b id="rsclock"></b><small id="rsdate"></small></div>
+    <img class="rscover" id="rscover" alt="">
+    <div class="rsinfo"><div class="rstitle" id="rstitle"></div><div class="rsartist" id="rsartist"></div></div>
+    <div class="rsly"><p id="rsline"></p><p id="rsnext"></p></div>
+    <button class="rsx" id="rsx" data-i18n="restExit"></button>
+  </div>
+</section>
 <dialog id="namedlg" aria-labelledby="namet">
   <form method="dialog">
     <h2 id="namet"></h2>
@@ -1150,6 +1301,13 @@
 <script>
 // ---------- Ícones (desenho próprio, traço fino no estilo dos players modernos) ----------
 const ICONS = {
+  listen: '<path d="M3 10v4M7.5 6.5v11M12 3v18M16.5 7.5v9M21 10v4"/>',
+  alarm: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M4 6.5 7 4M20 6.5 17 4"/>',
+  trophy: '<path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0zM7.5 6H4.8v1.2A3.3 3.3 0 0 0 8 10.5M16.5 6h2.7v1.2a3.3 3.3 0 0 1-3.2 3.3M12 13.5V17M8.5 20h7M9.8 20l.5-3h3.4l.5 3"/>',
+  pin: '<path d="M8.5 3.5h7M9.5 3.5v6l-3 4.5h11l-3-4.5v-6M12 14v6.5"/>',
+  folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2.2 2.4h6.8a2 2 0 0 1 2 2v7.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  grip: '<path d="M5 8.5h14M5 12h14M5 15.5h14"/>',
+  ban: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
   moon: '<path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4z"/>',
   play: '<path class="f" d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10.2-6.8a1 1 0 0 0 0-1.6L9.6 4.4C8.9 3.9 8 4.4 8 5.2z"/>',
   pause: '<rect class="f" x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect class="f" x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',
@@ -1204,7 +1362,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 const I18N = {
   pt: {
     pageRefreshed: 'Página atualizada', refreshOff: 'Sem internet: mostrando o que está salvo', backPlay: 'Voltando a tocar', devPlayHere: 'Tocar aqui', devVol: 'Volume em {0}', devOld: 'Atualize o GHMusic no outro aparelho para controlar daqui', sleepT: 'Timer para dormir', sleepOff: 'Desligado', sleepMin: '{0} minutos', sleepEnd: 'Ao fim da música', sleepSet: 'A música para em {0} minutos', sleepSetEnd: 'A música para ao fim desta', sleepDone: 'Timer: música pausada', favOn: 'Adicionada às favoritas', favOff: 'Removida das favoritas',
-    scHelp: "Como usar", hlIntro: "Toque num assunto para ver como usar.", hlPlayT: "Tocar música", hlPlay1: "Toque numa capa para tocar. Use a busca para achar músicas e artistas.", hlPlay2: "Para ouvir músicas comerciais inteiras, ative a chave grátis do YouTube em Configurações › Conta. Sem ela, tocam só 30 segundos.", hlPlay3: "No PC: Espaço toca e pausa, Esc fecha a tela da música e F5 atualiza a página. No celular, puxe a tela para baixo para atualizar.", hlGestT: "Gestos no player", hlGest1: "Com o dedo, deslize o player para os lados para trocar de música e para cima para abrir a tela da música.", hlGest2: "Na tela da música, deslize a capa ou o nome para os lados.", hlGest3: "Dois toques (ou dois cliques) na capa colocam ou tiram das favoritas.", hlGest4: "Numa lista, arraste a música para a direita com o dedo para pôr na fila.", hlLibT: "Fila, favoritas e playlists", hlLib1: "O ＋ (ou ⋯) de uma música abre as opções: tocar em seguida, pôr na fila ou numa playlist.", hlLib2: "O botão da fila mostra o que vem depois e o que você tocou há pouco. Dá para tirar músicas ou limpar.", hlLib3: "O coração guarda a música em Favoritas.", hlLib4: "Em Playlists você cria as suas ou cola o link de uma playlist do Spotify ou do SoundCloud.", hlOffT: "Ouvir sem internet", hlOff1: "Toque em “Baixar” numa música do Audius, ou no botão de baixar de uma playlist.", hlOff2: "Músicas comerciais não podem ser baixadas. Se você tem os arquivos, adicione em “No aparelho”.", hlSleepT: "Timer para dormir", hlSleep1: "Na tela da música, toque na lua e escolha 15, 30 ou 60 minutos, ou “Ao fim da música”.", hlSleep2: "O volume diminui aos poucos e a música pausa. O timer vale só no aparelho em que você ligou.", hlLyrT: "Letras", hlLyr1: "A letra aparece na tela da música. Toque numa linha para ir àquele ponto.", hlLyr2: "Se estiver adiantada ou atrasada, ajuste com − e +. Se for a letra errada, o botão de setas busca em outra fonte.", hlLyr3: "Quando a letra é em outro idioma, aparece o botão de traduzir. O microfone esconde ou mostra a letra.", hlSynT: "PC e celular juntos", hlSyn1: "Em Configurações › Conta › Sincronizar aparelhos, toque em “Ativar” num aparelho e em “Entrar com código” no outro.", hlSyn2: "Playlists, favoritas, aparência, histórico e tempo ouvido ficam iguais nos dois.", hlRemT: "Controlar de um aparelho pelo outro", hlRem1: "Com a sincronização ligada e o GHMusic aberto no PC e no celular, o que toca num aparece no outro: pausar, pular, voltar e arrastar a barra controlam o aparelho que está tocando.", hlRem2: "Toque em “Tocando em …” para mudar o volume de lá ou, em “Tocar aqui”, trazer a música para onde você está. No PC, o volume do player também vale para lá.", hlRem3: "Para levar a música para outro aparelho, toque no botão de aparelhos e escolha o destino.", hlDjT: "DJ com IA", hlDj1: "O ✦ no canto abre o DJ: “Tocar meu mix” monta uma sequência com o seu gosto.", hlDj2: "Funciona sem chave. Com uma chave de IA (Configurações › DJ e IA) ele escolhe e apresenta como um DJ de rádio e traduz letras sem limite.", hlBgT: "Outros apps e bateria", hlBg1: "Se outro app começar a tocar, a música abaixa e pausa. No celular, ela volta sozinha quando você sai dele.", hlBg2: "Se o celular parar a música em segundo plano, toque em “Liberar” em Configurações › Reprodução › Tocar sem interrupções.", hlMoreT: "Widget, avisos e atualizações", hlMore1: "No PC há um mini player na área de trabalho; no celular, um widget na tela inicial (Configurações › Reprodução).", hlMore2: "A Home mostra o seu tempo ouvindo. O sino guarda avisos, conquistas e a sua Retrospectiva.", hlMore3: "Em Configurações › Atualizações você procura versões novas ou deixa o app se atualizar sozinho.",
+    blkSong: "Nunca mais tocar esta música", blkSongSub: "Ela é pulada na fila e no DJ", blkArtist: "Nunca mais tocar {0}", blkUndoSong: "Voltar a tocar esta música", blkUndoArtist: "Voltar a tocar {0}", blkDone: "Não vou mais tocar: {0}", blkUndone: "Liberada de novo: {0}", blkAll: "Tudo aqui está bloqueado", sBlocked: "Nunca mais tocar", sBlockedHint: "Toque num item para voltar a ouvir.", sBlockedNone: "Nada bloqueado. Para bloquear, abra o ⋯ de uma música.", plPin: "Fixar no topo", plUnpin: "Desafixar", plPinned: "Fixada no topo", plFolder: "Pasta", folderNew: "Nova pasta…", folderNewT: "Nome da pasta", folderOut: "Tirar da pasta", folderMoved: "Movida para {0}", folderRemoved: "Pasta desfeita. As playlists continuam aqui.", folderUndo: "Desfazer pasta", folderN: "Pasta · {0}", plFind: "Procurar nesta playlist", plNoMatch: "Nada com esse nome aqui.", plSort: "Reordenar", plSortDone: "Pronto", plSortHelp: "Arraste pelo ≡ (ou use as setas do teclado).", plMove: "Mover {0}", bdTitle: "Conquistas", bdCount: "{0} de {1} medalhas", bdStreak: "{0} dias seguidos", bdArtists: "{0} artistas descobertos", bdHours: "Horas ouvidas: {0}", bdSongs: "{0} músicas diferentes", bdPls: "Playlists criadas: {0}", bdFound: "Músicas reconhecidas: {0}", bdNight: "Coruja: {0} h de madrugada", nBadge: "Nova conquista: {0}", nBadgeB: "Toque para ver suas medalhas.", restNow: "Modo descanso agora", sRest: "Modo descanso", sRestHint: "Com a música tocando e ninguém mexendo: capa grande, relógio e letra. Toque para voltar.", restOff: "Desligado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toque para voltar", alTitle: "Despertador com música", alMenu: "Despertador…", alTime: "Horário", alSrc: "Acordar com", alDaily: "Todos os dias", alSave: "Ligar despertador", alOff: "Desligar", alNext: "Vai tocar {0}.", alNone: "Despertador desligado.", alEmpty: "Crie uma playlist ou marque favoritas para acordar com elas.", alHintPc: "No PC o despertador só toca com o GHMusic aberto e o computador ligado (sem suspender).", alHintPhone: "O som sobe aos poucos. Se a música não puder tocar (sem internet, por exemplo), toca o alarme do aparelho. Em Xiaomi, ative também “Início automático” para o GHMusic.", alNoNotif: "Sem a permissão de notificações o despertador não consegue tocar.", alWake: "Hora de acordar", alWakeB: "Toque para abrir o GHMusic.", alSnooze: "Soneca (10 min)", alStop: "Parar música", alKeep: "Já acordei", alSnoozed: "Soneca: volta em 10 minutos.", alOpen: "Configurar", alTomorrow: "amanhã às {0}", alToday: "hoje às {0}", recTitle: "Reconhecer música", recOpen: "Reconhecer música", recIdlePc: "Toque no círculo e dê play no vídeo ou na música (TikTok, YouTube, outro player). Eu ouço o som do PC.", recIdlePhone: "Toque no círculo para ouvir a música à sua volta. Para a que toca no próprio celular (TikTok, vídeos), use “Ouvir outro app” ou o atalho nos controles rápidos.", recGoPc: "Ouvir o som do PC", recGoMic: "Ouvir pelo microfone", recOtherApp: "Ouvir outro app", recCancel: "Cancelar", recWait: "Esperando o som começar…", recOtherWait: "Agora volte ao outro app e deixe a música tocar.", recHearing: "Ouvindo… {0} s", recListening: "Ouvindo… (uns 12 segundos)", recThinking: "Descobrindo qual é…", recSilent: "Não ouvi nenhum som. Alguns apps não deixam capturar o áudio: tire o fone e use o microfone.", recSilentMic: "Não ouvi nenhum som. Aumente o volume e tente de novo (com fone o microfone não ouve a música).", recNoVoice: "Não entendi a letra nesse trecho. Tente um pedaço com mais voz, ou escreva a letra abaixo.", recNone: "Não achei essa música. Tente outro trecho ou escreva a letra.", recErr: "Não consegui ouvir. Confira a permissão e tente de novo.", recNet: "Sem internet não dá para identificar a música.", recNeedWifi: "Na primeira vez o app baixa o “ouvido” (~80 MB): conecte ao Wi-Fi, ou configure uma chave abaixo.", recHeard: "Ouvi: “{0}”", recSure: "é essa", recMaybe: "pode ser", recFind: "Procurar", recLyH: "Achar pela letra", recLyPh: "Um trecho que você lembra", recHist: "Reconhecidas há pouco", recShort: "Atalho no celular", recTile: "Pôr nos controles rápidos", recWidget: "Pôr widget na tela inicial", recShortHint: "Assim você reconhece sem sair do TikTok. Se o botão não aparecer, abra os controles rápidos, toque em editar e arraste “Reconhecer música” para cima.", recNoWidget: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha GHMusic.", recAdv: "Mais precisão (opcional)", recAdvHint: "Sem chave, de graça: o app entende o que é cantado no trecho e procura a letra — funciona com músicas cantadas. Com um token da AudD (serviço pago, com teste grátis em audd.io) o trecho é reconhecido pelo próprio som, até instrumentais; nesse caso o áudio é enviado à AudD.", recKeyPh: "Token da AudD", recKeyBad: "O token da AudD foi recusado. Usei a busca pela letra.", recKeySaved: "Token guardado neste aparelho.", recKeyOff: "Token removido.", hlRecT: "Reconhecer músicas (tipo Shazam)", hlRec1: "Toque em “Reconhecer música” na Home ou na Busca e deixe tocar um trecho.", hlRec2: "No PC o app ouve o som do próprio computador (TikTok, YouTube, outro player). No celular, “Ouvir outro app” pega o som interno e o círculo usa o microfone.", hlRec3: "No celular, ponha o atalho nos controles rápidos ou o widget na tela inicial (botões na própria janela do reconhecedor) para reconhecer sem sair do TikTok.", hlRec4: "De graça, funciona com trechos cantados. Alguns apps não deixam capturar o som: aí use o microfone, sem fone.", hlFindT: "Achar pela letra", hlFind1: "Na janela “Reconhecer música”, escreva um trecho que você lembra e toque em “Procurar”.", hlFind2: "Quanto mais palavras seguidas, melhor. Toque num resultado para ouvir.", hlOrgT: "Fixar, pastas e ordem", hlOrg1: "Dentro de uma playlist, o alfinete fixa no topo e o botão de pasta agrupa playlists.", hlOrg2: "O campo “Procurar nesta playlist” acha uma música sem rolar a lista.", hlOrg3: "Toque em “Reordenar” e arraste pelo ≡. No fim, toque em “Pronto”.", hlBlkT: "Nunca mais tocar", hlBlk1: "No ＋ (ou ⋯) de uma música, bloqueie a música ou o artista: a fila e o DJ passam a pular.", hlBlk2: "Para liberar, abra Configurações › Reprodução e toque no nome bloqueado.", hlRestT: "Modo descanso", hlRest1: "Com a música tocando e sem ninguém mexer, aparecem a capa grande, o relógio e a letra. Toque para voltar.", hlRest2: "Escolha o tempo em Configurações › Reprodução, ou ligue na hora pelo menu da lua.", hlAlmT: "Despertador com música", hlAlm1: "Em Configurações › Reprodução (ou no menu da lua), escolha o horário e a playlist.", hlAlm2: "O volume sobe aos poucos. Há soneca de 10 minutos e dá para repetir todos os dias.", hlAlm3: "No PC o app precisa estar aberto. No celular, permita as notificações (em Xiaomi, também o “Início automático”).", hlBdT: "Conquistas", hlBd1: "Na Home, o troféu no quadro do tempo ouvindo abre as suas medalhas.", hlBd2: "Você ganha medalhas por dias seguidos, artistas descobertos, horas ouvidas e mais.", scHelp: "Como usar", hlIntro: "Toque num assunto para ver como usar.", hlPlayT: "Tocar música", hlPlay1: "Toque numa capa para tocar. Use a busca para achar músicas e artistas.", hlPlay2: "Para ouvir músicas comerciais inteiras, ative a chave grátis do YouTube em Configurações › Conta. Sem ela, tocam só 30 segundos.", hlPlay3: "No PC: Espaço toca e pausa, Esc fecha a tela da música e F5 atualiza a página. No celular, puxe a tela para baixo para atualizar.", hlGestT: "Gestos no player", hlGest1: "Com o dedo, deslize o player para os lados para trocar de música e para cima para abrir a tela da música.", hlGest2: "Na tela da música, deslize a capa ou o nome para os lados.", hlGest3: "Dois toques (ou dois cliques) na capa colocam ou tiram das favoritas.", hlGest4: "Numa lista, arraste a música para a direita com o dedo para pôr na fila.", hlLibT: "Fila, favoritas e playlists", hlLib1: "O ＋ (ou ⋯) de uma música abre as opções: tocar em seguida, pôr na fila ou numa playlist.", hlLib2: "O botão da fila mostra o que vem depois e o que você tocou há pouco. Dá para tirar músicas ou limpar.", hlLib3: "O coração guarda a música em Favoritas.", hlLib4: "Em Playlists você cria as suas ou cola o link de uma playlist do Spotify ou do SoundCloud.", hlOffT: "Ouvir sem internet", hlOff1: "Toque em “Baixar” numa música do Audius, ou no botão de baixar de uma playlist.", hlOff2: "Músicas comerciais não podem ser baixadas. Se você tem os arquivos, adicione em “No aparelho”.", hlSleepT: "Timer para dormir", hlSleep1: "Na tela da música, toque na lua e escolha 15, 30 ou 60 minutos, ou “Ao fim da música”.", hlSleep2: "O volume diminui aos poucos e a música pausa. O timer vale só no aparelho em que você ligou.", hlLyrT: "Letras", hlLyr1: "A letra aparece na tela da música. Toque numa linha para ir àquele ponto.", hlLyr2: "Se estiver adiantada ou atrasada, ajuste com − e +. Se for a letra errada, o botão de setas busca em outra fonte.", hlLyr3: "Quando a letra é em outro idioma, aparece o botão de traduzir. O microfone esconde ou mostra a letra.", hlSynT: "PC e celular juntos", hlSyn1: "Em Configurações › Conta › Sincronizar aparelhos, toque em “Ativar” num aparelho e em “Entrar com código” no outro.", hlSyn2: "Playlists, favoritas, aparência, histórico e tempo ouvido ficam iguais nos dois.", hlRemT: "Controlar de um aparelho pelo outro", hlRem1: "Com a sincronização ligada e o GHMusic aberto no PC e no celular, o que toca num aparece no outro: pausar, pular, voltar e arrastar a barra controlam o aparelho que está tocando.", hlRem2: "Toque em “Tocando em …” para mudar o volume de lá ou, em “Tocar aqui”, trazer a música para onde você está. No PC, o volume do player também vale para lá.", hlRem3: "Para levar a música para outro aparelho, toque no botão de aparelhos e escolha o destino.", hlDjT: "DJ com IA", hlDj1: "O ✦ no canto abre o DJ: “Tocar meu mix” monta uma sequência com o seu gosto.", hlDj2: "Funciona sem chave. Com uma chave de IA (Configurações › DJ e IA) ele escolhe e apresenta como um DJ de rádio e traduz letras sem limite.", hlBgT: "Outros apps e bateria", hlBg1: "Se outro app começar a tocar, a música abaixa e pausa. No celular, ela volta sozinha quando você sai dele.", hlBg2: "Se o celular parar a música em segundo plano, toque em “Liberar” em Configurações › Reprodução › Tocar sem interrupções.", hlMoreT: "Widget, avisos e atualizações", hlMore1: "No PC há um mini player na área de trabalho; no celular, um widget na tela inicial (Configurações › Reprodução).", hlMore2: "A Home mostra o seu tempo ouvindo. O sino guarda avisos, conquistas e a sua Retrospectiva.", hlMore3: "Em Configurações › Atualizações você procura versões novas ou deixa o app se atualizar sozinho.",
     mnCustom: 'Personalizar o mini player', mnBg: 'Fundo', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Pílula', mnCard: 'Cartão', mnCompact: 'Compacto', mnAccent: 'Destaque', mnOpacity: 'Opacidade', mnProg: 'Mostrar o tempo da música', mnFav: 'Mostrar o botão de favoritar',
     onDev: 'Tocando em {0}', devBtn: 'Conectar a um dispositivo', devTitle: 'Conectar a um <em>dispositivo</em>', devThis: 'Este aparelho', devHere: 'Este aparelho · toque para ouvir aqui', devOthers: 'Seus outros aparelhos', devNoBt: 'Nenhum dispositivo Bluetooth conectado.', devOutput: 'Escolher a saída de som', devActive: 'Saída atual', devConnected: 'Conectado', bt_speaker: 'Caixa de som', bt_car: 'Carro', bt_earbuds: 'Fone de ouvido', bt_headset: 'Headset', devPlaying: 'Tocando: {0}', devReady: 'Toque para ouvir lá', devOpen: 'Abra o GHMusic no outro aparelho para ele aparecer aqui.', devNeedSync: 'Para passar a música entre o PC e o celular, ligue a sincronização nos dois.', devSyncOn: 'Ligar sincronização', devConnecting: 'Conectando a {0}…', devFail: '{0} não respondeu. Veja se o GHMusic está aberto lá.', devPickSong: 'Escolha uma música primeiro.', devLocal: 'Arquivos deste aparelho não podem ser enviados para outro.', devMoved: 'A música passou para {0}',
     openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
@@ -1275,7 +1433,7 @@ const I18N = {
   },
   en: {
     pageRefreshed: 'Page refreshed', refreshOff: 'No internet: showing what is saved', backPlay: 'Resuming playback', devPlayHere: 'Play here', devVol: 'Volume on {0}', devOld: 'Update GHMusic on the other device to control it from here', sleepT: 'Sleep timer', sleepOff: 'Off', sleepMin: '{0} minutes', sleepEnd: 'End of song', sleepSet: 'Music stops in {0} minutes', sleepSetEnd: 'Music stops after this song', sleepDone: 'Sleep timer: paused', favOn: 'Added to likes', favOff: 'Removed from likes',
-    scHelp: "How to use", hlIntro: "Tap a topic to see how to use it.", hlPlayT: "Playing music", hlPlay1: "Tap a cover to play. Use search to find songs and artists.", hlPlay2: "To hear commercial songs in full, turn on the free YouTube key in Settings › Account. Without it, only 30 seconds play.", hlPlay3: "On PC: Space plays and pauses, Esc closes the song screen and F5 refreshes the page. On the phone, pull the screen down to refresh.", hlGestT: "Player gestures", hlGest1: "With your finger, swipe the player sideways to change songs and up to open the song screen.", hlGest2: "On the song screen, swipe the cover or the title sideways.", hlGest3: "Double tap (or double click) the cover to add it to or remove it from your likes.", hlGest4: "In a list, drag a song to the right with your finger to add it to the queue.", hlLibT: "Queue, likes and playlists", hlLib1: "The ＋ (or ⋯) of a song opens the options: play next, add to the queue or to a playlist.", hlLib2: "The queue button shows what comes next and what you played recently. You can remove songs or clear it.", hlLib3: "The heart keeps the song in your likes.", hlLib4: "In Playlists you create your own or paste the link of a Spotify or SoundCloud playlist.", hlOffT: "Listening offline", hlOff1: "Tap “Download” on an Audius song, or the download button of a playlist.", hlOff2: "Commercial songs cannot be downloaded. If you have the files, add them in “On device”.", hlSleepT: "Sleep timer", hlSleep1: "On the song screen, tap the moon and pick 15, 30 or 60 minutes, or “End of song”.", hlSleep2: "The volume fades out and the music pauses. The timer only affects the device where you set it.", hlLyrT: "Lyrics", hlLyr1: "Lyrics appear on the song screen. Tap a line to jump there.", hlLyr2: "If they run early or late, adjust with − and +. If they are the wrong lyrics, the arrows button looks in another source.", hlLyr3: "When the lyrics are in another language, a translate button appears. The microphone hides or shows the lyrics.", hlSynT: "PC and phone together", hlSyn1: "In Settings › Account › Sync devices, tap “Turn on” on one device and “Enter code” on the other.", hlSyn2: "Playlists, likes, appearance, history and listening time stay the same on both.", hlRemT: "Control one device from the other", hlRem1: "With sync on and GHMusic open on the PC and the phone, what plays on one shows on the other: pause, skip, go back and drag the bar to control the device that is playing.", hlRem2: "Tap “Playing on …” to change the volume there or, with “Play here”, bring the music to where you are. On PC, the player volume also applies there.", hlRem3: "To send the music to another device, tap the devices button and pick where.", hlDjT: "AI DJ", hlDj1: "The ✦ in the corner opens the DJ: “Play my mix” builds a set from your taste.", hlDj2: "It works without a key. With an AI key (Settings › DJ & AI) it picks and hosts like a radio DJ and translates lyrics with no limit.", hlBgT: "Other apps and battery", hlBg1: "If another app starts playing, the music fades out and pauses. On the phone, it comes back by itself when you leave that app.", hlBg2: "If the phone stops the music in the background, tap “Allow” in Settings › Playback › Play without interruptions.", hlMoreT: "Widget, notices and updates", hlMore1: "On PC there is a desktop mini player; on the phone, a home screen widget (Settings › Playback).", hlMore2: "Home shows your listening time. The bell keeps notices, milestones and your Retrospective.", hlMore3: "In Settings › Updates you check for new versions or let the app update by itself.",
+    blkSong: "Never play this song again", blkSongSub: "Skipped in the queue and by the DJ", blkArtist: "Never play {0} again", blkUndoSong: "Play this song again", blkUndoArtist: "Play {0} again", blkDone: "Won't play again: {0}", blkUndone: "Allowed again: {0}", blkAll: "Everything here is blocked", sBlocked: "Never play", sBlockedHint: "Tap an item to hear it again.", sBlockedNone: "Nothing blocked. To block, open the ⋯ of a song.", plPin: "Pin to top", plUnpin: "Unpin", plPinned: "Pinned to top", plFolder: "Folder", folderNew: "New folder…", folderNewT: "Folder name", folderOut: "Remove from folder", folderMoved: "Moved to {0}", folderRemoved: "Folder removed. The playlists are still here.", folderUndo: "Remove folder", folderN: "Folder · {0}", plFind: "Search in this playlist", plNoMatch: "Nothing with that name here.", plSort: "Reorder", plSortDone: "Done", plSortHelp: "Drag by ≡ (or use the arrow keys).", plMove: "Move {0}", bdTitle: "Achievements", bdCount: "{0} of {1} medals", bdStreak: "{0} days in a row", bdArtists: "{0} artists discovered", bdHours: "Hours listened: {0}", bdSongs: "{0} different songs", bdPls: "Playlists created: {0}", bdFound: "Songs recognized: {0}", bdNight: "Night owl: {0} h after midnight", nBadge: "New achievement: {0}", nBadgeB: "Tap to see your medals.", restNow: "Rest mode now", sRest: "Rest mode", sRestHint: "While music plays and nobody touches the app: big cover, clock and lyrics. Tap to return.", restOff: "Off", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Tap to return", alTitle: "Music alarm", alMenu: "Alarm…", alTime: "Time", alSrc: "Wake up with", alDaily: "Every day", alSave: "Turn alarm on", alOff: "Turn off", alNext: "It will ring {0}.", alNone: "Alarm is off.", alEmpty: "Create a playlist or like some songs to wake up with them.", alHintPc: "On PC the alarm only rings with GHMusic open and the computer on (not sleeping).", alHintPhone: "The volume rises gradually. If the music cannot play (no internet, for example), the phone alarm sound rings. On Xiaomi, also turn on “Autostart” for GHMusic.", alNoNotif: "Without notification permission the alarm cannot ring.", alWake: "Time to wake up", alWakeB: "Tap to open GHMusic.", alSnooze: "Snooze (10 min)", alStop: "Stop music", alKeep: "I'm up", alSnoozed: "Snoozing: back in 10 minutes.", alOpen: "Set up", alTomorrow: "tomorrow at {0}", alToday: "today at {0}", recTitle: "Recognize song", recOpen: "Recognize song", recIdlePc: "Tap the circle and play the video or song (TikTok, YouTube, another player). I listen to the PC audio.", recIdlePhone: "Tap the circle to hear the music around you. For music playing on this phone (TikTok, videos), use “Listen to another app” or the quick settings shortcut.", recGoPc: "Listen to PC audio", recGoMic: "Listen with microphone", recOtherApp: "Listen to another app", recCancel: "Cancel", recWait: "Waiting for the sound…", recOtherWait: "Now go back to the other app and let the music play.", recHearing: "Listening… {0} s", recListening: "Listening… (about 12 seconds)", recThinking: "Finding out which one it is…", recSilent: "I heard no sound. Some apps do not allow audio capture: unplug the headphones and use the microphone.", recSilentMic: "I heard no sound. Turn up the volume and try again (with headphones the microphone cannot hear the music).", recNoVoice: "I could not make out lyrics in that snippet. Try a part with more singing, or type the lyrics below.", recNone: "I could not find that song. Try another part or type the lyrics.", recErr: "Could not listen. Check the permission and try again.", recNet: "Without internet the song cannot be identified.", recNeedWifi: "The first time the app downloads its “ear” (~80 MB): connect to Wi-Fi, or set a key below.", recHeard: "I heard: “{0}”", recSure: "that's it", recMaybe: "maybe", recFind: "Search", recLyH: "Find by lyrics", recLyPh: "A line you remember", recHist: "Recently recognized", recShort: "Phone shortcut", recTile: "Add to quick settings", recWidget: "Add home screen widget", recShortHint: "This lets you recognize without leaving TikTok. If the button does not show up, open quick settings, tap edit and drag “Recognize song” up.", recNoWidget: "Long-press an empty spot on the home screen, tap Widgets and choose GHMusic.", recAdv: "Better accuracy (optional)", recAdvHint: "Without a key, free: the app understands what is sung and searches the lyrics — works for songs with vocals. With an AudD token (paid service with a free trial at audd.io) the snippet is matched by its sound, even instrumentals; the audio is then sent to AudD.", recKeyPh: "AudD token", recKeyBad: "The AudD token was refused. I used the lyrics search.", recKeySaved: "Token saved on this device.", recKeyOff: "Token removed.", hlRecT: "Recognize songs (Shazam style)", hlRec1: "Tap “Recognize song” on Home or Search and let a snippet play.", hlRec2: "On a PC the app listens to the computer’s own sound (TikTok, YouTube, another player). On a phone, “Listen to another app” takes the internal sound and the circle uses the microphone.", hlRec3: "On a phone, add the quick settings tile or the home screen widget (buttons inside the recognizer window) to recognize without leaving TikTok.", hlRec4: "Free mode works with sung parts. Some apps do not allow audio capture: then use the microphone, without headphones.", hlFindT: "Find by lyrics", hlFind1: "In the “Recognize song” window, type a line you remember and tap “Search”.", hlFind2: "The more words in a row, the better. Tap a result to listen.", hlOrgT: "Pins, folders and order", hlOrg1: "Inside a playlist, the pin keeps it on top and the folder button groups playlists.", hlOrg2: "The “Search in this playlist” field finds a song without scrolling.", hlOrg3: "Tap “Reorder” and drag by the ≡ handle. When finished, tap “Done”.", hlBlkT: "Never play again", hlBlk1: "In a song’s ＋ (or ⋯), block the song or the artist: the queue and the DJ will skip them.", hlBlk2: "To undo it, open Settings › Playback and tap the blocked name.", hlRestT: "Rest mode", hlRest1: "With music playing and nobody touching, you get a big cover, a clock and the lyrics. Tap to go back.", hlRest2: "Pick the delay in Settings › Playback, or start it right away from the moon menu.", hlAlmT: "Music alarm", hlAlm1: "In Settings › Playback (or the moon menu), choose the time and the playlist.", hlAlm2: "The volume rises gradually. There is a 10-minute snooze and it can repeat every day.", hlAlm3: "On a PC the app must be open. On a phone, allow notifications (on Xiaomi, also “Autostart”).", hlBdT: "Achievements", hlBd1: "On Home, the trophy in the listening time card opens your medals.", hlBd2: "You earn medals for days in a row, artists discovered, hours listened and more.", scHelp: "How to use", hlIntro: "Tap a topic to see how to use it.", hlPlayT: "Playing music", hlPlay1: "Tap a cover to play. Use search to find songs and artists.", hlPlay2: "To hear commercial songs in full, turn on the free YouTube key in Settings › Account. Without it, only 30 seconds play.", hlPlay3: "On PC: Space plays and pauses, Esc closes the song screen and F5 refreshes the page. On the phone, pull the screen down to refresh.", hlGestT: "Player gestures", hlGest1: "With your finger, swipe the player sideways to change songs and up to open the song screen.", hlGest2: "On the song screen, swipe the cover or the title sideways.", hlGest3: "Double tap (or double click) the cover to add it to or remove it from your likes.", hlGest4: "In a list, drag a song to the right with your finger to add it to the queue.", hlLibT: "Queue, likes and playlists", hlLib1: "The ＋ (or ⋯) of a song opens the options: play next, add to the queue or to a playlist.", hlLib2: "The queue button shows what comes next and what you played recently. You can remove songs or clear it.", hlLib3: "The heart keeps the song in your likes.", hlLib4: "In Playlists you create your own or paste the link of a Spotify or SoundCloud playlist.", hlOffT: "Listening offline", hlOff1: "Tap “Download” on an Audius song, or the download button of a playlist.", hlOff2: "Commercial songs cannot be downloaded. If you have the files, add them in “On device”.", hlSleepT: "Sleep timer", hlSleep1: "On the song screen, tap the moon and pick 15, 30 or 60 minutes, or “End of song”.", hlSleep2: "The volume fades out and the music pauses. The timer only affects the device where you set it.", hlLyrT: "Lyrics", hlLyr1: "Lyrics appear on the song screen. Tap a line to jump there.", hlLyr2: "If they run early or late, adjust with − and +. If they are the wrong lyrics, the arrows button looks in another source.", hlLyr3: "When the lyrics are in another language, a translate button appears. The microphone hides or shows the lyrics.", hlSynT: "PC and phone together", hlSyn1: "In Settings › Account › Sync devices, tap “Turn on” on one device and “Enter code” on the other.", hlSyn2: "Playlists, likes, appearance, history and listening time stay the same on both.", hlRemT: "Control one device from the other", hlRem1: "With sync on and GHMusic open on the PC and the phone, what plays on one shows on the other: pause, skip, go back and drag the bar to control the device that is playing.", hlRem2: "Tap “Playing on …” to change the volume there or, with “Play here”, bring the music to where you are. On PC, the player volume also applies there.", hlRem3: "To send the music to another device, tap the devices button and pick where.", hlDjT: "AI DJ", hlDj1: "The ✦ in the corner opens the DJ: “Play my mix” builds a set from your taste.", hlDj2: "It works without a key. With an AI key (Settings › DJ & AI) it picks and hosts like a radio DJ and translates lyrics with no limit.", hlBgT: "Other apps and battery", hlBg1: "If another app starts playing, the music fades out and pauses. On the phone, it comes back by itself when you leave that app.", hlBg2: "If the phone stops the music in the background, tap “Allow” in Settings › Playback › Play without interruptions.", hlMoreT: "Widget, notices and updates", hlMore1: "On PC there is a desktop mini player; on the phone, a home screen widget (Settings › Playback).", hlMore2: "Home shows your listening time. The bell keeps notices, milestones and your Retrospective.", hlMore3: "In Settings › Updates you check for new versions or let the app update by itself.",
     mnCustom: 'Customize mini player', mnBg: 'Background', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Shape', mnBar: 'Bar', mnPill: 'Pill', mnCard: 'Card', mnCompact: 'Compact', mnAccent: 'Accent', mnOpacity: 'Opacity', mnProg: 'Show song time', mnFav: 'Show favorite button',
     onDev: 'Playing on {0}', devBtn: 'Connect to a device', devTitle: 'Connect to a <em>device</em>', devThis: 'This device', devHere: 'This device · tap to listen here', devOthers: 'Your other devices', devNoBt: 'No Bluetooth device connected.', devOutput: 'Choose sound output', devActive: 'Current output', devConnected: 'Connected', bt_speaker: 'Speaker', bt_car: 'Car', bt_earbuds: 'Earphones', bt_headset: 'Headset', devPlaying: 'Playing: {0}', devReady: 'Tap to listen there', devOpen: 'Open GHMusic on the other device to see it here.', devNeedSync: 'To move music between PC and phone, turn on sync on both.', devSyncOn: 'Turn on sync', devConnecting: 'Connecting to {0}…', devFail: '{0} did not respond. Check that GHMusic is open there.', devPickSong: 'Pick a song first.', devLocal: 'Files on this device cannot be sent to another one.', devMoved: 'Music moved to {0}',
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
@@ -1346,7 +1504,7 @@ const I18N = {
   },
   es: {
     pageRefreshed: 'Página actualizada', refreshOff: 'Sin internet: se muestra lo guardado', backPlay: 'Volviendo a sonar', devPlayHere: 'Reproducir aquí', devVol: 'Volumen en {0}', devOld: 'Actualiza GHMusic en el otro dispositivo para controlarlo desde aquí', sleepT: 'Temporizador para dormir', sleepOff: 'Desactivado', sleepMin: '{0} minutos', sleepEnd: 'Al terminar la canción', sleepSet: 'La música se detiene en {0} minutos', sleepSetEnd: 'La música se detiene al terminar esta', sleepDone: 'Temporizador: en pausa', favOn: 'Añadida a favoritas', favOff: 'Quitada de favoritas',
-    scHelp: "Cómo usar", hlIntro: "Toca un tema para ver cómo usarlo.", hlPlayT: "Reproducir música", hlPlay1: "Toca una portada para reproducir. Usa la búsqueda para encontrar canciones y artistas.", hlPlay2: "Para oír canciones comerciales completas, activa la clave gratuita de YouTube en Configuración › Cuenta. Sin ella solo suenan 30 segundos.", hlPlay3: "En PC: Espacio reproduce y pausa, Esc cierra la pantalla de la canción y F5 actualiza la página. En el móvil, tira de la pantalla hacia abajo para actualizar.", hlGestT: "Gestos en el reproductor", hlGest1: "Con el dedo, desliza el reproductor hacia los lados para cambiar de canción y hacia arriba para abrir la pantalla de la canción.", hlGest2: "En la pantalla de la canción, desliza la portada o el nombre hacia los lados.", hlGest3: "Dos toques (o dos clics) en la portada la ponen o la quitan de favoritas.", hlGest4: "En una lista, arrastra la canción a la derecha con el dedo para ponerla en la cola.", hlLibT: "Cola, favoritas y playlists", hlLib1: "El ＋ (o ⋯) de una canción abre las opciones: reproducir a continuación, poner en la cola o en una playlist.", hlLib2: "El botón de la cola muestra lo que viene y lo que sonó hace poco. Puedes quitar canciones o vaciarla.", hlLib3: "El corazón guarda la canción en Favoritas.", hlLib4: "En Playlists creas las tuyas o pegas el enlace de una playlist de Spotify o SoundCloud.", hlOffT: "Escuchar sin internet", hlOff1: "Toca “Descargar” en una canción de Audius, o el botón de descarga de una playlist.", hlOff2: "Las canciones comerciales no se pueden descargar. Si tienes los archivos, añádelos en “En el equipo”.", hlSleepT: "Temporizador para dormir", hlSleep1: "En la pantalla de la canción, toca la luna y elige 15, 30 o 60 minutos, o “Al terminar la canción”.", hlSleep2: "El volumen baja poco a poco y la música se pausa. El temporizador solo vale en el aparato donde lo activaste.", hlLyrT: "Letras", hlLyr1: "La letra aparece en la pantalla de la canción. Toca una línea para ir a ese punto.", hlLyr2: "Si va adelantada o atrasada, ajústala con − y +. Si es la letra equivocada, el botón de flechas busca en otra fuente.", hlLyr3: "Cuando la letra está en otro idioma, aparece el botón de traducir. El micrófono oculta o muestra la letra.", hlSynT: "PC y móvil juntos", hlSyn1: "En Configuración › Cuenta › Sincronizar aparatos, toca “Activar” en un aparato y “Entrar con código” en el otro.", hlSyn2: "Playlists, favoritas, apariencia, historial y tiempo escuchado quedan iguales en los dos.", hlRemT: "Controlar un aparato desde el otro", hlRem1: "Con la sincronización activada y GHMusic abierto en el PC y el móvil, lo que suena en uno aparece en el otro: pausar, saltar, volver y arrastrar la barra controlan el aparato que está sonando.", hlRem2: "Toca “Sonando en …” para cambiar el volumen de allí o, con “Reproducir aquí”, traer la música adonde estás. En PC, el volumen del reproductor también vale para allí.", hlRem3: "Para llevar la música a otro aparato, toca el botón de aparatos y elige el destino.", hlDjT: "DJ con IA", hlDj1: "El ✦ de la esquina abre el DJ: “Poner mi mix” arma una secuencia con tus gustos.", hlDj2: "Funciona sin clave. Con una clave de IA (Configuración › DJ e IA) elige y presenta como un DJ de radio y traduce letras sin límite.", hlBgT: "Otras apps y batería", hlBg1: "Si otra app empieza a sonar, la música baja y se pausa. En el móvil vuelve sola cuando sales de ella.", hlBg2: "Si el móvil detiene la música en segundo plano, toca “Permitir” en Configuración › Reproducción › Reproducir sin interrupciones.", hlMoreT: "Widget, avisos y actualizaciones", hlMore1: "En PC hay un mini reproductor en el escritorio; en el móvil, un widget en la pantalla de inicio (Configuración › Reproducción).", hlMore2: "Inicio muestra tu tiempo escuchando. La campana guarda avisos, logros y tu Retrospectiva.", hlMore3: "En Configuración › Actualizaciones buscas versiones nuevas o dejas que la app se actualice sola.",
+    blkSong: "No volver a poner esta canción", blkSongSub: "Se salta en la cola y en el DJ", blkArtist: "No volver a poner a {0}", blkUndoSong: "Volver a poner esta canción", blkUndoArtist: "Volver a poner a {0}", blkDone: "No volverá a sonar: {0}", blkUndone: "Permitida de nuevo: {0}", blkAll: "Todo aquí está bloqueado", sBlocked: "No volver a poner", sBlockedHint: "Toca un elemento para volver a oírlo.", sBlockedNone: "Nada bloqueado. Para bloquear, abre el ⋯ de una canción.", plPin: "Fijar arriba", plUnpin: "Quitar de arriba", plPinned: "Fijada arriba", plFolder: "Carpeta", folderNew: "Nueva carpeta…", folderNewT: "Nombre de la carpeta", folderOut: "Sacar de la carpeta", folderMoved: "Movida a {0}", folderRemoved: "Carpeta deshecha. Las playlists siguen aquí.", folderUndo: "Deshacer carpeta", folderN: "Carpeta · {0}", plFind: "Buscar en esta playlist", plNoMatch: "Nada con ese nombre aquí.", plSort: "Reordenar", plSortDone: "Listo", plSortHelp: "Arrastra por ≡ (o usa las flechas del teclado).", plMove: "Mover {0}", bdTitle: "Logros", bdCount: "{0} de {1} medallas", bdStreak: "{0} días seguidos", bdArtists: "{0} artistas descubiertos", bdHours: "Horas escuchadas: {0}", bdSongs: "{0} canciones distintas", bdPls: "Playlists creadas: {0}", bdFound: "Canciones reconocidas: {0}", bdNight: "Búho: {0} h de madrugada", nBadge: "Nuevo logro: {0}", nBadgeB: "Toca para ver tus medallas.", restNow: "Modo descanso ahora", sRest: "Modo descanso", sRestHint: "Con la música sonando y sin tocar nada: portada grande, reloj y letra. Toca para volver.", restOff: "Apagado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toca para volver", alTitle: "Despertador con música", alMenu: "Despertador…", alTime: "Hora", alSrc: "Despertar con", alDaily: "Todos los días", alSave: "Activar despertador", alOff: "Desactivar", alNext: "Sonará {0}.", alNone: "Despertador apagado.", alEmpty: "Crea una playlist o marca favoritas para despertar con ellas.", alHintPc: "En PC el despertador solo suena con GHMusic abierto y el equipo encendido (sin suspender).", alHintPhone: "El volumen sube poco a poco. Si la música no puede sonar (sin internet, por ejemplo), suena la alarma del móvil. En Xiaomi, activa también “Inicio automático” para GHMusic.", alNoNotif: "Sin el permiso de notificaciones el despertador no puede sonar.", alWake: "Hora de despertar", alWakeB: "Toca para abrir GHMusic.", alSnooze: "Posponer (10 min)", alStop: "Parar música", alKeep: "Ya desperté", alSnoozed: "Pospuesto: vuelve en 10 minutos.", alOpen: "Configurar", alTomorrow: "mañana a las {0}", alToday: "hoy a las {0}", recTitle: "Reconocer canción", recOpen: "Reconocer canción", recIdlePc: "Toca el círculo y reproduce el video o la canción (TikTok, YouTube, otro reproductor). Escucho el sonido del PC.", recIdlePhone: "Toca el círculo para oír la música a tu alrededor. Para la que suena en el propio móvil (TikTok, videos), usa “Escuchar otra app” o el acceso rápido.", recGoPc: "Escuchar el PC", recGoMic: "Escuchar por el micrófono", recOtherApp: "Escuchar otra app", recCancel: "Cancelar", recWait: "Esperando el sonido…", recOtherWait: "Ahora vuelve a la otra app y deja sonar la música.", recHearing: "Escuchando… {0} s", recListening: "Escuchando… (unos 12 segundos)", recThinking: "Descubriendo cuál es…", recSilent: "No oí ningún sonido. Algunas apps no permiten capturar el audio: quita los auriculares y usa el micrófono.", recSilentMic: "No oí ningún sonido. Sube el volumen e inténtalo de nuevo (con auriculares el micrófono no oye la música).", recNoVoice: "No entendí la letra en ese fragmento. Prueba una parte con más voz o escribe la letra abajo.", recNone: "No encontré esa canción. Prueba otra parte o escribe la letra.", recErr: "No pude escuchar. Revisa el permiso e inténtalo de nuevo.", recNet: "Sin internet no se puede identificar la canción.", recNeedWifi: "La primera vez la app descarga el “oído” (~80 MB): conéctate a Wi-Fi o configura una clave abajo.", recHeard: "Oí: “{0}”", recSure: "es esta", recMaybe: "puede ser", recFind: "Buscar", recLyH: "Buscar por la letra", recLyPh: "Un trozo que recuerdes", recHist: "Reconocidas hace poco", recShort: "Acceso rápido en el móvil", recTile: "Añadir a ajustes rápidos", recWidget: "Añadir widget", recShortHint: "Así reconoces sin salir de TikTok. Si el botón no aparece, abre los ajustes rápidos, toca editar y arrastra “Reconocer canción”.", recNoWidget: "Mantén pulsado un hueco de la pantalla de inicio, toca Widgets y elige GHMusic.", recAdv: "Más precisión (opcional)", recAdvHint: "Sin clave, gratis: la app entiende lo que se canta y busca la letra; funciona con canciones cantadas. Con un token de AudD (servicio de pago con prueba gratis en audd.io) se reconoce por el sonido, incluso instrumentales; en ese caso el audio se envía a AudD.", recKeyPh: "Token de AudD", recKeyBad: "El token de AudD fue rechazado. Usé la búsqueda por letra.", recKeySaved: "Token guardado en este aparato.", recKeyOff: "Token eliminado.", hlRecT: "Reconocer canciones (tipo Shazam)", hlRec1: "Toca “Reconocer canción” en Inicio o en Buscar y deja sonar un fragmento.", hlRec2: "En el PC la app oye el sonido del propio ordenador (TikTok, YouTube, otro reproductor). En el móvil, “Escuchar otra app” toma el sonido interno y el círculo usa el micrófono.", hlRec3: "En el móvil, pon el atajo en los ajustes rápidos o el widget en la pantalla de inicio (botones en la ventana del reconocedor) para reconocer sin salir de TikTok.", hlRec4: "Gratis, funciona con partes cantadas. Algunas apps no permiten capturar el sonido: entonces usa el micrófono, sin auriculares.", hlFindT: "Buscar por la letra", hlFind1: "En la ventana “Reconocer canción”, escribe un fragmento que recuerdes y toca “Buscar”.", hlFind2: "Cuantas más palabras seguidas, mejor. Toca un resultado para escucharlo.", hlOrgT: "Fijar, carpetas y orden", hlOrg1: "Dentro de una playlist, el alfiler la fija arriba y el botón de carpeta agrupa playlists.", hlOrg2: "El campo “Buscar en esta playlist” encuentra una canción sin recorrer la lista.", hlOrg3: "Toca “Reordenar” y arrastra por el ≡. Al terminar, toca “Listo”.", hlBlkT: "No reproducir nunca más", hlBlk1: "En el ＋ (o ⋯) de una canción, bloquea la canción o el artista: la cola y el DJ los saltarán.", hlBlk2: "Para deshacerlo, abre Ajustes › Reproducción y toca el nombre bloqueado.", hlRestT: "Modo descanso", hlRest1: "Con la música sonando y sin tocar nada, aparecen la portada grande, el reloj y la letra. Toca para volver.", hlRest2: "Elige el tiempo en Ajustes › Reproducción, o actívalo al momento desde el menú de la luna.", hlAlmT: "Despertador con música", hlAlm1: "En Ajustes › Reproducción (o en el menú de la luna), elige la hora y la playlist.", hlAlm2: "El volumen sube poco a poco. Hay repetición de 10 minutos y puede sonar todos los días.", hlAlm3: "En el PC la app debe estar abierta. En el móvil, permite las notificaciones (en Xiaomi, también el “Inicio automático”).", hlBdT: "Logros", hlBd1: "En Inicio, el trofeo en la tarjeta del tiempo escuchado abre tus medallas.", hlBd2: "Ganas medallas por días seguidos, artistas descubiertos, horas escuchadas y más.", scHelp: "Cómo usar", hlIntro: "Toca un tema para ver cómo usarlo.", hlPlayT: "Reproducir música", hlPlay1: "Toca una portada para reproducir. Usa la búsqueda para encontrar canciones y artistas.", hlPlay2: "Para oír canciones comerciales completas, activa la clave gratuita de YouTube en Configuración › Cuenta. Sin ella solo suenan 30 segundos.", hlPlay3: "En PC: Espacio reproduce y pausa, Esc cierra la pantalla de la canción y F5 actualiza la página. En el móvil, tira de la pantalla hacia abajo para actualizar.", hlGestT: "Gestos en el reproductor", hlGest1: "Con el dedo, desliza el reproductor hacia los lados para cambiar de canción y hacia arriba para abrir la pantalla de la canción.", hlGest2: "En la pantalla de la canción, desliza la portada o el nombre hacia los lados.", hlGest3: "Dos toques (o dos clics) en la portada la ponen o la quitan de favoritas.", hlGest4: "En una lista, arrastra la canción a la derecha con el dedo para ponerla en la cola.", hlLibT: "Cola, favoritas y playlists", hlLib1: "El ＋ (o ⋯) de una canción abre las opciones: reproducir a continuación, poner en la cola o en una playlist.", hlLib2: "El botón de la cola muestra lo que viene y lo que sonó hace poco. Puedes quitar canciones o vaciarla.", hlLib3: "El corazón guarda la canción en Favoritas.", hlLib4: "En Playlists creas las tuyas o pegas el enlace de una playlist de Spotify o SoundCloud.", hlOffT: "Escuchar sin internet", hlOff1: "Toca “Descargar” en una canción de Audius, o el botón de descarga de una playlist.", hlOff2: "Las canciones comerciales no se pueden descargar. Si tienes los archivos, añádelos en “En el equipo”.", hlSleepT: "Temporizador para dormir", hlSleep1: "En la pantalla de la canción, toca la luna y elige 15, 30 o 60 minutos, o “Al terminar la canción”.", hlSleep2: "El volumen baja poco a poco y la música se pausa. El temporizador solo vale en el aparato donde lo activaste.", hlLyrT: "Letras", hlLyr1: "La letra aparece en la pantalla de la canción. Toca una línea para ir a ese punto.", hlLyr2: "Si va adelantada o atrasada, ajústala con − y +. Si es la letra equivocada, el botón de flechas busca en otra fuente.", hlLyr3: "Cuando la letra está en otro idioma, aparece el botón de traducir. El micrófono oculta o muestra la letra.", hlSynT: "PC y móvil juntos", hlSyn1: "En Configuración › Cuenta › Sincronizar aparatos, toca “Activar” en un aparato y “Entrar con código” en el otro.", hlSyn2: "Playlists, favoritas, apariencia, historial y tiempo escuchado quedan iguales en los dos.", hlRemT: "Controlar un aparato desde el otro", hlRem1: "Con la sincronización activada y GHMusic abierto en el PC y el móvil, lo que suena en uno aparece en el otro: pausar, saltar, volver y arrastrar la barra controlan el aparato que está sonando.", hlRem2: "Toca “Sonando en …” para cambiar el volumen de allí o, con “Reproducir aquí”, traer la música adonde estás. En PC, el volumen del reproductor también vale para allí.", hlRem3: "Para llevar la música a otro aparato, toca el botón de aparatos y elige el destino.", hlDjT: "DJ con IA", hlDj1: "El ✦ de la esquina abre el DJ: “Poner mi mix” arma una secuencia con tus gustos.", hlDj2: "Funciona sin clave. Con una clave de IA (Configuración › DJ e IA) elige y presenta como un DJ de radio y traduce letras sin límite.", hlBgT: "Otras apps y batería", hlBg1: "Si otra app empieza a sonar, la música baja y se pausa. En el móvil vuelve sola cuando sales de ella.", hlBg2: "Si el móvil detiene la música en segundo plano, toca “Permitir” en Configuración › Reproducción › Reproducir sin interrupciones.", hlMoreT: "Widget, avisos y actualizaciones", hlMore1: "En PC hay un mini reproductor en el escritorio; en el móvil, un widget en la pantalla de inicio (Configuración › Reproducción).", hlMore2: "Inicio muestra tu tiempo escuchando. La campana guarda avisos, logros y tu Retrospectiva.", hlMore3: "En Configuración › Actualizaciones buscas versiones nuevas o dejas que la app se actualice sola.",
     mnCustom: 'Personalizar el mini reproductor', mnBg: 'Fondo', mnApp: 'App', mnTitle: 'Mini reproductor', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Píldora', mnCard: 'Tarjeta', mnCompact: 'Compacto', mnAccent: 'Acento', mnOpacity: 'Opacidad', mnProg: 'Mostrar el tiempo de la canción', mnFav: 'Mostrar el botón de favorito',
     onDev: 'Sonando en {0}', devBtn: 'Conectar a un dispositivo', devTitle: 'Conectar a un <em>dispositivo</em>', devThis: 'Este dispositivo', devHere: 'Este dispositivo · toca para escuchar aquí', devOthers: 'Tus otros dispositivos', devNoBt: 'Ningún dispositivo Bluetooth conectado.', devOutput: 'Elegir la salida de sonido', devActive: 'Salida actual', devConnected: 'Conectado', bt_speaker: 'Altavoz', bt_car: 'Coche', bt_earbuds: 'Auriculares', bt_headset: 'Auriculares con micrófono', devPlaying: 'Sonando: {0}', devReady: 'Toca para escuchar allí', devOpen: 'Abre GHMusic en el otro dispositivo para verlo aquí.', devNeedSync: 'Para pasar la música entre PC y móvil, activa la sincronización en ambos.', devSyncOn: 'Activar sincronización', devConnecting: 'Conectando a {0}…', devFail: '{0} no respondió. Comprueba que GHMusic esté abierto allí.', devPickSong: 'Elige una canción primero.', devLocal: 'Los archivos de este dispositivo no se pueden enviar a otro.', devMoved: 'La música pasó a {0}',
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
@@ -1421,7 +1579,7 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
 const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm', pfx: 'rise', lyfx: 'fill', cfx: 'breathe', eq: 'on' };
-const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, aiLive: true, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, hNew: true, noteMile: true };
+const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, aiLive: true, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, blk: [], rest: 120, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, hNew: true, noteMile: true };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
   prClassic: {},
@@ -1684,7 +1842,7 @@ async function importSc(links, target, say) {
       const pl = r.pl, art = (pl.artwork_url || r.tracks[0]?.cover || '').replace(/-large\./, '-t500x500.');
       let p = playlists.find(x => x.soundcloud === String(pl.id));
       if (!p) { p = { id: 'scp_' + pl.id, soundcloud: String(pl.id), spotify: '', tracks: [] }; playlists.unshift(p); }
-      Object.assign(p, { name: String(pl.title || 'SoundCloud').slice(0, 80), owner: pl.user?.username || '', cover: /^https:\/\//.test(art) ? art : '', tracks: r.tracks });
+      Object.assign(p, { name: String(pl.title || 'SoundCloud').slice(0, 80), owner: pl.user?.username || '', cover: /^https:\/\//.test(art) ? art : '', tracks: p.ordered ? keepOrder(p.tracks, r.tracks) : r.tracks });
       savePls(); last = p;
     } else tracks.push(...r.tracks);
   }
@@ -1811,6 +1969,9 @@ function addTracks(p, tracks) {
   p.tracks.push(...add.map(t => ({ ...t }))); savePls();
   return add.length;
 }
+// ordem escolhida pela pessoa: as conhecidas ficam onde estavam, as novas entram no fim
+function keepOrder(old, now) { const at = new Map(old.map((t, i) => [t.id, i])); return [...now].sort((a, b) => (at.get(a.id) ?? 1e9) - (at.get(b.id) ?? 1e9)); }
+console.assert(keepOrder([{ id: 'c' }, { id: 'a' }], [{ id: 'a' }, { id: 'b' }, { id: 'c' }]).map(t => t.id).join('') === 'cab', 'keepOrder');
 async function importPlaylist(spId, progress) {
   const st = await spotifyState('playlist', spId), e = st.data.entity;
   let fresh = e.trackList.map(fromSpotify), full = false;
@@ -1831,8 +1992,8 @@ async function importPlaylist(spId, progress) {
   if (p) { // atualiza mantendo capas já buscadas e músicas que você adicionou além das 100
     const old = new Map(p.tracks.map(t => [t.id, t]));
     fresh.forEach(t => { if (!t.cover) t.cover = old.get(t.id)?.cover || ''; });
-    const ids = new Set(fresh.map(t => t.id));
-    p.tracks = [...fresh, ...p.tracks.filter(t => !ids.has(t.id))];
+    const ids = new Set(fresh.map(t => t.id)), all = [...fresh, ...p.tracks.filter(t => !ids.has(t.id))];
+    p.tracks = p.ordered ? keepOrder(p.tracks, all) : all;
   } else { p = { id: spId, spotify: spId, tracks: fresh }; playlists.unshift(p); }
   Object.assign(p, { name: e.name, owner: e.subtitle || '', cover: e.coverArt?.sources?.[0]?.url || p.cover || '', capped: !full && fresh.length >= 100, stale: false });
   savePls();
@@ -1923,7 +2084,7 @@ async function removeOffline(t) {
   if (t.local) { localCover.delete(t.id); for (const p of playlists) p.tracks = p.tracks.filter(x => x.id !== t.id); savePls(); }
   refreshView();
 }
-function refreshView() { if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['offline', 'local', 'playlists'].includes(view)) show(view); else render(shown, ''); }
+function refreshView() { if (view === 'folder') showFolder(openFolder); else if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['offline', 'local', 'playlists'].includes(view)) show(view); else render(shown, ''); }
 function offlineBtn(t) {
   const b = el('button', 'addkey offbtn');
   b.onclick = () => offline.has(t.id) ? openAddTo(t) : (b.innerHTML = ic('dl') + T('downloading'), saveOffline(t).catch(() => { paintDl(b.closest('.card'), t); toast(T('dlErr')); }));
@@ -2115,7 +2276,7 @@ function render(tracks, empty) {
   const list = $('list'); list.className = 'grid';
   if (!tracks.length) { list.innerHTML = `<p class="msg">${empty}</p>`; return; }
   list.replaceChildren(...tracks.map((t, i) => {
-    const card = el('div', 'card' + (queue[idx]?.id === t.id ? ' on' : '')); if (i < 20) card.style.setProperty('--i', i);
+    const card = el('div', 'card' + (queue[idx]?.id === t.id ? ' on' : '') + (isBlocked(t) ? ' blk' : '')); if (i < 20) card.style.setProperty('--i', i);
     card.setAttribute('role', 'listitem');
     card.dataset.swipe = T('swipeQueue');
     card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><button class="fav"></button>
@@ -2141,16 +2302,16 @@ function render(tracks, empty) {
   }));
 }
 
-function renderRows(tracks, p) {
+function renderRows(tracks, p, full, none) {
   shown = tracks;
   const list = $('list'); list.className = 'rows';
-  if (!tracks.length) { list.innerHTML = `<p class="msg">${T('plEmpty')}</p>`; return; }
+  if (!tracks.length) { list.innerHTML = `<p class="msg">${none || T('plEmpty')}</p>`; return; }
   const head = el('div', 'rhead'); head.innerHTML = `<span style="text-align:right">#</span><span>${T('titleCol')}</span><span>${ic('clock')}</span><span></span><span></span>`;
   list.replaceChildren(head, ...tracks.map((t, i) => {
-    const row = el('div', 'row' + (queue[idx]?.id === t.id ? ' on' : '')); if (i < 20) row.style.setProperty('--i', i);
+    const row = el('div', 'row' + (queue[idx]?.id === t.id ? ' on' : '') + (isBlocked(t) ? ' blk' : '')); if (i < 20) row.style.setProperty('--i', i);
     row.setAttribute('role', 'listitem');
     row.dataset.swipe = T('swipeQueue');
-    row.innerHTML = `<span class="n">${i + 1}</span><button class="rplay"><span class="art"></span><span style="min-width:0"><div class="t"></div><div class="a"></div></span></button><span class="d"></span><button class="fav"></button><button class="more">${ic('more')}</button>`;
+    row.innerHTML = `<span class="n">${(full ? full.indexOf(t) : i) + 1}</span><button class="rplay"><span class="art"></span><span style="min-width:0"><div class="t"></div><div class="a"></div></span></button><span class="d"></span><button class="fav"></button><button class="more">${ic('more')}</button>`;
     row.querySelector('.t').textContent = t.title;
     row.querySelector('.a').textContent = t.artist + (t.preview && !ytKey && !t.src ? ' · ' + T('noPreview') : '');
     paintDl(row, t);
@@ -2158,7 +2319,7 @@ function renderRows(tracks, p) {
     fillArt(row.querySelector('.art'), t);
     const play = row.querySelector('.rplay');
     play.setAttribute('aria-label', T('playX', t.title, t.artist));
-    play.onclick = () => playFrom(shown, i);
+    play.onclick = () => full ? playFrom(full, full.indexOf(t)) : playFrom(shown, i);
     const fb = row.querySelector('.fav'); fb._t = t; favBtn(fb, t);
     const more = row.querySelector('.more'); more.setAttribute('aria-label', T('moreOpts')); more.onclick = () => openAddTo(t, p);
     swipeToQueue(row, t);
@@ -2178,6 +2339,7 @@ function askName(title, value = '') {
 const isSameTrack = (a, b) => a.id === b.id || (!!a.title && simTitle(a.title) === simTitle(b.title) && norm(firstArtist(a.artist)) === norm(firstArtist(b.artist)));
 function openAddTo(t, inPl) {
   if (!t) return;
+  $('addtot').textContent = T('add');
   $('addtoname').textContent = `${t.title} · ${t.artist}`;
   const has = playlists.filter(p => p !== inPl && p.tracks.some(x => isSameTrack(x, t)));
   $('addtoin').hidden = !has.length; $('addtoin').textContent = has.length ? '✓ ' + T('inPls', has.map(p => p.name).join(', ')) : '';
@@ -2195,6 +2357,12 @@ function openAddTo(t, inPl) {
   if (canOffline(t)) items.push(offline.has(t.id) ? item('trash', T('rmDl'), T('freeSpace'), () => removeOffline(t)) : item('dl', T('dlOffline'), '', () => saveOffline(t).catch(() => toast(T('dlErr')))));
   if (t.local) items.push(item('trash', T('rmLocal'), '', () => removeOffline(t)));
   if (inPl) items.push(item('close', T('rmFromPl'), '', () => { inPl.tracks = inPl.tracks.filter(x => x.id !== t.id); savePls(); showPlaylist(inPl); }));
+  {
+    const sk = blkSong(t), art = firstArtist(t.artist), ak = blkNorm(art);
+    const sb = set.blk.some(b => b.k === 't' && b.key === sk), ab = set.blk.some(b => b.k === 'a' && b.key === ak);
+    items.push(item(sb ? 'check' : 'ban', T(sb ? 'blkUndoSong' : 'blkSong'), sb ? '' : T('blkSongSub'), () => blkToggle('t', sk, `${t.title} · ${art}`)));
+    if (ak) items.push(item(ab ? 'check' : 'ban', T(ab ? 'blkUndoArtist' : 'blkArtist', art), '', () => blkToggle('a', ak, art)));
+  }
   $('addtolist').replaceChildren(...items);
   $('addto').showModal();
 }
@@ -2261,12 +2429,12 @@ function navEdges() { const n = document.querySelector('nav'); if (!n) return; n
 // seta "voltar" das telas: se veio de lá, desfaz (senão o Voltar do celular ficaria indo e vindo)
 const backTo = v => navStack.at(-1)?.key === v ? navBack() : show(v);
 function show(v) {
-  if (!['pl', 'artist', 'album'].includes(v)) visit(v, () => show(v)); // essas três anotam quem as abre (precisam saber qual)
+  if (!['pl', 'artist', 'album', 'folder'].includes(v)) visit(v, () => show(v)); // essas anotam quem as abre (precisam saber qual)
   view = v; pageEnter();
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === ({ pl: 'playlists' }[v] || v)));
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.view === ({ pl: 'playlists', folder: 'playlists' }[v] || v)));
   $('srchbtn').setAttribute('aria-pressed', ['search', 'artist', 'album'].includes(v));
   const cur = document.querySelector('nav button[aria-current=true]'); if (cur) { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); setTimeout(navEdges, 400); }
-  $('head').hidden = ['pl', 'artist', 'album'].includes(v); $('top').replaceChildren(); $('below').replaceChildren();
+  $('head').hidden = ['pl', 'artist', 'album', 'folder'].includes(v); $('top').replaceChildren(); $('below').replaceChildren();
   const bar = $('bar'); bar.innerHTML = '';
   window.scrollTo(0, 0);
   if (v === 'home') showHome();
@@ -2275,6 +2443,7 @@ function show(v) {
     setTitle('tSearch');
     bar.innerHTML = `<input type="search" id="q" placeholder="${T('searchPh')}" aria-label="${T('navSearch')}">`;
     let timer;
+    bar.append(recButton());
     $('q').oninput = e => { clearTimeout(timer); const q = e.target.value.trim(); timer = setTimeout(() => q && search(q), 350); };
     if (lastQ) { $('q').value = lastQ; search(lastQ); } else { $('q').focus(); render([], T('searchHint')); }
   }
@@ -2343,7 +2512,57 @@ function showLibrary() {
   shown = [];
   const list = $('list'); list.className = 'grid';
   if (!playlists.length) { list.innerHTML = `<p class="msg">${T('libEmpty')}</p>`; return; }
-  list.replaceChildren(...playlists.map((p, i) => {
+  // fixadas primeiro, depois as pastas, depois as playlists soltas
+  const pinned = playlists.filter(p => p.pin), loose = playlists.filter(p => !p.pin && !p.folder);
+  list.replaceChildren(...[...pinned.map(plCard), ...plFolders().map((f, i) => folderCard(f, pinned.length + i)), ...loose.map((p, i) => plCard(p, pinned.length + i))]);
+}
+const plFolders = () => [...new Set(playlists.map(p => p.folder).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+function folderCard(name, i) {
+  const inside = playlists.filter(p => p.folder === name);
+  const card = el('div', 'card plcard folder'); card.setAttribute('role', 'listitem'); if (i < 20) card.style.setProperty('--i', i);
+  card.innerHTML = `<button class="art"><span class="fgrid"></span><span class="fmark">${ic('folder')}</span></button><div class="num"><span></span></div><div class="t"></div><div class="a"></div>`;
+  const art = card.querySelector('.art');
+  for (const p of inside.slice(0, 4)) { const c = el('span', 'art'); fillArt(c, p); card.querySelector('.fgrid').append(c); }
+  art.setAttribute('aria-label', T('openPl', name)); art.onclick = () => showFolder(name);
+  card.querySelector('.num span').textContent = T('plFolder');
+  card.querySelector('.t').textContent = name;
+  card.querySelector('.a').textContent = T('folderN', inside.length);
+  card.onclick = e => { if (!e.target.closest('button')) showFolder(name); };
+  return card;
+}
+let openFolder = '';
+function showFolder(name) {
+  const inside = playlists.filter(p => p.folder === name);
+  if (!inside.length) return show('playlists');
+  visit('folder:' + name, () => showFolder(name), () => !playlists.some(p => p.folder === name));
+  if (view !== 'folder') show('folder');
+  openFolder = name;
+  const h = el('div', 'folderhead');
+  h.innerHTML = `<button class="back">${ic('back')}${T('backPl')}</button><h1></h1><div class="plbtns">
+    <button class="btn" data-a="rename">${ic('edit')}${T('rename')}</button><button class="btn" data-a="undo">${ic('close')}${T('folderUndo')}</button></div>`;
+  h.querySelector('h1').textContent = name;
+  h.querySelector('.back').onclick = () => backTo('playlists');
+  h.querySelector('[data-a=rename]').onclick = async () => {
+    const n = (await askName(T('folderNewT'), name))?.slice(0, 40);
+    if (!n || n === name) return;
+    inside.forEach(p => p.folder = n); savePls(); navAt = { key: 'folder:' + n, open: () => showFolder(n), gone: () => !playlists.some(p => p.folder === n) }; showFolder(n);
+  };
+  h.querySelector('[data-a=undo]').onclick = () => { inside.forEach(p => delete p.folder); savePls(); toast(T('folderRemoved')); backTo('playlists'); };
+  $('top').replaceChildren(h);
+  const list = $('list'); list.className = 'grid'; shown = [];
+  list.replaceChildren(...[...inside.filter(p => p.pin), ...inside.filter(p => !p.pin)].map(plCard));
+}
+function plFolderMenu(p) {
+  $('addtot').textContent = T('plFolder'); $('addtoname').textContent = p.name; $('addtoin').hidden = true;
+  const item = (icon, label, fn, on) => { const b = el('button', on ? 'on' : null); b.innerHTML = ic(icon); b.append(label); b.onclick = () => { $('addto').close(); fn(); }; return b; };
+  const move = name => { if (name) p.folder = name; else delete p.folder; savePls(); if (name) toast(T('folderMoved', name)); showPlaylist(p); };
+  $('addtolist').replaceChildren(
+    item('plus', T('folderNew'), async () => { const n = (await askName(T('folderNewT')))?.slice(0, 40); if (n) move(n); }),
+    ...plFolders().map(f => item(f === p.folder ? 'check' : 'folder', f, () => move(f), f === p.folder)),
+    ...(p.folder ? [item('close', T('folderOut'), () => move(''))] : []));
+  $('addto').showModal();
+}
+function plCard(p, i) {
     const card = el('div', 'card plcard'); card.setAttribute('role', 'listitem'); if (i < 20) card.style.setProperty('--i', i);
     card.innerHTML = `<button class="art"><span class="go" aria-hidden="true">${ic('play')}</span></button><div class="num"><span></span></div><div class="t"></div><div class="a"></div>`;
     const art = card.querySelector('.art');
@@ -2351,13 +2570,13 @@ function showLibrary() {
     art.setAttribute('aria-label', T('openPl', p.name));
     art.onclick = () => showPlaylist(p);
     card.querySelector('.num span').textContent = p.spotify ? 'SPOTIFY' : 'GHMUSIC';
+    if (p.pin) { const m = el('span', 'pinmark'); m.innerHTML = ic('pin'); m.title = T('plPinned'); card.querySelector('.num').append(m); }
     card.querySelector('.t').textContent = p.name;
     card.querySelector('.a').textContent = T('playlistN', nMus(p.tracks.length));
     const { can, done } = dlCount(p.tracks);
     if (done) { const full = done === p.tracks.length, m = el('div', 'dlmeta' + (full ? ' full' : ''), full ? '✓ ' + T('dlDoneShort') : '↓ ' + T('dlOffOf', done, p.tracks.length)); m.title = m.textContent; card.append(m); }
     card.onclick = e => { if (!e.target.closest('button')) showPlaylist(p); }; // a linha/cartão inteiro abre a playlist
     return card;
-  }));
 }
 
 function showPlaylist(p) {
@@ -2369,7 +2588,7 @@ function showPlaylist(p) {
   const b = (a, icon, label) => `<button class="icon" data-a="${a}" aria-label="${label}" title="${label}">${ic(icon)}</button>`;
   h.innerHTML = `<span class="art"></span><div style="min-width:0"><button class="back">${ic('back')}${T('backPl')}</button><div class="kicker"></div><h1></h1><div class="meta"></div><div class="dlmeta"></div>
     <div class="plbtns"><button class="bigplay" aria-label="${T('playPl')}">${ic('play')}</button>${b('shuffle', 'shuffle', T('shufflePl'))}${b('dl', 'dl', T('dlPl'))}
-    <button class="btn" data-a="add">${ic('plus')}${T('addBtn')}</button>${b('rename', 'edit', T('rename'))}
+    <button class="btn" data-a="add">${ic('plus')}${T('addBtn')}</button>${b('pin', 'pin', T(p.pin ? 'plUnpin' : 'plPin'))}${b('folder', 'folder', T('plFolder'))}${b('rename', 'edit', T('rename'))}
     ${p.spotify ? b('refresh', 'refresh', T('refresh')) : ''}${b('del', 'trash', T('delPl'))}</div></div>`;
   fillArt(h.querySelector('.art'), p);
   if (!p.localPl) h.querySelector('[data-a=add]').before(shareBtn(() => sharePl(p)));
@@ -2379,9 +2598,12 @@ function showPlaylist(p) {
   const total = p.tracks.reduce((s, t) => s + (t.duration || 0), 0);
   h.querySelector('.meta').innerHTML = `${p.owner ? '<b></b> · ' : ''}${nMus(p.tracks.length)}${total ? ', ' + fmtLong(total) : ''}`;
   if (p.owner) h.querySelector('.meta b').textContent = p.owner;
-  h.querySelector('.back').onclick = () => backTo('playlists');
-  h.querySelector('.bigplay').onclick = () => { if (p.tracks.length) { setShuffle(false); playFrom(p.tracks, 0); } };
-  h.querySelector('[data-a=shuffle]').onclick = () => { if (p.tracks.length) { setShuffle(true); playFrom(p.tracks, Math.floor(Math.random() * p.tracks.length)); } };
+  h.querySelector('.back').onclick = () => navStack.at(-1)?.key.startsWith('folder:') ? navBack() : backTo('playlists');
+  const pinB = h.querySelector('[data-a=pin]'); pinB.setAttribute('aria-pressed', !!p.pin);
+  pinB.onclick = () => { if (p.pin) delete p.pin; else { p.pin = Date.now(); toast(T('plPinned')); } savePls(); showPlaylist(p); };
+  h.querySelector('[data-a=folder]').onclick = () => plFolderMenu(p);
+  h.querySelector('.bigplay').onclick = () => playAll(p.tracks, false);
+  h.querySelector('[data-a=shuffle]').onclick = () => playAll(p.tracks, true);
   const box = el('div', 'addbox'); box.hidden = true;
   if (p.localPl) box.append(el('div', 'help', T('addLocalHelp')), filePickers());
   else box.append(el('div', 'help', T('addHelp')), pasteBox(p));
@@ -2401,10 +2623,64 @@ function showPlaylist(p) {
   };
   const parts = [h, box];
   if (p.capped) { const n = el('div', 'notice'); n.append(el('b', null, T('capped')), el('span', 'help', T('cappedHelp'))); parts.push(n); }
+  if (p.tracks.length > 1) parts.push(plTools(p));
   $('top').replaceChildren(...parts);
   renderRows(p.tracks, p);
   paintPlDl(p);
   if (p.stale && canFetch()) importPlaylist(p.spotify).then(np => openPl === np.id && view === 'pl' && showPlaylist(np)).catch(() => {});
+}
+
+// procurar dentro da playlist e mudar a ordem arrastando
+function plTools(p) {
+  const bar = el('div', 'pltools');
+  const q = el('input', 'field'); q.type = 'search'; q.placeholder = T('plFind'); q.setAttribute('aria-label', T('plFind'));
+  const sort = el('button', 'btn'); sort.innerHTML = ic('grip') + T('plSort'); sort.setAttribute('aria-pressed', 'false');
+  q.oninput = () => {
+    const words = fold(q.value).split(/\s+/).filter(Boolean);
+    renderRows(words.length ? p.tracks.filter(t => { const s = fold(`${t.title} ${t.artist}`); return words.every(w => s.includes(w)); }) : p.tracks, p, p.tracks, words.length ? T('plNoMatch') : '');
+  };
+  sort.onclick = () => {
+    const on = sort.getAttribute('aria-pressed') !== 'true';
+    sort.setAttribute('aria-pressed', on); sort.innerHTML = ic(on ? 'check' : 'grip') + T(on ? 'plSortDone' : 'plSort');
+    q.hidden = on; q.value = ''; help.hidden = !on;
+    if (on) renderSort(p); else renderRows(p.tracks, p);
+  };
+  const help = el('span', 'help', T('plSortHelp')); help.hidden = true;
+  bar.append(q, help, sort);
+  return bar;
+}
+function renderSort(p) {
+  const list = $('list'); list.className = 'rows';
+  const save = () => { p.tracks = [...list.children].map(r => r._t); p.ordered = true; savePls(); [...list.children].forEach((r, i) => r.querySelector('.n').textContent = i + 1); };
+  shown = [];
+  list.replaceChildren(...p.tracks.map((t, i) => {
+    const row = el('div', 'row sort'); row._t = t; row.setAttribute('role', 'listitem');
+    row.innerHTML = `<span class="n">${i + 1}</span><span class="rplay"><span class="art"></span><span style="min-width:0"><div class="t"></div><div class="a"></div></span></span><button class="grip">${ic('grip')}</button>`;
+    row.querySelector('.t').textContent = t.title; row.querySelector('.a').textContent = t.artist;
+    fillArt(row.querySelector('.art'), t);
+    const g = row.querySelector('.grip'); g.setAttribute('aria-label', T('plMove', t.title)); g.title = T('plMove', t.title);
+    g.onkeydown = e => {
+      const other = e.key === 'ArrowUp' ? row.previousSibling : e.key === 'ArrowDown' ? row.nextSibling : null;
+      if (!other) return;
+      e.preventDefault(); list.insertBefore(other, e.key === 'ArrowUp' ? row.nextSibling : row); save(); g.scrollIntoView({ block: 'nearest' });
+    };
+    g.onpointerdown = e => {
+      if (e.button) return;
+      e.preventDefault(); row.classList.add('lifted');
+      let y = e.clientY;
+      const place = () => { // os vizinhos pulam para o outro lado; a linha arrastada não sai do lugar no documento
+        const rows = [...list.children], at = rows.indexOf(row);
+        let to = rows.findIndex(r => y < r.getBoundingClientRect().bottom); if (to < 0) to = rows.length - 1;
+        for (let k = at; k < to; k++) list.insertBefore(row.nextSibling, row);
+        for (let k = at; k > to; k--) list.insertBefore(row.previousSibling, row.nextSibling);
+      };
+      const move = ev => { y = ev.clientY; place(); };
+      const edge = setInterval(() => { const v = y > innerHeight - 170 ? 10 : y < 90 ? -10 : 0; if (v) { scrollBy({ top: v, behavior: 'instant' }); place(); } }, 16);
+      const end = () => { clearInterval(edge); row.classList.remove('lifted'); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (row.isConnected) save(); };
+      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+    };
+    return row;
+  }));
 }
 
 // Como no Spotify: arrastar uma música para a direita com o dedo põe ela na fila.
@@ -2671,7 +2947,12 @@ const next = () => {
   if (qStop && !upNext.length && idx >= queue.length - 1 && !djExtends()) { if (!isPaused()) toggle(); return; }
   if (upNext.length) { queue.splice(idx + 1, 0, upNext.shift()); start(idx + 1); }
   else if (djExtends()) djExtend();
-  else start(shuffle ? Math.floor(Math.random() * queue.length) : idx + 1);
+  else {
+    const open = shuffle ? queue.map((_, i) => i).filter(i => !isBlocked(queue[i])) : null;
+    const i = open ? open[Math.floor(Math.random() * open.length)] ?? -1 : openIdx(queue, idx + 1, 1);
+    if (i < 0) { if (!isPaused()) toggle(); return; } // a fila inteira está bloqueada
+    start(i);
+  }
 };
 // Anúncio do YouTube: o player informa o tempo e a duração do anúncio, não da música.
 // É anúncio se o vídeo tocando não é o que pedimos, ou se dura bem menos que a música.
@@ -2752,7 +3033,7 @@ const curTime = () => mode === 'audio' ? audio.currentTime : ytInAd() ? 0 : v2s(
 const curDur = () => mode === 'audio' ? audio.duration : ytInAd() ? queue[idx]?.duration || 0 : Math.max(0, (emb()?.getDuration?.() || 0) - ytSkip.reduce((n, [a, b]) => n + b - a, 0));
 const seekTo = s => mode === 'audio' ? (audio.currentTime = s) : (!ytInAd() && emb().seekTo(s2v(s), true));
 const isPaused = () => mode === 'audio' ? audio.paused : emb()?.getPlayerState?.() !== 1;
-const prev = () => curTime() > 3 ? seekTo(0) : start(idx - 1);
+const prev = () => curTime() > 3 ? seekTo(0) : start(backIdx());
 // wantPlay: o app deve estar tocando. Só o usuário (pausar) desliga. Se o player parar sozinho
 // (troca de música na fila, Android bloqueando o play sem toque, tela apagada), o app dá play de novo.
 let wantPlay = false, kickTries = 0, startAt = 0, switching = false; // switching: entre parar uma música e a próxima começar
@@ -3111,24 +3392,33 @@ function pinned(url, sha, progress) { // baixa uma vez, confere e guarda; da pr�
 let asrP = null, asrQ = Promise.resolve();
 const asrHave = () => localStorage.getItem('ghm-asr') === ASR_ID + '@' + ASR.rev; // já baixado neste aparelho
 const asrCan = () => set.aiLive && typeof WebAssembly === 'object' && !!window.crypto?.subtle && canFetch() && (asrHave() || (navigator.onLine && navigator.connection?.type !== 'cellular'));
+// o motor roda num worker (asr.js); aqui só a conversa com ele
+let asrW = null, asrN = 0;
+const asrJobs = new Map();
+function asrCall(msg, transfer = []) {
+  return new Promise((res, rej) => { const id = ++asrN; asrJobs.set(id, { res, rej }); asrW.postMessage({ ...msg, id }, transfer); });
+}
+function asrReset(why) { asrW?.terminate(); asrW = null; asrP = null; for (const j of asrJobs.values()) j.rej(new Error(why)); asrJobs.clear(); }
 function asrReady() {
   return asrP ||= (async () => {
-    if (!window.GHASR) await loadScript('asr.js');
     let shown = -10, seen = 0;
     const prog = (got, total) => { if (total < 5e6) return; seen = Math.round(got / total * 100); if (seen >= shown + 10 && !asrHave()) { shown = seen; toast(T('asrDl', seen)); } };
     const wasm = window.ghm?.ttsAsset ? bytesOf(await window.ghm.ttsAsset('ort.wasm')) : await pinned(ORT_CDN.url, ORT_CDN.sha, prog);
-    // qualquer pedido da biblioteca vira a versão fixa do modelo; só os arquivos listados (e conferidos) são baixados
-    const fetchFn = async url => { const m = String(url).match(/^https:\/\/huggingface\.co\/onnx-community\/whisper-(?:base|small)\/resolve\/[^/]+\/([^?#]+)/), name = m?.[1] || ''; return ASR.sha[name] ? new Response(await pinned(ASR_BASE + name, ASR.sha[name], prog)) : new Response(null, { status: 404 }); };
-    await window.GHASR.init({ wasm, fetchFn, cache: { match: async () => undefined, put: async () => {} }, progress: () => {}, revision: ASR.rev, model: 'onnx-community/' + ASR_ID });
+    const files = {}; // só os arquivos listados (e conferidos) vão para o motor
+    for (const [name, sha] of Object.entries(ASR.sha)) files[name] = await pinned(ASR_BASE + name, sha, prog);
+    asrW = new Worker('asr.js');
+    asrW.onmessage = ({ data }) => { const j = asrJobs.get(data.id); if (!j) return; asrJobs.delete(data.id); data.err ? j.rej(new Error(data.err)) : j.res(data.out); };
+    asrW.onerror = e => asrReset(e.message || 'ouvido parou');
+    await asrCall({ type: 'init', wasm, files, revision: ASR.rev, model: 'onnx-community/' + ASR_ID }, [...new Set(Object.values(files))]);
     localStorage.setItem('ghm-asr', ASR_ID + '@' + ASR.rev);
-  })().catch(e => { asrP = null; throw e; });
+  })().catch(e => { asrReset(String(e?.message || e)); throw e; });
 }
 // transcreve no aparelho, um trecho por vez (não trava o celular)
 function localHear(blob, ctx = {}) {
   const run = async () => {
     await asrReady();
     const pcm = await to16k(blob);
-    const lines = await window.GHASR.transcribe(pcm, /^[a-z]{2}$/.test(ctx.lang || '') ? ctx.lang : null);
+    const lines = await asrCall({ type: 'run', pcm, lang: /^[a-z]{2}$/.test(ctx.lang || '') ? ctx.lang : null });
     const out = lines.map(x => ({ t: Math.max(0, +x.t || 0), text: String(x.text || '').trim().slice(0, 300) })).filter(x => /\p{L}/u.test(x.text) && !/^(♪|\[.*\]|\(.*\))$/.test(x.text));
     out.local = true; return out;
   };
@@ -3227,6 +3517,260 @@ async function aiTranscribe(t) {
   const fixed = await aiFixLyrics(t, synced).catch(() => null);
   return { synced: fixed || synced, plain: '', src: T(fixed ? 'lyAiFixSrc' : 'lyAiSrc', hearName()), ai: true, aiV: AI_LY_V, alts: [], v: LY_V };
 }
+// ---------- Reconhecer músicas e achar pela letra ----------
+// Ouve um trecho (som do aparelho ou microfone). Com token da AudD, identifica pelo som; sem token, o "ouvido" escreve o
+// que é cantado e a busca por trecho de letra acha a música. A mesma busca serve para o que a pessoa digitar.
+const lyTokens = s => fold(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// quanto do trecho aparece na letra (pares de palavras seguidas), de 0 a 1
+function lyCover(snip, lyric) {
+  const a = lyTokens(snip), L = ' ' + lyTokens(lyric).join(' ') + ' ';
+  if (a.length < 2) return a.length && L.includes(` ${a[0]} `) ? 1 : 0;
+  let hit = 0;
+  for (let i = 0; i < a.length - 1; i++) if (L.includes(` ${a[i]} ${a[i + 1]} `)) hit++;
+  return hit / (a.length - 1);
+}
+console.assert(lyCover('no escape from reality', 'Caught in a landslide,\nNo escape from reality') === 1 && lyCover('banana azul voadora', 'no escape') === 0, 'lyCover');
+const REC_COVERS = /karaok|tribute|made famous|instrumental|tabata|workout|\bcover\b|originally performed/i;
+async function lyricFind(text) {
+  const w = lyTokens(text);
+  if (!w.length) return [];
+  const mid = Math.max(0, (w.length >> 1) - 5);
+  const queries = [...new Set([w.slice(0, 14), w.slice(mid, mid + 12), w.slice(-12)].map(a => a.join(' ')))].filter(q => q.length > 3);
+  const cand = new Map();
+  const add = (title, artist, id, rank) => {
+    if (!title || !artist || artist === '群星') return; // "vários artistas" da NetEase: não diz de quem é
+    const k = (simTitle(title) || fold(title)) + '|' + fold(firstArtist(artist));
+    let c = cand.get(k); if (!c) cand.set(k, c = { title: String(title).slice(0, 200), artist: String(artist).slice(0, 200), id: 0, score: 0, cover: 0 });
+    c.score += 1 / (rank + 1); c.id ||= +id || 0;
+    if (title.length < c.title.length) c.title = String(title).slice(0, 200);
+  };
+  let answered = false;
+  await Promise.allSettled([
+    ...queries.map(async q => { // NetEase: procura dentro das letras (o /search/get devolve vazio quando o cookie dela volta junto)
+      const j = fromJson(await getText(`https://music.163.com/api/cloudsearch/pc?s=${encodeURIComponent(q)}&type=1006&limit=8`));
+      answered = true;
+      (j.result?.songs || []).forEach((s, i) => add(s.name, (s.ar || s.artists || []).map(a => a.name).join(', '), s.id, i));
+    }),
+    (async () => { // Deezer: trechos que são o próprio nome da música (refrão)
+      const j = await dzJson(`https://api.deezer.com/search?q=${encodeURIComponent(w.slice(0, 8).join(' '))}&limit=8`);
+      answered = true;
+      (j.data || []).forEach((t, i) => add(t.title, t.artist?.name, 0, i + 1));
+    })(),
+  ]);
+  if (!answered) throw new Error('net');
+  const top = [...cand.values()].sort((a, b) => b.score - a.score).slice(0, 10);
+  await pool(top, 4, async c => { // confere o trecho contra a letra de verdade
+    if (!c.id) return;
+    try { const j = fromJson(await getText(`https://music.163.com/api/song/lyric?id=${c.id}&lv=1`)); c.cover = lyCover(text, String(j.lrc?.lyric || '').replace(/\[[^\]]*\]/g, ' ')); } catch {}
+  });
+  const rank = c => c.cover * 10 + c.score - (REC_COVERS.test(c.title + ' ' + c.artist) ? 3 : 0);
+  return top.sort((a, b) => rank(b) - rank(a)).slice(0, 5).map(c => ({ title: c.title, artist: c.artist, sure: c.cover >= .5 && w.length >= 4 }));
+}
+async function auddFind(blob) {
+  const fd = new FormData(); fd.append('api_token', auddKey); fd.append('file', blob, 'clip.wav');
+  const j = await (await rawFetch('https://api.audd.io/', { method: 'POST', body: fd, signal: AbortSignal.timeout(30000) })).json();
+  if (j.status !== 'success') throw new Error('audd ' + (j.error?.error_code || ''));
+  const r = j.result;
+  return r?.title ? { title: String(r.title).slice(0, 200), artist: String(r.artist || '').slice(0, 200), sure: true } : null;
+}
+const recCanHear = () => remoteHear() || (typeof WebAssembly === 'object' && !!window.crypto?.subtle && canFetch() && (asrHave() || (navigator.onLine && navigator.connection?.type !== 'cellular')));
+const recList = () => { try { const r = JSON.parse(localStorage.getItem('ghm-recog') || '[]'); return Array.isArray(r) ? r.filter(x => x && x.title) : []; } catch { return []; } };
+let recBusy = false, recStopper = null, recUnseen = false, recSeq = 0;
+const recSay = (k, ...a) => { $('recmsg').textContent = k ? T(k, ...a) : ''; };
+function recState(on) {
+  recBusy = on;
+  $('recorb').classList.toggle('on', on); $('recorb').disabled = on; $('recalt').disabled = on; $('recstop').hidden = !on;
+}
+// a música achada vira uma que dá para tocar (Deezer; se não, iTunes)
+async function recTrack(r) {
+  const dz = canFetch() ? await dzFind(firstArtist(r.artist), r.title).catch(() => null) : null;
+  if (dz) return dz;
+  const list = await itunes(`https://itunes.apple.com/search?term=${encodeURIComponent(r.artist + ' ' + r.title)}&media=music&entity=song&limit=5&country=${itCountry()}`).catch(() => []);
+  return list.find(t => titleFits(t.title, r.title) && artistLike(t.artist, r.artist)) || null;
+}
+async function recShow(box, list, label) {
+  const seq = box._seq = (box._seq || 0) + 1;
+  const rows = list.map(r => {
+    const d = el('div', 'recrow');
+    d.append(el('b', null, r.title), el('small', null, r.artist));
+    return d;
+  });
+  box.replaceChildren(...rows);
+  await pool(list.map((r, i) => [r, i]), 3, async ([r, i]) => {
+    const t = await recTrack(r);
+    if (box._seq !== seq) return;
+    const tag = label ? ' · ' + T(r.sure ? 'recSure' : 'recMaybe') : '';
+    if (t) {
+      const row = qpRow(t, () => { $('recdlg').close(); playFrom([t], 0); });
+      row.querySelector('small').textContent = t.artist + tag;
+      rows[i].replaceWith(row); rows[i] = row;
+    } else { // não está nas lojas: abre a busca com o nome
+      const b = el('button', 'btn', T('recFind'));
+      b.onclick = () => { $('recdlg').close(); lastQ = `${r.artist} ${r.title}`; show('search'); };
+      rows[i].classList.add('off'); rows[i].append(b);
+      rows[i].querySelector('small').textContent = r.artist + tag;
+    }
+  });
+}
+function recHistPaint() {
+  const list = recList().slice(0, 8);
+  $('rechistbox').hidden = !list.length;
+  if (list.length) recShow($('rechist'), list);
+}
+async function recRun(blob, seq) { // do trecho gravado até o resultado
+  const stale = () => seq !== recSeq;
+  recState(true); recSay('recThinking'); $('recheard').textContent = ''; $('recres').replaceChildren();
+  let list = [], why = 'recNone';
+  try {
+    if (!navigator.onLine) why = 'recNet';
+    else {
+      if (auddKey) {
+        try { const r = await auddFind(blob); if (r) list = [r]; }
+        catch (e) { console.warn('audd', e); if (/audd 90\d/.test(e.message)) toast(T('recKeyBad')); }
+      }
+      if (!list.length) {
+        if (!recCanHear()) why = 'recNeedWifi';
+        else {
+          const heard = (await aiHear(blob, 'clip.wav', {})).map(l => l.text).join(' ').trim();
+          if (stale()) return;
+          if (heard) $('recheard').textContent = T('recHeard', heard.slice(0, 140));
+          if (lyTokens(heard).length < 3) why = 'recNoVoice';
+          else list = await lyricFind(heard);
+        }
+      }
+    }
+  } catch (e) { console.warn('reconhecer', e); if (e?.auth) toast(T('djKeyErr', aiName())); why = e.message === 'net' ? 'recNet' : 'recNone'; }
+  if (stale()) return;
+  recState(false);
+  recSay(list.length ? '' : why);
+  if (list.length) {
+    recShow($('recres'), list, true);
+    const best = list[0];
+    if (best.sure) {
+      localStorage.setItem('ghm-found', (+localStorage.getItem('ghm-found') || 0) + 1);
+      localStorage.setItem('ghm-recog', JSON.stringify([{ title: best.title, artist: best.artist, at: Date.now() }, ...recList().filter(x => x.title !== best.title || x.artist !== best.artist)].slice(0, 30)));
+      recHistPaint(); badgeCheck();
+    }
+  }
+  const head = list.length ? `${list[0].title} · ${list[0].artist}` : T(why);
+  GHN?.recResult?.({ title: list.length ? head : T('recTitle'), text: list.length ? T(list[0].sure ? 'recSure' : 'recMaybe') : head }).catch(() => {});
+  recUnseen = document.hidden;
+}
+// PC (e navegador): espera o som começar e grava 12 s
+async function recCapture(source, signal) {
+  const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+  const stream = source === 'mic' ? await navigator.mediaDevices.getUserMedia({ audio: raw })
+    : await navigator.mediaDevices.getDisplayMedia({ video: true, audio: raw });
+  stream.getVideoTracks().forEach(t => t.stop());
+  const ctx = new AudioContext();
+  try {
+    if (!stream.getAudioTracks().length) throw new Error('sem som');
+    const an = ctx.createAnalyser(), data = new Float32Array(an.fftSize = 2048);
+    ctx.createMediaStreamSource(stream).connect(an);
+    const tick = () => new Promise(r => setTimeout(r, 100)), loud = () => { an.getFloatTimeDomainData(data); return data.some(v => Math.abs(v) > (source === 'mic' ? .02 : .004)); };
+    recSay('recWait');
+    for (let i = 0; !loud(); i++) { if (signal.aborted) return null; if (i > 250) return 'silent'; await tick(); }
+    const rec = new MediaRecorder(new MediaStream(stream.getAudioTracks())), parts = [];
+    rec.ondataavailable = e => parts.push(e.data);
+    const done = new Promise(r => rec.onstop = r);
+    rec.start(500);
+    for (let s = 12; s > 0 && !signal.aborted; s--) { recSay('recHearing', s); for (let i = 0; i < 10 && !signal.aborted; i++) await tick(); }
+    rec.stop(); await done;
+    return signal.aborted ? null : new Blob(parts, { type: rec.mimeType });
+  } finally { stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); }
+}
+async function recListen(source) {
+  if (recBusy) return;
+  if (!navigator.onLine) return recSay('recNet');
+  const seq = ++recSeq;
+  if (idx >= 0 && !isPaused()) toggle(); // a nossa música não pode entrar no trecho
+  recState(true); $('recheard').textContent = ''; $('recres').replaceChildren();
+  if (GHN?.recStart) { // celular: o Android grava e avisa quando terminar
+    recSay(source === 'phone' ? 'recOtherWait' : 'recListening');
+    recStopper = () => GHN.recCancel().catch(() => {});
+    try { await GHN.recStart({ source }); } catch { if (seq === recSeq) { recState(false); recSay('recErr'); } }
+    return;
+  }
+  const abort = new AbortController();
+  recStopper = () => abort.abort();
+  try {
+    const got = await recCapture(source, abort.signal);
+    if (seq !== recSeq || !got) return;
+    if (got === 'silent') { recState(false); return recSay(source === 'mic' ? 'recSilentMic' : 'recSilent'); }
+    await recRun(new Blob([await toWav(got)], { type: 'audio/wav' }), seq);
+  } catch (e) { console.warn('ouvir', e); if (seq === recSeq) { recState(false); recSay('recErr'); } }
+}
+function recCancel() {
+  recSeq++; recStopper?.(); recStopper = null;
+  recState(false); recSay(GHN?.recStart ? 'recIdlePhone' : 'recIdlePc');
+}
+function openRec() {
+  recUnseen = false;
+  if (!recBusy && !$('recres').childElementCount && !$('recmsg').textContent) recSay(GHN?.recStart ? 'recIdlePhone' : 'recIdlePc');
+  $('recalt').textContent = T(GHN?.recStart ? 'recOtherApp' : 'recGoMic');
+  $('recorb').setAttribute('aria-label', T(GHN?.recStart ? 'recGoMic' : 'recGoPc'));
+  $('recshort').hidden = !GHN?.tileAdd;
+  $('reckey').value = ''; $('reckey').placeholder = auddKey ? maskKey(auddKey) : T('recKeyPh');
+  recHistPaint();
+  if (!$('recdlg').open) $('recdlg').showModal();
+}
+function recButton() { const b = el('button', 'btn'); b.innerHTML = ic('listen'); b.append(T('recOpen')); b.onclick = openRec; return b; }
+$('recorb').onclick = () => recListen(GHN?.recStart ? 'mic' : 'system');
+$('recalt').onclick = () => recListen(GHN?.recStart ? 'phone' : 'mic');
+$('recstop').onclick = recCancel;
+$('recdlg').addEventListener('close', () => { if (recBusy && !window.Capacitor) recCancel(); }); // no celular a pessoa sai para o outro app: continua
+$('recly').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('recq').value.trim();
+  if (!q) return;
+  if (recBusy) recCancel();
+  const seq = ++recSeq;
+  $('recheard').textContent = ''; $('recres').replaceChildren(); recSay('recThinking'); $('recq').blur();
+  try {
+    const list = await lyricFind(q);
+    if (seq !== recSeq) return;
+    recSay(list.length ? '' : 'recNone');
+    if (list.length) { await recShow($('recres'), list, true); $('recres').scrollIntoView({ block: 'nearest', behavior: set.anim === 'off' ? 'auto' : 'smooth' }); }
+  } catch { if (seq === recSeq) recSay('recNet'); }
+};
+$('reckey').onchange = () => {
+  const v = $('reckey').value.trim();
+  if (v && !/^[A-Za-z0-9_-]{16,100}$/.test(v)) return toast(T('djKeyBad'));
+  auddKey = v; keySave('auddkey', v); $('reckey').value = ''; $('reckey').placeholder = v ? maskKey(v) : T('recKeyPh'); toast(T(v ? 'recKeySaved' : 'recKeyOff'));
+};
+$('rectile').onclick = async () => { const r = await GHN.tileAdd().catch(() => null); if (!r?.ok) toast(T('recShortHint')); };
+$('recwidget').onclick = async () => { const r = await GHN.recWidgetPin().catch(() => null); if (!r?.ok) toast(T('recNoWidget')); };
+setTimeout(() => { // depois que a página terminou de montar (usa o lado nativo, declarado mais abaixo)
+  if (!GHN?.recTake) return;
+  let taking = false;
+  const take = async () => {
+    if (taking) return;
+    taking = true;
+    try {
+      const r = await GHN.recTake();
+      if (r.has) {
+        const seq = ++recSeq;
+        if (r.silent) { recState(false); recSay(r.source === 'mic' ? 'recSilentMic' : 'recSilent'); if (!document.hidden) openRec(); else recUnseen = true; }
+        else {
+          if (!document.hidden) openRec(); else recUnseen = true;
+          await recRun(new Blob([fromB64(r.data)], { type: 'audio/wav' }), seq);
+        }
+      } else if (recBusy && !r.running && recStopper && $('recmsg').textContent !== T('recThinking')) { recState(false); recSay('recIdlePhone'); } // cancelado pelo aviso
+    } catch (e) { console.warn('reconhecer', e); }
+    taking = false;
+  };
+  const back = async () => {
+    if (document.hidden) return;
+    await take();
+    const o = await GHN.recOpened().catch(() => null);
+    if (o?.open || recUnseen) openRec();
+  };
+  nativeOn(GHN, 'recDone', take).catch(() => {});
+  nativeOn(GHN, 'recError', () => { recState(false); recSay('recErr'); }).catch(() => {});
+  document.addEventListener('visibilitychange', back);
+  back();
+}, 1500);
+
 // ---------- Letra ao vivo por IA (PC: músicas que tocam pelo YouTube) ----------
 // O YouTube não entrega o áudio ao app; no PC o app já ouve o som que sai do computador (como na sincronia da letra).
 // Enquanto a música toca, grava trechos de 20 s, manda à IA que ouve áudio (veja STT) e a letra vai aparecendo no tempo certo.
@@ -3918,6 +4462,7 @@ function closeNp(fromHistory) {
 }
 // Botão Voltar do Android (MainActivity pergunta): fecha a camada de cima; sem nada aberto, volta para a tela anterior
 window.ghmBack = () => {
+  if (restShown) { restOff(); return true; }
   const d = document.querySelector('dialog[open]'); if (d) { d.close(); return true; }
   if (!$('qp').hidden) { qpOpen(false); return true; }
   if (!$('trmenu').hidden) { trMenu(false); return true; }
@@ -4006,6 +4551,39 @@ if (GHN?.watchAudio) {
   setTimeout(watch, 2000); document.addEventListener('visibilitychange', watch);
 }
 
+// ---------- Nunca mais tocar ----------
+// set.blk: [{ k: 't' (música) | 'a' (artista), key, name }]. O bloqueado sai da sequência (próxima, anterior, aleatório,
+// "tocar tudo", DJ, despertador). Tocar com o dedo numa música bloqueada continua valendo: foi a pessoa que escolheu.
+const blkNorm = s => norm(s) || (s || '').toLowerCase().trim(); // outras escritas somem no norm
+function blkSong(t) { return (simTitle(t.title) || blkNorm(t.title)) + '|' + blkNorm(firstArtist(t.artist)); }
+function blkArtists(t) { return String(t.artist || '').split(/,|&| feat\.? | ft\.? | x /i).map(blkNorm).filter(Boolean); }
+function isBlocked(t, list = set.blk) {
+  if (!t || !list?.length) return false;
+  const song = blkSong(t), arts = blkArtists(t);
+  return list.some(b => b.k === 'a' ? arts.includes(b.key) : b.key === song);
+}
+// primeira posição tocável a partir de "from", andando para a frente (1) ou para trás (-1); -1 = nada pode tocar
+function openIdx(q, from, dir, list) { for (let n = 0; n < q.length; n++) { const i = ((from + n * dir) % q.length + q.length) % q.length; if (!isBlocked(q[i], list)) return i; } return -1; }
+const backIdx = () => { const i = openIdx(queue, idx - 1, -1); return i < 0 ? idx : i; };
+function playAll(list, shuffled) {
+  const open = list.filter(t => !isBlocked(t));
+  if (!open.length) { if (list.length) toast(T('blkAll')); return; }
+  setShuffle(shuffled); playFrom(open, shuffled ? Math.floor(Math.random() * open.length) : 0);
+}
+{
+  const bl = [{ k: 'a', key: blkNorm('Zé Ruim') }, { k: 't', key: blkSong({ title: 'Chata (Remastered)', artist: 'Ana' }) }];
+  const q = [{ title: 'Boa', artist: 'Ana' }, { title: 'Chata', artist: 'Ana' }, { title: 'Outra', artist: 'Bia, Zé Ruim' }, { title: 'Fim', artist: 'Bia' }];
+  console.assert(!isBlocked(q[0], bl) && isBlocked(q[1], bl) && isBlocked(q[2], bl) && openIdx(q, 1, 1, bl) === 3 && openIdx(q, -1, -1, bl) === 3 && openIdx([q[1]], 0, 1, bl) === -1 && !isBlocked({ title: 'Άλλο', artist: 'Άλλος' }, bl), 'nunca mais tocar');
+}
+function blkPaint() { $('list').querySelectorAll(':scope > .card:not(.plcard), :scope > .row').forEach((c, i) => c.classList.toggle('blk', isBlocked(shown[i]))); }
+function blkToggle(k, key, name) {
+  const has = set.blk.some(b => b.k === k && b.key === key);
+  set.blk = has ? set.blk.filter(b => !(b.k === k && b.key === key)) : [...set.blk, { k, key, name }]; // lista nova: a sincronização percebe
+  saveSet(); blkPaint(); qpPaint();
+  toast(T(has ? 'blkUndone' : 'blkDone', name));
+  if (!has && idx >= 0 && !isPaused() && isBlocked(queue[idx])) next(); // era a que está tocando
+}
+
 // ---------- Timer para dormir ----------
 // 0 = desligado; número = hora de parar; 'end' = no fim da música. Confere pelo relógio: em segundo plano os timers atrasam.
 var sleepAt = 0, sleptSeq = 0;
@@ -4039,11 +4617,174 @@ function slMenu(open) {
   m.hidden = !open; b.setAttribute('aria-expanded', open);
   if (!open) return;
   const item = (label, v, on) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', on); x.onclick = () => { slMenu(false); sleepSet(v); }; return x; };
-  m.replaceChildren(el('small', null, T('sleepT')), item(T('sleepOff'), 0, !sleepAt), ...[15, 30, 60].map(n => item(T('sleepMin', n), n, false)), item(T('sleepEnd'), 'end', sleepAt === 'end'));
+  const rs = el('button', 'rsitem', T('restNow')); rs.setAttribute('role', 'menuitem'); rs.onclick = e => { e.stopPropagation(); slMenu(false); restOn(); };
+  const al = el('button', null, T('alMenu')); al.setAttribute('role', 'menuitem'); al.onclick = e => { e.stopPropagation(); slMenu(false); openAlarm(); };
+  m.replaceChildren(el('small', null, T('sleepT')), item(T('sleepOff'), 0, !sleepAt), ...[15, 30, 60].map(n => item(T('sleepMin', n), n, false)), item(T('sleepEnd'), 'end', sleepAt === 'end'), rs, al);
   menuPlace(m, b);
 }
 $('slbtn').onclick = e => { e.stopPropagation(); slMenu(); };
 sleepPaint();
+
+// ---------- Despertador com música ----------
+// Guardado só neste aparelho. No celular quem acorda é o Android (AlarmReceiver); no PC, o relógio do app aberto.
+const alarmCfg = () => { try { const a = JSON.parse(localStorage.getItem('ghm-alarm') || 'null'); return a && /^\d\d:\d\d$/.test(a.h) ? a : { on: false, h: '07:00', src: 'favs', daily: true, at: 0 }; } catch { return { on: false, h: '07:00', src: 'favs', daily: true, at: 0 }; } };
+function nextAlarm(h, now = new Date()) {
+  const [hh, mm] = h.split(':').map(Number), d = new Date(now);
+  d.setHours(hh, mm, 0, 0);
+  if (d <= now) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+console.assert(nextAlarm('07:00', new Date(2026, 0, 1, 6, 59)) === new Date(2026, 0, 1, 7).getTime() && nextAlarm('07:00', new Date(2026, 0, 1, 7)) === new Date(2026, 0, 2, 7).getTime(), 'nextAlarm');
+// depois de tocar (a soneca também): o diário volta no horário marcado, o de uma vez só desliga
+function afterRing(a, now = new Date()) { const { snooze, ...b } = a; if (b.daily) b.at = nextAlarm(b.h, now); else b.on = false; return b; }
+{
+  const z = { on: true, h: '07:00', daily: false, at: 1, snooze: true }, now = new Date(2026, 0, 1, 7, 11);
+  console.assert(!afterRing(z, now).on && !afterRing(z, now).snooze && afterRing({ ...z, daily: true }, now).at === new Date(2026, 0, 2, 7).getTime(), 'afterRing');
+}
+const alarmWhen = at => T(new Date(at).toDateString() === new Date().toDateString() ? 'alToday' : 'alTomorrow', new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }));
+const alarmSources = () => [{ id: 'favs', name: T('navFavs'), tracks: favs }, ...playlists.filter(p => p.tracks.length)];
+const alarmSave = a => localStorage.setItem('ghm-alarm', JSON.stringify(a));
+async function alarmArm(a) { // false = sem permissão para avisar
+  alarmSave(a);
+  if (!GHN?.alarmSet) return true;
+  if (!a.on) { await GHN.alarmCancel(); return true; }
+  const r = await GHN.alarmSet({ at: a.at, daily: a.daily, next: a.snooze && a.daily ? nextAlarm(a.h) : 0, title: T('alWake'), text: T('alWakeB'), stop: T('alStop') });
+  return !!r?.ok;
+}
+function alarmPaint() {
+  const a = alarmCfg(), list = alarmSources(), empty = !list.some(x => x.tracks.length);
+  $('altime').value = a.h;
+  $('alsrc').replaceChildren(...list.map(x => { const o = el('option', null, `${x.name} · ${nMus(x.tracks.length)}`); o.value = x.id; return o; }));
+  $('alsrc').value = (list.find(x => x.id === a.src && x.tracks.length) || list.find(x => x.tracks.length) || list[0]).id;
+  $('aldaily').setAttribute('aria-checked', a.daily);
+  $('alstatus').textContent = empty ? T('alEmpty') : a.on ? T('alNext', alarmWhen(a.at)) : T('alNone');
+  $('alhint').textContent = T(GHN?.alarmSet ? 'alHintPhone' : 'alHintPc');
+  $('aloff').hidden = !a.on;
+}
+function openAlarm() { alarmPaint(); $('alarmdlg').showModal(); }
+$('aldaily').onclick = e => e.currentTarget.setAttribute('aria-checked', e.currentTarget.getAttribute('aria-checked') !== 'true');
+$('alsave').onclick = async () => {
+  const h = $('altime').value;
+  if (!h) return $('altime').focus();
+  const a = { on: true, h, src: $('alsrc').value, daily: $('aldaily').getAttribute('aria-checked') === 'true', at: nextAlarm(h) };
+  if (!await alarmArm(a).catch(() => false)) { await alarmArm({ ...a, on: false }).catch(() => {}); alarmPaint(); $('alstatus').textContent = T('alNoNotif'); return; }
+  alarmPaint(); toast(T('alNext', alarmWhen(a.at)));
+};
+$('aloff').onclick = async () => { await alarmArm({ ...alarmCfg(), on: false }).catch(() => {}); alarmPaint(); };
+
+let ringT = 0, ringRamp = 0, ringing = false;
+const rampStop = () => { clearInterval(ringRamp); ringRamp = 0; };
+function alarmRing() {
+  if (ringing) return;
+  ringing = true;
+  const a = afterRing(alarmCfg());
+  alarmSave(a);
+  if (GHN?.alarmSet && a.on) alarmArm(a).catch(() => {});
+  restOff(); sleepAt = 0; sleepPaint(); document.querySelectorAll('dialog[open]').forEach(d => d.close()); closeNotes();
+  const src = alarmSources().find(x => x.id === a.src), ok = l => (l || []).filter(t => !isBlocked(t));
+  const list = ok(src?.tracks).length ? ok(src.tracks) : ok(favs).length ? ok(favs) : ok(recent);
+  const target = Math.max(.5, savedVol()); // volume baixo demais não acorda ninguém
+  if (list.length) {
+    dropHold(); setShuffle(true);
+    queue = list.slice(); qFrom = src?.name || ''; qStop = false;
+    setLevel(target * .08);
+    start(Math.floor(Math.random() * queue.length), false);
+    const t0 = Date.now();
+    rampStop();
+    let quiet = false;
+    ringRamp = setInterval(() => {
+      const k = Math.min(1, (Date.now() - t0) / 60000); // um minuto subindo
+      setLevel(target * (.08 + .92 * k));
+      if (!quiet && !isPaused() && curTime() > 1) { quiet = true; GHN?.alarmQuiet?.(); } // a música está tocando: cala o toque do aparelho
+      if (k === 1 && quiet) rampStop();
+    }, 500);
+  }
+  const paint = () => {
+    $('ringclock').textContent = new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+    $('ringsong').textContent = queue[idx] ? `${queue[idx].title} · ${queue[idx].artist}` : '';
+  };
+  paint(); ringT = setInterval(paint, 1000);
+  $('ringdlg').showModal();
+}
+function alarmDone(hush) { // hush: parou ou soneca, o volume volta ao de sempre
+  if (!ringing) return;
+  ringing = false; clearInterval(ringT); rampStop();
+  GHN?.alarmStop?.();
+  if (idx >= 0) setLevel(hush ? savedVol() : Math.max(.5, savedVol()));
+}
+// os botões encerram na hora: o evento 'close' só sai no próximo quadro (e cobre o Esc/voltar)
+$('ringdlg').addEventListener('close', () => alarmDone());
+$('ringkeep').onclick = () => { alarmDone(); $('ringdlg').close(); };
+$('ringstop').onclick = () => { wantPlay = false; if (idx >= 0) pausePlayer(); alarmDone(true); $('ringdlg').close(); };
+$('ringsnooze').onclick = async () => {
+  wantPlay = false; if (idx >= 0) pausePlayer(); alarmDone(true); $('ringdlg').close();
+  const a = alarmCfg(), s = { ...a, on: true, snooze: true, at: Date.now() + 600000 };
+  await alarmArm(s).catch(() => {});
+  toast(T('alSnoozed'));
+};
+setTimeout(() => { // depois que a página terminou de montar (usa o lado nativo, declarado mais abaixo)
+  if (GHN?.alarmSet) {
+    const take = () => GHN.alarmTake().then(r => r?.pending && alarmRing()).catch(() => {});
+    nativeOn(GHN, 'alarm', take).then(take).catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) take(); });
+  } else setInterval(() => {
+    const a = alarmCfg();
+    if (!a.on || Date.now() < a.at) return;
+    if (Date.now() - a.at < 600000) alarmRing(); // mais de 10 min depois (PC suspenso): não toca fora de hora
+    else { if (a.daily) a.at = nextAlarm(a.h); else a.on = false; delete a.snooze; alarmSave(a); }
+  }, 2000);
+}, 1200);
+
+// ---------- Modo descanso ----------
+// Música tocando e ninguém mexendo: capa grande, relógio e letra. Qualquer toque, tecla ou movimento do mouse volta.
+var restShown = false, restSeen = Date.now(), restLock = null, restTimer = 0, restAt = null;
+const lyAt = (lines, s) => { let i = -1; while (i + 1 < lines.length && lines[i + 1].t <= s) i++; return i; };
+console.assert(lyAt([{ t: 1 }, { t: 5 }], 0) === -1 && lyAt([{ t: 1 }, { t: 5 }], 3) === 0 && lyAt([{ t: 1 }, { t: 5 }], 9) === 1, 'lyAt');
+function restPaint() {
+  const t = queue[idx]; if (!t) return restOff();
+  const now = new Date();
+  $('rsclock').textContent = now.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  $('rsdate').textContent = now.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const cv = coverOf(t) || letterArt(t);
+  if ($('rscover').getAttribute('src') !== cv) { $('rscover').src = cv; $('rsbg').src = cv; }
+  $('rstitle').textContent = t.title; $('rsartist').textContent = t.artist;
+  let cur = '', nxt = '';
+  if (set.lyrics && lyFor === t.id && ly?.synced?.length && lyCanSync()) {
+    const lines = ly.synced.filter(l => l.text), i = lyAt(lines, curTime() + lyOff);
+    cur = lines[i]?.text || ''; nxt = lines[i + 1]?.text || '';
+  }
+  if ($('rsline').textContent !== cur) { $('rsline').textContent = cur; $('rsline').classList.remove('in'); void $('rsline').offsetWidth; $('rsline').classList.add('in'); }
+  $('rsnext').textContent = nxt;
+  $('rest').style.setProperty('--drift', ((now.getMinutes() % 5) - 2) * 4 + 'px'); // tela parada marca: o conteúdo muda de lugar de tempos em tempos
+}
+function restOn() {
+  if (restShown || idx < 0) return;
+  restShown = true; restAt = null; closeNotes(); $('djp').hidden = true;
+  const r = $('rest'); r.hidden = false; restPaint(); void r.offsetWidth; r.classList.add('show');
+  restTimer = setInterval(restPaint, 300);
+  navigator.wakeLock?.request('screen').then(l => { if (restShown) restLock = l; else l.release(); }).catch(() => {});
+}
+function restOff() {
+  restSeen = Date.now();
+  if (!restShown) return;
+  restShown = false; clearInterval(restTimer); restLock?.release().catch(() => {}); restLock = null;
+  const r = $('rest'); r.classList.remove('show'); setTimeout(() => { if (!restShown) r.hidden = true; }, 360);
+}
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, e => {
+  if (!restShown) { restSeen = Date.now(); return; }
+  if (e.type === 'keydown') { e.preventDefault(); e.stopPropagation(); restOff(); } // a tecla só acorda; não pausa nem pula
+}, { capture: true, passive: false });
+$('rest').onclick = restOff; // o clique no próprio descanso não chega ao que está embaixo
+addEventListener('mousemove', e => {
+  if (!restShown) { restSeen = Date.now(); return; }
+  restAt ||= { x: e.screenX, y: e.screenY };
+  if (Math.hypot(e.screenX - restAt.x, e.screenY - restAt.y) > 12) restOff(); // esbarrão de nada não conta
+}, { passive: true });
+setInterval(() => {
+  if (restShown) { if (isPaused() && !switching && !wantPlay) restOff(); return; }
+  if (!set.rest || idx < 0 || document.hidden || isPaused() || document.querySelector('dialog[open]') || !$('rw').hidden || document.documentElement.classList.contains('typing')) { restSeen = Math.max(restSeen, isPaused() || document.hidden ? Date.now() : restSeen); return; }
+  if (Date.now() - restSeen > set.rest * 1000) restOn();
+}, 1000);
 
 // ---------- Gestos no player ----------
 // Deslizar para os lados troca de música, para cima abre a tela cheia; dois toques na capa favoritam.
@@ -4072,7 +4813,7 @@ function swipeable(elm, up) {
   elm.addEventListener('click', e => { if (elm._swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 // no gesto, "voltar" troca de música mesmo (o botão ⏮ volta ao começo se já passou de 3 s)
-const act2 = c => (follow && remoteCtl(c)) || (c === 'back' ? start(idx - 1) : next());
+const act2 = c => (follow && remoteCtl(c)) || (c === 'back' ? start(backIdx()) : next());
 swipeable(document.querySelector('footer'), tryOpenNp);
 swipeable(document.querySelector('.nphead'));
 function coverFav(x, y) {
@@ -4173,7 +4914,8 @@ async function aiJSON(system, user, schema, maxTokens = 4000, opt = {}) {
 // PC: proteção do Windows (DPAPI) no main.js. Celular: Android Keystore. Só no navegador (sem app) fica no armazenamento da página.
 const SEC = window.ghm?.secretGet ? { get: n => window.ghm.secretGet(n), set: (n, v) => window.ghm.secretSet(n, v) }
   : window.Capacitor?.Plugins?.GHNative && window.Capacitor.getPlatform?.() === 'android' ? { get: async n => (await window.Capacitor.Plugins.GHNative.secretGet({ name: n })).value, set: (n, v) => window.Capacitor.Plugins.GHNative.secretSet({ name: n, value: v }) } : null;
-const LS_KEY = { ytkey: 'ghm-ytkey', djkey: 'ghm-djkey', synckey: 'ghm-synckey' };
+const LS_KEY = { ytkey: 'ghm-ytkey', djkey: 'ghm-djkey', synckey: 'ghm-synckey', auddkey: 'ghm-auddkey' };
+let auddKey = localStorage.getItem('ghm-auddkey') || '';
 const maskKey = k => k ? k.slice(0, 4) + '…' + '•'.repeat(8) : '';
 async function keySave(name, v) {
   if (SEC) { try { await SEC.set(name, v); localStorage.removeItem(LS_KEY[name]); return; } catch {} }
@@ -4182,12 +4924,12 @@ async function keySave(name, v) {
 // Abre o cofre: chaves antigas em texto aberto vão para ele (só some do armazenamento depois de guardada lá)
 const keysReady = (async () => {
   if (!SEC) return;
-  for (const n of ['ytkey', 'djkey']) {
+  for (const n of ['ytkey', 'djkey', 'auddkey']) {
     try {
       const old = localStorage.getItem(LS_KEY[n]);
       if (old) { await SEC.set(n, old); localStorage.removeItem(LS_KEY[n]); }
       const v = await SEC.get(n);
-      if (typeof v === 'string' && v) { if (n === 'ytkey') { if (v !== ytKey) setKeyMem(v); } else djKey = v; }
+      if (typeof v === 'string' && v) { if (n === 'ytkey') { if (v !== ytKey) setKeyMem(v); } else if (n === 'djkey') djKey = v; else auddKey = v; }
     } catch {}
   }
 })();
@@ -4263,7 +5005,7 @@ function djProfile() {
   for (const f of favs) add(f.artist, 3);
   for (const [a, x] of Object.entries(taste)) add(a, x.w * Math.max(.2, 1 - (now - x.at) / 5184e6)); // pesquisas e páginas de artista
   for (const p of playlists) for (const t of p.tracks.slice(0, 400)) add(t.artist, .25);
-  const ranked = [...sc].sort((a, b) => b[1] - a[1]);
+  const ranked = [...sc].filter(([a]) => !isBlocked({ title: '', artist: a })).sort((a, b) => b[1] - a[1]);
   return { top: ranked.filter(([, s]) => s > 0).map(([a]) => a), skipped: ranked.filter(([, s]) => s < -1).map(([a]) => a).reverse(), hours, n: hist.length };
 }
 const shuffleArr = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -4334,13 +5076,14 @@ async function djClaude(kind, ask) {
 }
 async function djBuild(kind, ask, seeds) {
   let note = '';
+  const allowed = r => ({ ...r, tracks: r.tracks.filter(t => !isBlocked(t)) });
   if (djKey && canFetch()) {
-    try { const r = await djClaude(kind, ask); if (r.tracks.length >= 3) return r; }
+    try { const r = allowed(await djClaude(kind, ask)); if (r.tracks.length >= 3) return r; }
     catch (e) { if (e?.auth) note = T('djKeyErr', aiName()); }
   }
   const r = await djLocal(['discover', 'favs'].includes(kind) ? kind : 'mix', seeds);
   if (note) r.say = note;
-  return r;
+  return allowed(r);
 }
 function djTalk(text) {
   if (!text) return;
@@ -4587,11 +5330,52 @@ function milestones(newDay) {
   if (newDay) { const s = streak(); if ([3, 7, 14, 30, 100, 365].includes(s)) addNote('streak', [s, new Date().toDateString()]); }
 }
 
+// ---------- Conquistas ----------
+// Calculadas do tempo ouvido que o app já guarda (soma dos aparelhos sincronizados).
+function bestStreak(years) {
+  const days = Object.entries(years).flatMap(([y, v]) => Object.keys(v.d || {}).filter(k => v.d[k] > 0).map(k => Date.UTC(+y, +k.slice(0, 2) - 1, +k.slice(2)) / 864e5)).sort((a, b) => a - b);
+  let best = 0, run = 0, last;
+  for (const d of days) { run = d === last + 1 ? run + 1 : 1; best = Math.max(best, run); last = d; }
+  return best;
+}
+console.assert(bestStreak({ 2025: { d: { '1231': 5 } }, 2026: { d: { '0101': 5, '0102': 5, '0110': 5 } } }) === 3 && bestStreak({}) === 0, 'bestStreak');
+const BADGES = [['bdStreak', 'flame', [3, 7, 30, 100]], ['bdArtists', 'spark', [10, 50, 200]], ['bdHours', 'clock', [1, 10, 100, 500]], ['bdSongs', 'queue', [50, 250, 1000]],
+  ['bdPls', 'folder', [1, 5]], ['bdFound', 'search', [1, 20]], ['bdNight', 'moon', [1, 10]]];
+function badgeValues() {
+  const ys = Object.values(stats.y), keys = f => new Set(ys.flatMap(y => Object.keys(y[f] || {}))).size;
+  return { bdStreak: bestStreak(stats.y), bdArtists: keys('a'), bdHours: Math.floor(stats.total / 3600), bdSongs: keys('k'),
+    bdPls: playlists.filter(p => !p.localPl && !p.spotify && !p.soundcloud).length, bdFound: +localStorage.getItem('ghm-found') || 0,
+    bdNight: Math.floor(ys.reduce((n, y) => n + (y.h || []).slice(0, 5).reduce((a, b) => a + (+b || 0), 0), 0) / 3600) };
+}
+const badgeList = (v = badgeValues()) => BADGES.flatMap(([k, icon, steps]) => steps.map(n => ({ id: k + ':' + n, k, icon, n, got: v[k] >= n, p: Math.min(1, v[k] / n), v: Math.min(v[k], n) })));
+function badgeCheck() {
+  const saved = JSON.parse(localStorage.getItem('ghm-badges') || 'null'), have = new Set(saved || []);
+  const fresh = badgeList().filter(b => b.got && !have.has(b.id));
+  if (!fresh.length) { if (!saved) localStorage.setItem('ghm-badges', '[]'); return; }
+  localStorage.setItem('ghm-badges', JSON.stringify([...have, ...fresh.map(b => b.id)]));
+  if (saved && set.noteMile) for (const b of fresh) addNote('badge', [T(b.k, b.n)]); // na primeira vez não enche o sino
+}
+function openBadges() {
+  badgeCheck();
+  const list = badgeList(), got = list.filter(b => b.got).length;
+  $('bdsum').textContent = T('bdCount', got, list.length);
+  $('bdlist').replaceChildren(...[...list.filter(b => b.got), ...list.filter(b => !b.got)].map((b, i) => {
+    const m = el('div', 'medal' + (b.got ? ' got' : '')); m.style.setProperty('--i', Math.min(i, 20));
+    m.innerHTML = `<span class="mi">${ic(b.got ? b.icon : b.icon)}</span><b></b><span class="mbar"><i></i></span><small></small>`;
+    m.querySelector('b').textContent = T(b.k, b.n);
+    m.querySelector('i').style.width = Math.round(b.p * 100) + '%';
+    m.querySelector('small').textContent = b.got ? '✓' : `${b.v} / ${b.n}`;
+    return m;
+  }));
+  if (!$('badges').open) $('badges').showModal();
+}
+setInterval(badgeCheck, 60000); setTimeout(badgeCheck, 8000);
+
 // ---------- Notificações (sino) ----------
 // Ficam só neste aparelho. Texto vindo de fora (notas de versão do GitHub) entra sempre como texto, nunca como HTML.
 let notes = (() => { try { const a = JSON.parse(localStorage.getItem('ghm-notes') || '[]'); return Array.isArray(a) ? a.filter(n => n && typeof n.k === 'string' && Array.isArray(n.p)) : []; } catch { return []; } })();
 const noteOpen = new Set();
-const NOTE = { upd: ['refresh', 'nUpd', 'nUpdB'], updated: ['check', 'nUpdated', 'nUpdatedB'], rw: ['gift', 'nRw', 'nRwB'], mile: ['clock', 'nMile', 'nMileB'], streak: ['flame', 'nStreak', 'nStreakB'] };
+const NOTE = { upd: ['refresh', 'nUpd', 'nUpdB'], updated: ['check', 'nUpdated', 'nUpdatedB'], rw: ['gift', 'nRw', 'nRwB'], mile: ['clock', 'nMile', 'nMileB'], streak: ['flame', 'nStreak', 'nStreakB'], badge: ['trophy', 'nBadge', 'nBadgeB'] };
 const saveNotes = () => { notes = notes.slice(0, 60); localStorage.setItem('ghm-notes', JSON.stringify(notes)); paintBell(); };
 function addNote(k, p = [], body = '') {
   const id = k + ':' + p.join('|');
@@ -4621,6 +5405,7 @@ function renderNotes() {
       if (n.k === 'upd') { closeNotes(); checkUpdate(true); }
       else if (n.k === 'rw') { closeNotes(); openRw(+n.p[0]); }
       else if (n.k === 'mile' || n.k === 'streak') { closeNotes(); show('home'); }
+      else if (n.k === 'badge') { closeNotes(); openBadges(); }
       else noteOpen.has(n.id) ? noteOpen.delete(n.id) : noteOpen.add(n.id);
       saveNotes();
     };
@@ -4723,7 +5508,7 @@ async function artistRadio(name) {
   djBusy = true; toast(T('hRadio', name));
   const r = await djLocal('mix', [name]).catch(() => null);
   djBusy = false;
-  if (r?.tracks.length) playFrom(r.tracks, 0); else toast(T('djErr'));
+  if (r?.tracks.length) playAll(r.tracks, false); else toast(T('djErr'));
 }
 // ---------- Artistas e álbuns (catálogo público do iTunes/Apple Music; funciona no PC, no celular e no navegador) ----------
 // Artista: as mais tocadas no topo (como uma playlist) e, embaixo, os álbuns e singles. Álbum: igual a uma playlist.
@@ -4784,8 +5569,8 @@ function pageHead(cover, round, kicker, title, meta, tracks, extra = []) {
   fillArt(h.querySelector('.art'), { title, cover });
   h.querySelector('.kicker').textContent = kicker; h.querySelector('h1').textContent = title; h.querySelector('.meta').append(...meta);
   h.querySelector('.back').onclick = () => backTo('search');
-  h.querySelector('.bigplay').onclick = () => { if (tracks.length) { setShuffle(false); playFrom(tracks, 0); } };
-  h.querySelector('[data-a=shuffle]').onclick = () => { if (tracks.length) { setShuffle(true); playFrom(tracks, Math.floor(Math.random() * tracks.length)); } };
+  h.querySelector('.bigplay').onclick = () => playAll(tracks, false);
+  h.querySelector('[data-a=shuffle]').onclick = () => playAll(tracks, true);
   h.querySelector('.plbtns').append(...extra);
   return h;
 }
@@ -4994,11 +5779,13 @@ function showHome() {
   const seq = ++homeSeq, title = $('title');
   title.replaceChildren(T('djG' + period(new Date().getHours())), el('em', null, '.'));
   if (set.dj) { const m = el('button', 'btn hot'); m.innerHTML = ic('spark'); m.append(T('djMix')); m.onclick = () => djSet('mix'); $('bar').append(m); }
+  $('bar').append(recButton());
   const wrap = el('div', 'home');
   const c = el('section', 'hcount'), big = el('div', 'hbig'), sub = el('div', 'hsub'); big.id = 'hbig'; sub.id = 'hsub';
   c.append(el('span', 'kicker', T('hTime')), big, sub);
   const newbie = !djProfile().top.length;
   if (newbie) wrap.append(tasteCard()); // usuário novo: primeiro descobrir o gosto, nada de sugerir artista pronto
+  { const list = badgeList(), b = el('button', 'btn bdbtn'); b.innerHTML = ic('trophy'); b.append(`${T('bdTitle')} · ${list.filter(x => x.got).length}/${list.length}`); b.onclick = openBadges; c.append(b); }
   wrap.append(c, rwBanner());
   if (set.hRecent) { const r = recentTracks(); if (r.length) wrap.append(hSection('hRecent', null, scroller(r))); }
   if (set.hArtists) {
@@ -5333,10 +6120,22 @@ function renderSettings() {
   const vol = el('input'); vol.type = 'range'; vol.id = 'svol'; vol.min = 0; vol.max = 1; vol.step = .01; vol.value = audio.volume; paintRange(vol); vol.setAttribute('aria-label', T('sVolume')); vol.oninput = () => setVol(+vol.value);
   row('sVolume', vol);
   row('sVideo', sw(!$('ytbox').classList.contains('off'), on => setVid(on)));
+  { const b = el('button', 'btn'); b.innerHTML = ic('alarm'); b.append(T('alOpen')); b.onclick = () => { $('settings').close(); openAlarm(); };
+    const a = alarmCfg(), r = row('alTitle', b); r.querySelector('span').append(el('small', null, a.on ? T('alNext', alarmWhen(a.at)) : T('alNone'))); }
+  row('sRest', seg('rest', [[0, 'restOff'], [30, 'rest30'], [60, 'rest60'], [120, 'rest120'], [300, 'rest300']]), 'sRestHint');
   if (GHN?.batteryAsk) { // Xiaomi e outros: economia de bateria para a música e deixa o app lento para abrir
     const bb = el('button', 'btn'); bb.innerHTML = ic('check'); bb.append(T('batteryBtn')); bb.onclick = () => GHN.batteryAsk();
     const br = row('sBattery', bb, 'sBatteryHint');
     GHN.batteryOk().then(r => { if (r.ok) { bb.disabled = true; bb.replaceChildren(T('batteryOk')); } }).catch(() => {});
+  }
+  {
+    const chips = el('div', 'blkchips');
+    for (const b of set.blk) {
+      const c = el('button'); c.innerHTML = ic('close'); c.prepend(el('span', null, b.name));
+      c.onclick = () => { blkToggle(b.k, b.key, b.name); renderSettings(); };
+      chips.append(c);
+    }
+    row('sBlocked', chips, set.blk.length ? 'sBlockedHint' : 'sBlockedNone').classList.add('wide');
   }
   h3('sAccount');
   { // sincronizar aparelhos automaticamente
@@ -5429,7 +6228,7 @@ function renderSettings() {
 }
 const SET_CATS = [['acc', 'scAccount'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
 const SET_OF = { sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'gen', sNotes: 'gen', sAbout: 'upd' };
-const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlMore', 3]]; // [chave, quantos itens]
+const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlRec', 4], ['hlFind', 2], ['hlOrg', 3], ['hlBlk', 2], ['hlRest', 2], ['hlAlm', 3], ['hlBd', 2], ['hlMore', 3]]; // [chave, quantos itens]
 console.assert(HELP.every(([k, n]) => ['pt', 'en', 'es'].every(l => I18N[l][k + 'T'] && I18N[l][k + n] && !I18N[l][k + (n + 1)])), 'ajuda: textos');
 let setCat = 'acc';
 function setCatShow(c, byUser) {
@@ -5459,7 +6258,7 @@ var SYNC_SKIP = new Set(['mini', 'lySync', 'lySyncA', 'aiProv', 'aiModel', 'anim
 const syncDev = localStorage.getItem('ghm-dev') || (() => { const d = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ghm-dev', d); return d; })();
 var syncMeta = (() => { try { const m = JSON.parse(localStorage.getItem('ghm-meta') || '{}'); return { pl: {}, plDel: {}, fav: {}, set: {}, off: {}, ...m }; } catch { return { pl: {}, plDel: {}, fav: {}, set: {}, off: {} }; } })();
 const saveMeta = () => { try { localStorage.setItem('ghm-meta', JSON.stringify(syncMeta)); } catch {} };
-const plSig = p => p.name + '|' + (p.cover || '') + '|' + p.tracks.filter(t => !t.local).map(t => t.id).join(',');
+const plSig = p => p.name + '|' + (p.cover || '') + '|' + (p.pin ? 1 : 0) + '|' + (p.folder || '') + '|' + p.tracks.filter(t => !t.local).map(t => t.id).join(',');
 // var (e não let): saveState/saveSet podem rodar na abertura, antes deste trecho; aí só não marcam nada
 var plSnap = null, favSnap = null, setSnap = { ...set }, offSnap = { ...lyOffs }, syncApplying = false;
 function syncTrack() { // chamado a cada gravação: o que mudou desde a última vez ganha a hora de agora
@@ -6136,7 +6935,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.2.3', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.3.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;

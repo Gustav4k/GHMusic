@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GHNativePlugin.class);
         super.onCreate(savedInstanceState);
         current = this;
+        wakeFor(getIntent());
         // Botão Voltar: a página fecha o que está aberto por cima ou volta para a tela anterior.
         // Se a página não responder (ainda carregando), faz o padrão do Android.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -26,6 +27,19 @@ public class MainActivity extends BridgeActivity {
                 wv.evaluateJavascript("(window.ghmBack && window.ghmBack()) ? 1 : 0", r -> { if (!"1".equals(r)) systemBack(self); });
             }
         });
+    }
+
+    // despertador: aparece por cima da tela bloqueada e acende a tela
+    private void wakeFor(android.content.Intent i) {
+        boolean alarm = i != null && i.getBooleanExtra(AlarmReceiver.EXTRA, false);
+        if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(alarm); setTurnScreenOn(alarm); }
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent); // a página pergunta depois se veio do aviso do reconhecimento
+        wakeFor(intent);
     }
 
     private void systemBack(OnBackPressedCallback cb) {

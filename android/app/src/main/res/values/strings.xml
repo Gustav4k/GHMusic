@@ -9,4 +9,15 @@
     <string name="widget_prev">Anterior</string>
     <string name="widget_play">Tocar ou pausar</string>
     <string name="widget_next">Próxima</string>
+    <string name="rec_name">Reconhecer música</string>
+    <string name="rec_widget_desc">Descobre a música que está tocando</string>
+    <string name="rec_listening">Ouvindo a música…</string>
+    <string name="rec_phone">Som do celular (volte ao app onde ela toca)</string>
+    <string name="rec_mic">Pelo microfone</string>
+    <string name="rec_cancel">Cancelar</string>
+    <string name="rec_done">Trecho ouvido</string>
+    <string name="rec_silent">Não ouvi nenhum som</string>
+    <string name="rec_failed">Não consegui ouvir</string>
+    <string name="rec_tap">Toque para ver</string>
+    <string name="rec_denied">Sem a permissão de áudio não dá para ouvir a música.</string>
 </resources>

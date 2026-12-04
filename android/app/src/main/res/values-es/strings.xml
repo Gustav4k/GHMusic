@@ -5,4 +5,15 @@
     <string name="widget_prev">Anterior</string>
     <string name="widget_play">Reproducir o pausar</string>
     <string name="widget_next">Siguiente</string>
+    <string name="rec_name">Reconocer canción</string>
+    <string name="rec_widget_desc">Descubre la canción que está sonando</string>
+    <string name="rec_listening">Escuchando la canción…</string>
+    <string name="rec_phone">Sonido del móvil (vuelve a la app donde suena)</string>
+    <string name="rec_mic">Por el micrófono</string>
+    <string name="rec_cancel">Cancelar</string>
+    <string name="rec_done">Fragmento escuchado</string>
+    <string name="rec_silent">No oí ningún sonido</string>
+    <string name="rec_failed">No pude escuchar</string>
+    <string name="rec_tap">Toca para ver</string>
+    <string name="rec_denied">Sin permiso de audio no se puede oír la canción.</string>
 </resources>

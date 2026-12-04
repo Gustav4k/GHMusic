@@ -9,7 +9,7 @@ ipcMain.handle('clearClipboardIf', (e, v) => { if (fromApp(e) && typeof v === 's
 
 // ---------- Chaves dos usuários (YouTube e Claude) guardadas com a proteção do Windows (DPAPI) ----------
 // Ficam criptografadas no disco, presas a este usuário do Windows; a página nunca grava a chave em texto aberto.
-const SECRETS = new Set(['ytkey', 'djkey', 'synckey']);
+const SECRETS = new Set(['ytkey', 'djkey', 'synckey', 'auddkey']);
 const secFile = () => path.join(app.getPath('userData'), 'secrets.json');
 const secRead = () => { try { return JSON.parse(require('fs').readFileSync(secFile(), 'utf8')); } catch { return {}; } };
 ipcMain.handle('secretGet', (e, name) => {
@@ -164,7 +164,7 @@ ipcMain.handle('getText', async (_e, url, token) => {
   if (!fromApp(_e)) throw new Error('não permitido');
   const list = /^https:\/\/spclient\.wg\.spotify\.com\/(playlist\/v2\/playlist\/[A-Za-z0-9]{22}(\?from=\d+&length=\d+)?|metadata\/4\/track\/[0-9a-f]{32}\?market=from_token)$/.test(url);
   // music.163.com (NetEase): letras com tempo quando a LRCLIB não tem.
-  const lyr = /^https:\/\/music\.163\.com\/api\/(search\/get\?s=[^&\s]{1,300}&type=1&limit=\d{1,2}|song\/lyric\?id=\d{1,20}&lv=1)$/.test(url);
+  const lyr = /^https:\/\/music\.163\.com\/api\/(search\/get\?s=[^&\s]{1,300}&type=1&limit=\d{1,2}|cloudsearch\/pc\?s=[^&\s]{1,300}&type=1006&limit=\d{1,2}|song\/lyric\?id=\d{1,20}&lv=1)$/.test(url);
   // Kugou (letras com tempo) e Genius (texto): só busca e página de letra.
   const lyr2 = /^https:\/\/lyrics\.kugou\.com\/(search\?ver=1&man=yes&client=pc&keyword=[^&\s]{1,300}&duration=\d{1,9}&hash=|download\?ver=1&client=pc&id=\d{1,20}&accesskey=[0-9A-Fa-f]{1,64}&fmt=lrc&charset=utf8)$/.test(url)
     || /^https:\/\/genius\.com\/(api\/search\/song\?q=[^&\s]{1,300}&per_page=\d{1,2}|[A-Za-z0-9-]{1,200}-lyrics)$/.test(url)

@@ -35,7 +35,7 @@ import java.net.URL;
 import java.util.Locale;
 
 // Instalar a atualização de dentro do app (a página sozinha não consegue).
-@CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }), @Permission(alias = "bt", strings = { "android.permission.BLUETOOTH_CONNECT" }) })
+@CapacitorPlugin(name = "GHNative", permissions = { @Permission(alias = "notif", strings = { "android.permission.POST_NOTIFICATIONS" }), @Permission(alias = "mic", strings = { Manifest.permission.RECORD_AUDIO }), @Permission(alias = "bt", strings = { "android.permission.BLUETOOTH_CONNECT" }) })
 public class GHNativePlugin extends Plugin {
     static GHNativePlugin instance;
     static volatile boolean playing = false; // a página quer tocar (MainActivity mantém a página "visível" em segundo plano)
@@ -229,7 +229,7 @@ public class GHNativePlugin extends Plugin {
     }
     // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
     // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.
-    private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey", "synckey"));
+    private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey", "synckey", "auddkey"));
     private javax.crypto.SecretKey secretKey() throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
         if (!ks.containsAlias("ghm_secrets")) {
@@ -489,6 +489,147 @@ public class GHNativePlugin extends Plugin {
         if (instance == this) instance = null;
         MusicWidget.render(getContext()); // app fechado: os botões do widget passam a abrir o app
     }
+
+    // ---------- Despertador com música ----------
+    @PluginMethod
+    public void alarmSet(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED) { requestPermissionForAlias("notif", call, "alarmPerm"); return; }
+        armAlarm(call);
+    }
+
+    @PermissionCallback
+    private void alarmPerm(PluginCall call) { armAlarm(call); }
+
+    private void armAlarm(PluginCall call) {
+        boolean allowed = androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
+        Long at = call.getData().has("at") ? call.getData().optLong("at") : null;
+        if (allowed && at != null && at > System.currentTimeMillis())
+            AlarmReceiver.set(getContext(), at, Boolean.TRUE.equals(call.getBoolean("daily", false)), call.getData().optLong("next"), clip(call.getString("title", ""), 80), clip(call.getString("text", ""), 120), clip(call.getString("stop", ""), 40));
+        JSObject o = new JSObject(); o.put("ok", allowed); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void alarmCancel(PluginCall call) { AlarmReceiver.cancel(getContext()); call.resolve(); }
+
+    @PluginMethod
+    public void alarmTake(PluginCall call) { // tocou há pouco e a página ainda não atendeu?
+        android.content.SharedPreferences sp = AlarmReceiver.prefs(getContext());
+        long p = sp.getLong("pending", 0);
+        if (p > 0) sp.edit().remove("pending").apply();
+        JSObject o = new JSObject(); o.put("pending", p > 0 && System.currentTimeMillis() - p < 600000); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void alarmQuiet(PluginCall call) { // a música começou: cala o toque, a não ser que a música esteja indo só para um fone/caixa Bluetooth
+        if (btOutputs().isEmpty()) AlarmReceiver.stopSound(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void alarmStop(PluginCall call) { AlarmReceiver.stopSound(getContext()); call.resolve(); }
+
+    void alarmFired() { notifyListeners("alarm", new JSObject()); }
+
+    // ---------- Reconhecer músicas ----------
+    @PluginMethod
+    public void recStart(PluginCall call) {
+        if (RecognizeService.running) { call.resolve(); return; }
+        if (getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAlias("mic", call, "recPerm"); return; }
+        recGo(call);
+    }
+
+    @PermissionCallback
+    private void recPerm(PluginCall call) {
+        if (getPermissionState("mic") == PermissionState.GRANTED) recGo(call); else call.reject("permissão negada");
+    }
+
+    private void recGo(PluginCall call) {
+        if (!RecognizeService.PHONE.equals(call.getString("source", ""))) {
+            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), RecognizeService.class).putExtra(RecognizeService.SOURCE, RecognizeService.MIC));
+            call.resolve(); return;
+        }
+        if (Build.VERSION.SDK_INT < 29) { call.reject("precisa do Android 10 ou mais novo"); return; }
+        MediaProjectionManager m = getContext().getSystemService(MediaProjectionManager.class);
+        startActivityForResult(call, Build.VERSION.SDK_INT >= 34 ? m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) : m.createScreenCaptureIntent(), "recProj");
+    }
+
+    @ActivityCallback
+    private void recProj(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { call.reject("recusado"); return; }
+        ContextCompat.startForegroundService(getContext(), new Intent(getContext(), RecognizeService.class)
+            .putExtra(RecognizeService.SOURCE, RecognizeService.PHONE).putExtra("code", r.getResultCode()).putExtra("data", r.getData()));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recCancel(PluginCall call) {
+        if (RecognizeService.running) getContext().startService(new Intent(getContext(), RecognizeService.class).setAction(RecognizeService.CANCEL));
+        call.resolve();
+    }
+
+    // O trecho gravado há pouco (uma vez só: o arquivo é apagado ao entregar).
+    @PluginMethod
+    public void recTake(PluginCall call) {
+        android.content.SharedPreferences sp = RecognizeService.prefs(getContext());
+        long at = sp.getLong("at", 0);
+        JSObject o = new JSObject();
+        boolean fresh = at > 0 && System.currentTimeMillis() - at < 30 * 60000;
+        o.put("has", fresh); o.put("running", RecognizeService.running);
+        if (fresh) {
+            boolean silent = sp.getBoolean("silent", false);
+            o.put("silent", silent); o.put("source", sp.getString("source", ""));
+            java.io.File f = RecognizeService.file(getContext());
+            if (!silent) try (java.io.FileInputStream in = new java.io.FileInputStream(f); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buf = new byte[16384]; int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                o.put("data", android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP));
+            } catch (IOException e) { o.put("silent", true); }
+            f.delete();
+        }
+        if (at > 0) sp.edit().remove("at").apply();
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void recResult(PluginCall call) { // atualiza o aviso com o nome da música (só quando o app está fora da tela)
+        if (!RecognizeService.appOnScreen()) RecognizeService.notifyResult(getContext(), clip(call.getString("title", ""), 120), clip(call.getString("text", ""), 160));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recOpened(PluginCall call) { // o app foi aberto pelo aviso do reconhecimento?
+        Activity a = getActivity();
+        boolean open = a != null && a.getIntent() != null && a.getIntent().getBooleanExtra(RecognizeService.EXTRA_OPEN, false);
+        if (open) a.getIntent().removeExtra(RecognizeService.EXTRA_OPEN);
+        JSObject o = new JSObject(); o.put("open", open); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void tileAdd(PluginCall call) { // Android 13+: o próprio sistema pergunta se pode pôr o atalho
+        boolean asked = false;
+        if (Build.VERSION.SDK_INT >= 33) try {
+            android.app.StatusBarManager sb = getContext().getSystemService(android.app.StatusBarManager.class);
+            sb.requestAddTileService(new android.content.ComponentName(getContext(), RecognizeTile.class), getContext().getString(R.string.rec_name),
+                android.graphics.drawable.Icon.createWithResource(getContext(), R.drawable.ic_listen), getContext().getMainExecutor(), r -> {});
+            asked = true;
+        } catch (Exception ignored) {}
+        JSObject o = new JSObject(); o.put("ok", asked); call.resolve(o);
+    }
+
+    @PluginMethod
+    public void recWidgetPin(PluginCall call) {
+        boolean ok = false;
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+            if (m.isRequestPinAppWidgetSupported()) ok = m.requestPinAppWidget(new android.content.ComponentName(getContext(), RecognizeWidget.class), null, null);
+        }
+        JSObject o = new JSObject(); o.put("ok", ok); call.resolve(o);
+    }
+
+    void recDone() { notifyListeners("recDone", new JSObject()); }
+
+    void recError(String why) { JSObject o = new JSObject(); o.put("why", why == null ? "" : why); notifyListeners("recError", o); }
 
     // ---------- Sincronia automática da letra ----------
     // O Android só deixa ouvir o som do próprio app com a autorização de "captura" do sistema (uma vez por sessão)

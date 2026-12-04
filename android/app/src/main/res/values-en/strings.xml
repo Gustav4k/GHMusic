@@ -5,4 +5,15 @@
     <string name="widget_prev">Previous</string>
     <string name="widget_play">Play or pause</string>
     <string name="widget_next">Next</string>
+    <string name="rec_name">Recognize song</string>
+    <string name="rec_widget_desc">Finds out what song is playing</string>
+    <string name="rec_listening">Listening to the song…</string>
+    <string name="rec_phone">Phone audio (go back to the app playing it)</string>
+    <string name="rec_mic">Through the microphone</string>
+    <string name="rec_cancel">Cancel</string>
+    <string name="rec_done">Snippet recorded</string>
+    <string name="rec_silent">I heard no sound</string>
+    <string name="rec_failed">Could not listen</string>
+    <string name="rec_tap">Tap to see</string>
+    <string name="rec_denied">Without audio permission the song cannot be heard.</string>
 </resources>
