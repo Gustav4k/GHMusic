@@ -147,7 +147,47 @@ public class GHNativePlugin extends Plugin {
         }
         call.resolve();
     }
-    private void audioPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
+    // Pausada porque outro app começou a tocar: espera os outros calarem por 3 s (e não haver ligação) e avisa a página.
+    private final android.os.Handler holdH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable holdTick;
+    // fone tirado ou Bluetooth desligado enquanto espera: não volta sozinha (sairia pelo alto-falante)
+    private android.content.BroadcastReceiver noisy;
+    private void holdStop() {
+        if (holdTick != null) holdH.removeCallbacks(holdTick);
+        holdTick = null;
+        if (noisy != null) { getContext().unregisterReceiver(noisy); noisy = null; }
+    }
+    private void holdDone(boolean go) { holdStop(); JSObject o = new JSObject(); o.put("go", go); notifyListeners("holdEnd", o); }
+    @PluginMethod
+    public void holdResume(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false)), known = Boolean.TRUE.equals(call.getBoolean("known", false));
+        holdH.post(() -> {
+            holdStop();
+            if (!on || Build.VERSION.SDK_INT < 26) return;
+            noisy = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { holdDone(false); } };
+            androidx.core.content.ContextCompat.registerReceiver(getContext(), noisy, new android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
+            final android.media.AudioManager am = (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            final long start = android.os.SystemClock.elapsedRealtime();
+            holdTick = new Runnable() {
+                boolean seen = known; long quiet = 0;
+                @Override public void run() {
+                    long now = android.os.SystemClock.elapsedRealtime(), age = now - start;
+                    int n = mediaPlayers(am.getActivePlaybackConfigurations());
+                    boolean call = am.getMode() != android.media.AudioManager.MODE_NORMAL, busy = call || n > 0;
+                    // o som do próprio app ainda conta como "tocando" por uns 10 s depois da pausa: sozinho, não prova que há outro app
+                    if (call || n >= 2 || (age > 14000 && n >= 1)) seen = true;
+                    if (busy) quiet = 0; else if (quiet == 0) quiet = now;
+                    // pausa que não foi por outro app, ou espera de mais de 3 h: não volta sozinha
+                    if ((!seen && age > 20000) || age > 3 * 3600_000L) { holdDone(false); return; }
+                    if (seen && quiet > 0 && now - quiet >= 3000) { holdDone(true); return; }
+                    holdH.postDelayed(this, 500);
+                }
+            };
+            holdH.post(holdTick);
+        });
+        call.resolve();
+    }
+    private int mediaPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
         int n = 0;
         for (android.media.AudioPlaybackConfiguration c : cs) {
             int u = c.getAudioAttributes().getUsage();
@@ -155,7 +195,10 @@ public class GHNativePlugin extends Plugin {
             boolean playing = String.valueOf(c).contains("state:started");
             if (playing && (u == AudioAttributes.USAGE_MEDIA || u == AudioAttributes.USAGE_GAME || u == AudioAttributes.USAGE_UNKNOWN)) n++;
         }
-        JSObject o = new JSObject(); o.put("n", n); notifyListeners("audioPlayers", o);
+        return n;
+    }
+    private void audioPlayers(java.util.List<android.media.AudioPlaybackConfiguration> cs) {
+        JSObject o = new JSObject(); o.put("n", mediaPlayers(cs)); notifyListeners("audioPlayers", o);
     }
     // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
     // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.
@@ -411,6 +454,7 @@ public class GHNativePlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        holdStop();
         if (tts != null) tts.shutdown();
         tts = null;
         getContext().stopService(new Intent(getContext(), SyncCaptureService.class));

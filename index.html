@@ -198,6 +198,20 @@
   /* menu "adicionar à playlist": opções entram uma a uma */
   [data-anim=full] #addto[open] #addtolist > * { animation:pfRise .35s cubic-bezier(.2,.8,.2,1) both; }
   [data-anim=full] #addto[open] #addtolist > :nth-child(2) { animation-delay:.04s; } [data-anim=full] #addto[open] #addtolist > :nth-child(3) { animation-delay:.08s; } [data-anim=full] #addto[open] #addtolist > :nth-child(n+4) { animation-delay:.12s; }
+  /* Saídas: o que fecha encolhe e some em vez de sumir de repente (onde o navegador não sabe fazer isso, fecha direto) */
+  [data-anim=full] :is(dialog, #djp, #notep, .onchip, .addbox, #toast) { transition:opacity .22s ease, translate .26s cubic-bezier(.4,0,.2,1), scale .26s cubic-bezier(.4,0,.2,1), display .26s allow-discrete, overlay .26s allow-discrete; }
+  [data-anim=full] :is(dialog:not([open]), :is(#djp, #notep, .onchip, .addbox)[hidden], #toast:not(:popover-open)) { opacity:0; translate:0 14px; scale:.94; pointer-events:none; }
+  [data-anim=full] #toast:not(:popover-open) { translate:0 -16px; }
+  [data-anim=full] dialog::backdrop { transition:opacity .26s ease, display .26s allow-discrete, overlay .26s allow-discrete; }
+  [data-anim=full] dialog:not([open])::backdrop { opacity:0; }
+  [data-anim=full] :is(.onchip, .addbox):not([hidden]) { animation:panelIn .3s cubic-bezier(.2,1.3,.4,1); }
+  /* Ícones: quando trocam (tocar/pausar, favoritar, baixar) entram girando; ao apertar, reagem */
+  [data-anim=full] :is(.ib, .icon, .playbtn, .bigplay, .fav) > .ic { animation:icIn .32s cubic-bezier(.2,1.5,.4,1); transition:rotate .35s cubic-bezier(.2,1.5,.4,1), scale .2s; }
+  @keyframes icIn { from { opacity:0; scale:.45; rotate:-35deg; } }
+  [data-anim=full] :is(.ib, .icon, nav button, header button):active > .ic { scale:.78; }
+  [data-anim=full] header button:active > .ic { rotate:45deg; }
+  [data-anim=full] :is([data-ctl=next], [data-ctl=prev]):active > .ic { rotate:0deg; scale:.7; }
+  @media (prefers-reduced-motion:reduce) { :is(dialog, #djp, #notep, .onchip, .addbox, #toast, .ic), dialog::backdrop { transition:none !important; animation:none !important; } }
   @media (prefers-reduced-motion:reduce) { .plhead .art, .plhead .bigplay, .plhead .plbtns > *, .row.on::before, #addtolist > * { animation:none !important; } }
   @media (prefers-reduced-motion:reduce) { main.enter :is(#head, #top, #list, #below) > *, main.enter :is(#title, .plhead h1, .pagesec, .hsec h3, .home > *), .lyl.on, .npcover, .eqbars i, .swap, dialog[open], dialog .set, #djp, #notep, .note, #np :is(.nphead > div, .npfoot) { animation:none !important; } }
   [data-anim=off] *, [data-anim=off] *::before, [data-anim=off] *::after { animation:none !important; transition:none !important; }
@@ -235,7 +249,7 @@
   nav button:hover { color:var(--ink); }
   nav button[aria-current=true] { color:var(--ink); border-color:var(--hot); }
   #srchbtn { margin-left:auto; }
-  #bellbtn[data-n]::before { content:attr(data-n); position:absolute; top:3px; right:2px; min-width:17px; height:17px; padding:0 4px; border-radius:9px; background:var(--hot); color:var(--onhot); font:800 10px/17px var(--sans); text-align:center; box-shadow:0 0 0 2px var(--paper); }
+  #bellbtn[data-n]::before { content:attr(data-n); position:absolute; box-sizing:border-box; top:1px; right:-2px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:var(--hot); color:var(--onhot); font:800 10px/16px var(--sans); text-align:center; box-shadow:0 0 0 2px var(--paper); }
   #bellbtn.ring .ic { animation:ring 1.2s ease-in-out 2; transform-origin:50% 10%; }
   @keyframes ring { 0%,100% { transform:none; } 15% { transform:rotate(14deg); } 30% { transform:rotate(-12deg); } 45% { transform:rotate(8deg); } 60% { transform:rotate(-5deg); } }
   #notep { position:fixed; z-index:4; top:calc(64px + env(safe-area-inset-top)); right:max(16px,calc(50vw - 640px + 16px)); width:min(400px,calc(100vw - 24px)); max-height:min(70vh,560px); overflow:auto; padding:18px; border-radius:18px;
@@ -339,6 +353,16 @@
   .addbox, .notice { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:20px; }
   .notice { border-color:var(--hot); }
   .help { color:var(--dim); font-size:13px; }
+  .help + .bar { margin-top:14px; } /* o campo (e o anel de foco) não encosta no texto de ajuda */
+  /* puxar para atualizar */
+  html { overscroll-behavior-y:contain; }
+  #ptr { position:fixed; z-index:60; left:50%; top:0; width:42px; height:42px; margin-left:-21px; display:grid; place-items:center; border-radius:50%; background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:0 6px 18px #0005; opacity:0; visibility:hidden; pointer-events:none; transform:translateY(var(--pull, 0px)); }
+  #ptr[style*="--pull"] { opacity:1; visibility:visible; }
+  #ptr.armed, #ptr.spin { color:var(--hot); }
+  #ptr .ic { width:22px; height:22px; transform:rotate(calc(var(--pull, 0px) / 1px * 4deg)); }
+  #ptr.spin .ic { animation:ptrspin .8s linear infinite; }
+  @keyframes ptrspin { to { transform:rotate(360deg); } }
+  html.typing :is(footer, #djorb, #djsay, #ytbox) { display:none !important; }
   .rows { display:flex; flex-direction:column; }
   .rhead, .row { display:grid; grid-template-columns:36px minmax(0,1fr) 64px 40px 40px; gap:12px; align-items:center; padding:6px 8px; border-radius:6px; }
   .rhead { color:var(--dim); font-size:12px; letter-spacing:.1em; text-transform:uppercase; border-bottom:1px solid var(--line); border-radius:0; margin-bottom:6px; }
@@ -1095,6 +1119,7 @@
 </aside>
 
 <audio id="audio" preload="none"></audio>
+<div id="ptr" aria-hidden="true" data-icon="refresh"></div>
 
 <script>
 // ---------- Ícones (desenho próprio, traço fino no estilo dos players modernos) ----------
@@ -1151,6 +1176,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 // ---------- Idiomas ----------
 const I18N = {
   pt: {
+    pageRefreshed: 'Página atualizada', refreshOff: 'Sem internet: mostrando o que está salvo', backPlay: 'Voltando a tocar',
     mnCustom: 'Personalizar o mini player', mnBg: 'Fundo', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Pílula', mnCard: 'Cartão', mnCompact: 'Compacto', mnAccent: 'Destaque', mnOpacity: 'Opacidade', mnProg: 'Mostrar o tempo da música', mnFav: 'Mostrar o botão de favoritar',
     onDev: 'Tocando em {0}', devBtn: 'Conectar a um dispositivo', devTitle: 'Conectar a um <em>dispositivo</em>', devThis: 'Este aparelho', devHere: 'Este aparelho · toque para ouvir aqui', devOthers: 'Seus outros aparelhos', devNoBt: 'Nenhum dispositivo Bluetooth conectado.', devOutput: 'Escolher a saída de som', devActive: 'Saída atual', devConnected: 'Conectado', bt_speaker: 'Caixa de som', bt_car: 'Carro', bt_earbuds: 'Fone de ouvido', bt_headset: 'Headset', devPlaying: 'Tocando: {0}', devReady: 'Toque para ouvir lá', devOpen: 'Abra o GHMusic no outro aparelho para ele aparecer aqui.', devNeedSync: 'Para passar a música entre o PC e o celular, ligue a sincronização nos dois.', devSyncOn: 'Ligar sincronização', devConnecting: 'Conectando a {0}…', devFail: '{0} não respondeu. Veja se o GHMusic está aberto lá.', devPickSong: 'Escolha uma música primeiro.', devLocal: 'Arquivos deste aparelho não podem ser enviados para outro.', devMoved: 'A música passou para {0}',
     openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
@@ -1220,6 +1246,7 @@ const I18N = {
     sLang: 'Idioma', sData: 'Dados', sSync: 'Transferir por código', sSyncHint: 'Favoritas, playlists e chave', open: 'Abrir', sStorage: 'Downloads no aparelho', sClear: 'Apagar tudo', sClearConfirm: 'Toque de novo para apagar', cleared: 'Downloads apagados',
   },
   en: {
+    pageRefreshed: 'Page refreshed', refreshOff: 'No internet: showing what is saved', backPlay: 'Resuming playback',
     mnCustom: 'Customize mini player', mnBg: 'Background', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Shape', mnBar: 'Bar', mnPill: 'Pill', mnCard: 'Card', mnCompact: 'Compact', mnAccent: 'Accent', mnOpacity: 'Opacity', mnProg: 'Show song time', mnFav: 'Show favorite button',
     onDev: 'Playing on {0}', devBtn: 'Connect to a device', devTitle: 'Connect to a <em>device</em>', devThis: 'This device', devHere: 'This device · tap to listen here', devOthers: 'Your other devices', devNoBt: 'No Bluetooth device connected.', devOutput: 'Choose sound output', devActive: 'Current output', devConnected: 'Connected', bt_speaker: 'Speaker', bt_car: 'Car', bt_earbuds: 'Earphones', bt_headset: 'Headset', devPlaying: 'Playing: {0}', devReady: 'Tap to listen there', devOpen: 'Open GHMusic on the other device to see it here.', devNeedSync: 'To move music between PC and phone, turn on sync on both.', devSyncOn: 'Turn on sync', devConnecting: 'Connecting to {0}…', devFail: '{0} did not respond. Check that GHMusic is open there.', devPickSong: 'Pick a song first.', devLocal: 'Files on this device cannot be sent to another one.', devMoved: 'Music moved to {0}',
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
@@ -1289,6 +1316,7 @@ const I18N = {
     sLang: 'Language', sData: 'Data', sSync: 'Transfer by code', sSyncHint: 'Liked songs, playlists and key', open: 'Open', sStorage: 'Downloads on device', sClear: 'Delete all', sClearConfirm: 'Tap again to delete', cleared: 'Downloads deleted',
   },
   es: {
+    pageRefreshed: 'Página actualizada', refreshOff: 'Sin internet: se muestra lo guardado', backPlay: 'Volviendo a sonar',
     mnCustom: 'Personalizar el mini reproductor', mnBg: 'Fondo', mnApp: 'App', mnTitle: 'Mini reproductor', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Píldora', mnCard: 'Tarjeta', mnCompact: 'Compacto', mnAccent: 'Acento', mnOpacity: 'Opacidad', mnProg: 'Mostrar el tiempo de la canción', mnFav: 'Mostrar el botón de favorito',
     onDev: 'Sonando en {0}', devBtn: 'Conectar a un dispositivo', devTitle: 'Conectar a un <em>dispositivo</em>', devThis: 'Este dispositivo', devHere: 'Este dispositivo · toca para escuchar aquí', devOthers: 'Tus otros dispositivos', devNoBt: 'Ningún dispositivo Bluetooth conectado.', devOutput: 'Elegir la salida de sonido', devActive: 'Salida actual', devConnected: 'Conectado', bt_speaker: 'Altavoz', bt_car: 'Coche', bt_earbuds: 'Auriculares', bt_headset: 'Auriculares con micrófono', devPlaying: 'Sonando: {0}', devReady: 'Toca para escuchar allí', devOpen: 'Abre GHMusic en el otro dispositivo para verlo aquí.', devNeedSync: 'Para pasar la música entre PC y móvil, activa la sincronización en ambos.', devSyncOn: 'Activar sincronización', devConnecting: 'Conectando a {0}…', devFail: '{0} no respondió. Comprueba que GHMusic esté abierto allí.', devPickSong: 'Elige una canción primero.', devLocal: 'Los archivos de este dispositivo no se pueden enviar a otro.', devMoved: 'La música pasó a {0}',
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
@@ -1674,8 +1702,50 @@ const idb = (() => {
   });
   const tx = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); }); };
   return { get: k => tx('songs', 'readonly', s => s.get(k)), put: (k, v) => tx('songs', 'readwrite', s => s.put(v, k)), del: k => tx('songs', 'readwrite', s => s.delete(k)), all: () => tx('songs', 'readonly', s => s.getAll()),
-    kvGet: k => tx('kv', 'readonly', s => s.get(k)), kvPut: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)) };
+    kvGet: k => tx('kv', 'readonly', s => s.get(k)), kvPut: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)),
+    kvCovers: async () => { const r = IDBKeyRange.bound('cv:', 'cv:\uffff'), [k, v] = await Promise.all([tx('kv', 'readonly', s => s.getAllKeys(r)), tx('kv', 'readonly', s => s.getAll(r))]); return k.map((key, i) => [key.slice(3), v[i]]); } };
 })();
+
+// ---------- Capas sem internet ----------
+// As capas das playlists, favoritas, baixadas e do que tocou ficam guardadas no aparelho; se a imagem não carregar, vem a cópia.
+const coverMem = new Map(); // endereço da capa -> blob: da cópia
+const coverReady = idb.kvCovers().then(all => all.forEach(([u, b]) => coverMem.set(u, URL.createObjectURL(b)))).catch(() => {});
+async function coverKeep(u) {
+  await coverReady;
+  if (!/^https:\/\//.test(u || '') || coverMem.has(u) || coverMem.size >= 4000) return; // shortcut: sem despejo das antigas; 4000 capas ≈ 200 MB
+  try {
+    const r = await (window.CapacitorWebFetch || fetch)(u, { cache: 'reload', signal: AbortSignal.timeout(20000) }); // "reload": a cópia da tela pode ter sido gravada sem permissão de leitura
+    const b = r.ok && await r.blob();
+    if (!b || !/^image\//.test(b.type) || b.size > 2e6) return;
+    await idb.kvPut('cv:' + u, b); coverMem.set(u, URL.createObjectURL(b));
+  } catch {}
+}
+let coverScanning = false;
+async function coverScan() {
+  if (coverScanning || !navigator.onLine) return;
+  coverScanning = true;
+  try {
+    const urls = new Set([...offline.values(), ...queue, ...upNext, ...favs].map(coverOf));
+    for (const p of playlists) { urls.add(p.cover); p.tracks.forEach(t => urls.add(coverOf(t))); }
+    await pool([...urls], 3, coverKeep);
+  } finally { coverScanning = false; }
+}
+let coverScanT = 0;
+const coverSoon = () => { clearTimeout(coverScanT); coverScanT = setTimeout(coverScan, 4000); };
+addEventListener('online', coverSoon);
+// sem capa nenhuma: um quadro com a inicial, nunca o ícone de imagem quebrada
+const letterArt = t => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${hue(t?.title || '')} 55% 45%)"/><text x="50" y="68" font-size="52" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#fff">${[...(t?.title || '♪')][0].toUpperCase().replace(/[<&]/, '♪')}</text></svg>`);
+document.addEventListener('error', e => { // roda antes do onerror da própria imagem
+  const i = e.target, u = i.tagName === 'IMG' && i.getAttribute('src');
+  if (!u || !/^https:/.test(u)) return;
+  e.stopImmediatePropagation();
+  coverReady.then(() => {
+    if (i.getAttribute('src') !== u) return;
+    if (coverMem.has(u)) i.src = coverMem.get(u);
+    else if (i.id === 'ncover' || i.id === 'npcover') i.src = letterArt(queue[idx]);
+    else i.onerror?.(e);
+  });
+}, true);
 
 // ---------- Playlists ----------
 let playlists = JSON.parse(localStorage.getItem('ghm-pls') || '[]'), openPl = null;
@@ -1693,13 +1763,14 @@ function saveState() {
   const pls = JSON.parse(JSON.stringify(playlists, noBlob));
   localStorage.setItem('ghm-pls', JSON.stringify(pls)); localStorage.setItem('ghm-favs', JSON.stringify(favs, noBlob)); localStorage.setItem('ghm-at', at);
   idb.kvPut('state', { pls, favs: JSON.parse(JSON.stringify(favs, noBlob)), at }).catch(() => {});
-  syncSoon();
+  syncSoon(); coverSoon();
 }
 const savePls = saveState, saveFavs = saveState;
 const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 800); };
 const localCover = new Map(); // id do arquivo -> capa (tirada das tags do arquivo)
-const coverOf = t => (t.local ? localCover.get(t.id) : t.cover) || '';
-const plCover = p => p.cover || coverOf(p.tracks.find(t => coverOf(t)) || {});
+// capa do Audius pode apontar para um servidor morto (nem responde); o mesmo arquivo existe no servidor oficial
+const coverOf = t => ((t.local ? localCover.get(t.id) : t.cover) || '').replace(/^https:\/\/[^/]+(?=\/content\/\w+\/\d+x\d+\.jpg$)/, 'https://creatornode.audius.co');
+const plCover = p => p.cover || coverOf((!navigator.onLine && p.tracks.find(t => coverMem.has(coverOf(t)))) || p.tracks.find(t => coverOf(t)) || {});
 function newPlaylist(name) {
   const p = { id: 'gh_' + Date.now().toString(36), name, cover: '', spotify: '', tracks: [] };
   playlists.unshift(p); savePls(); return p;
@@ -1778,7 +1849,7 @@ async function saveOffline(t, quiet) {
     await idb.put(t.id, { track, blob, size: blob.size, at: Date.now() });
     const back = await idb.get(t.id); // relê do armazenamento: só conta se ficou gravado
     if (back?.blob?.size !== blob.size) throw new Error('não gravou');
-    offline.set(t.id, track); offSize.set(t.id, blob.size);
+    offline.set(t.id, track); offSize.set(t.id, blob.size); coverKeep(coverOf(t));
     getLyrics(t).catch(() => {}); // guarda a letra junto, para ver offline
   } finally { downloading.delete(t.id); markTrack(t.id); }
   if (!quiet) { toast(T('dlReady', t.title)); refreshView(); }
@@ -2106,7 +2177,8 @@ function toast(msg) {
   try { t.hidePopover(); } catch {}
   t.textContent = msg;
   try { t.showPopover(); } catch {}
-  toastT = setTimeout(() => { try { t.hidePopover(); } catch {} t.textContent = ''; }, 2600);
+  // com popover o texto fica (o aviso ainda está saindo); WebView antigo não tem popover e só some se esvaziar
+  toastT = setTimeout(() => { try { t.hidePopover(); } catch { t.textContent = ''; } }, 2600);
 }
 
 // ---------- Telas ----------
@@ -2418,7 +2490,7 @@ async function ytIds(t) {
 function ytState(e) {
   if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
   if (e.data === 1 && !wantPlay && document.hidden) { yt.pauseVideo(); return; } // o sistema retomou sozinho depois de outro app tocar: continua pausado
-  if (e.data === 1) { wantPlay = true; playingUI(true); }
+  if (e.data === 1) { cameBack(); wantPlay = true; playingUI(true); }
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
 }
@@ -2464,9 +2536,9 @@ function paintNow() {
   if ($('ntitle').textContent !== t.title) { swapAnim($('ntitle'), $('nartist'), $('nptitle'), $('npartist')); for (const e of [$('ncover'), $('npcover')]) { e.classList.remove('cswap', 'swap'); void e.offsetWidth; e.classList.add('cswap'); } }
   $('ntitle').textContent = t.title;
   const cv = coverOf(t);
-  $('ncover').src = cv; $('ncover').style.visibility = cv ? '' : 'hidden';
+  $('ncover').src = cv || letterArt(t); $('ncover').style.visibility = ''; coverKeep(cv);
   $('nptitle').textContent = t.title; $('npartist').textContent = t.artist;
-  if (cv) { $('npcover').src = cv; setNpBg(cv); coverLook(); } else $('npcover').removeAttribute('src');
+  $('npcover').src = cv || letterArt(t); if (cv) { setNpBg(cv); coverLook(); }
   const nf = $('nfav'); nf._t = t; favBtn(nf, t);
   $('nadd').hidden = $('npadd').hidden = false;
 }
@@ -2479,7 +2551,7 @@ async function start(i, byUser) {
   listen = t;
   if (djExtends() && !djAhead && canFetch()) djAhead = djBuild('continue', 'continue: ' + queue.slice(-6).map(x => `${x.artist} — ${x.title}`).join('; '), djSeeds()); // prepara o próximo bloco
   switching = true; audio.pause(); yt?.stopVideo?.();
-  wantPlay = true; kickTries = 0; startAt = performance.now();
+  wantPlay = true; kickTries = 0; startAt = performance.now(); dropHold();
   $('nartist').textContent = t.artist;
   paintNow(); qpRecent(t); qpPaint();
   document.title = `${t.title} · GHMusic`;
@@ -2599,6 +2671,7 @@ const pulse = () => document.querySelectorAll('[data-ctl=play]').forEach(b => { 
 const toggle = () => {
   pulse();
   if (idx < 0) return shown.length && playFrom(shown, 0);
+  dropHold(); // a pessoa mandou: não volta mais sozinha
   if (isPaused()) { wantPlay = true; kickTries = 0; resume(); } else { wantPlay = false; mode === 'yt' ? yt.pauseVideo() : audio.pause(); }
   widgetPush(); // Android: avisa logo que quer tocar (a página volta a ficar "visível" para tocar em segundo plano)
 };
@@ -2612,7 +2685,7 @@ let visAt = 0; document.addEventListener('visibilitychange', () => { visAt = per
 function externalPause() {
   if (!wantPlay || performance.now() - startAt < 2000) return; // troca de música: pausas normais do player
   if (performance.now() - visAt < 3000) return; // o app acabou de sair/voltar da tela: pausa do sistema, o app retoma sozinho
-  wantPlay = false; toast(T('otherApp'));
+  wantPlay = false; toast(T('otherApp')); holdResume();
 }
 function playingUI(on) {
   mediaState(on);
@@ -2634,7 +2707,7 @@ $('vidbtn').onclick = () => setVid($('ytbox').classList.contains('off'));
 setVid(!!localStorage.getItem('ghm-vid'));
 const CTL = { play: toggle, next, prev, shuffle: () => setShuffle(!shuffle), repeat: () => setRepeat(!repeat) };
 document.querySelectorAll('[data-ctl]').forEach(b => b.onclick = () => CTL[b.dataset.ctl]());
-audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
+audio.onplay = () => { if (mode !== 'audio' || switching || (!wantPlay && document.hidden)) { audio.pause(); return; } cameBack(); wantPlay = true; playingUI(true); }; // pausado por outro app: o sistema não retoma sozinho // inclui o sistema retomando depois de uma ligação
 audio.onpause = () => { playingUI(false); if (!audio.ended && audio.currentTime > 1) externalPause(); };
 audio.onended = ended;
 audio.onerror = () => { if (idx >= 0 && mode === 'audio' && audio.getAttribute('src')) { $('nartist').textContent = T('skipping'); setTimeout(next, 1200); } };
@@ -2644,7 +2717,7 @@ $('seek').oninput = e => { const d = curDur(); if (d) seekTo(e.target.value / 10
 const setVol = v => { audio.volume = v; yt?.setVolume?.(v * 100); localStorage.setItem('ghm-vol', v); $('vol').value = v; paintRange($('vol')); const s = $('svol'); if (s) { s.value = v; paintRange(s); } };
 $('vol').oninput = e => setVol(+e.target.value);
 setVol(+(localStorage.getItem('ghm-vol') ?? 0.8));
-document.onkeydown = e => { if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); toggle(); } if (e.key === 'Escape' && $('np').classList.contains('open')) closeNp(); };
+document.onkeydown = e => { if (e.key === 'F5') { e.preventDefault(); if (!e.repeat) pageRefresh(); } if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); toggle(); } if (e.key === 'Escape' && $('np').classList.contains('open')) closeNp(); };
 // ---------- Controles do sistema: tela de bloqueio, notificação, widget e fones ----------
 // No Android o plugin MediaSession cria um serviço em primeiro plano (a música continua com a tela apagada ou fora do app),
 // a notificação/widget de mídia e recebe os botões de fones Bluetooth e com fio (toque, 2 toques = próxima, 3 = anterior).
@@ -2653,7 +2726,7 @@ const MSP = window.Capacitor?.Plugins?.MediaSession;
 const msp = (fn, ...a) => { try { const r = MSP?.[fn]?.(...a); r?.catch?.(() => {}); } catch {} };
 const nativeArt = new Map();
 async function artFor(t) { // o Android não lê endereços blob: (capas de arquivos locais): converte para imagem embutida
-  const c = coverOf(t);
+  const c = navigator.onLine ? coverOf(t) : coverMem.get(coverOf(t)) || coverOf(t); // sem internet, a notificação usa a cópia
   if (!c.startsWith('blob:')) return c;
   if (nativeArt.has(c)) return nativeArt.get(c);
   const img = new Image(); img.src = c; await img.decode().catch(() => {});
@@ -2689,7 +2762,7 @@ async function widgetPush() {
   let art = t ? await artFor(t).catch(() => '') : '';
   if (seq !== wgSeq) return; // chegou um estado mais novo enquanto a capa carregava
   if (!/^https:\/\/|^data:image\/(jpeg|png|webp);base64,/.test(art)) art = '';
-  const st = { has: !!t, title: t?.title || '', artist: t?.artist || '', art, playing: !!t && !isPaused(), want: !!t && wantPlay, fav: !!t && isFav(t), canFav: !!t && !t.local,
+  const st = { has: !!t, title: t?.title || '', artist: t?.artist || '', art, playing: !!t && !isPaused(), want: !!t && (wantPlay || !!extHold), fav: !!t && isFav(t), canFav: !!t && !t.local,
     light: isLight(), anim: set.anim, hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
   if (window.ghm?.mini) { // PC: textos e cores para o painel de personalizar do mini player
     const css = getComputedStyle(h);
@@ -2720,8 +2793,8 @@ setInterval(() => {
   else try { navigator.mediaSession?.setPositionState?.(pos); } catch {}
 }, 1000);
 const MEDIA_ACTIONS = {
-  play: () => { if (isPaused()) toggle(); }, pause: () => { if (!isPaused()) toggle(); },
-  nexttrack: next, previoustrack: prev, stop: () => { if (!isPaused()) toggle(); },
+  play: () => { if (isPaused()) toggle(); }, pause: () => { dropHold(); if (!isPaused()) toggle(); },
+  nexttrack: next, previoustrack: prev, stop: () => { dropHold(); if (!isPaused()) toggle(); },
   seekto: d => d?.seekTime != null && seekTo(d.seekTime),
   seekforward: () => seekTo(Math.min(curDur(), curTime() + 10)), seekbackward: () => seekTo(Math.max(0, curTime() - 10)),
 };
@@ -3756,7 +3829,7 @@ const setLevel = v => { audio.volume = v; yt?.setVolume?.(v * 100); };
 let fadeT = 0;
 function fadeStop(ms, msg) {
   if (idx < 0 || isPaused()) return;
-  wantPlay = false; clearInterval(fadeT);
+  wantPlay = false; clearInterval(fadeT); holdResume(true);
   const v0 = savedVol(), t0 = performance.now(), seq = playSeq;
   fadeT = setInterval(() => {
     const k = Math.max(0, 1 - (performance.now() - t0) / ms);
@@ -3764,6 +3837,40 @@ function fadeStop(ms, msg) {
     setLevel(v0 * k * k);
     if (!k) { clearInterval(fadeT); mode === 'yt' ? yt?.pauseVideo?.() : audio.pause(); setTimeout(() => setLevel(v0), 250); if (msg) toast(msg); }
   }, 40);
+}
+// Android: pausada porque outro app começou a tocar. Quando o outro calar (você saiu dele), volta sozinha, abrindo o som aos poucos.
+var extHold = 0; // número da música que está esperando para voltar
+function holdResume(known) {
+  if (!GHN?.holdResume || idx < 0) return;
+  extHold = playSeq;
+  nativeOn(GHN, 'holdEnd', holdEnd).then(() => GHN.holdResume({ on: true, known: !!known })).catch(() => { extHold = 0; });
+  widgetPush(); // continua querendo tocar: a página fica ativa em segundo plano
+}
+function dropHold() { if (!extHold) return; extHold = 0; GHN.holdResume({ on: false }).catch(() => {}); widgetPush(); }
+function holdEnd({ go } = {}) {
+  const mine = extHold && extHold === playSeq; extHold = 0;
+  if (go && mine && !wantPlay && isPaused()) fadeIn(); else widgetPush();
+}
+function fadeIn() {
+  if (curTime() > 3) seekTo(curTime() - 1.5); // volta um tiquinho para pegar o embalo
+  wantPlay = true; kickTries = 0; openVolume(); resume(); widgetPush();
+}
+// o próprio Android devolveu o som (interrupção curta): a volta também abre aos poucos
+function cameBack() { if (!extHold) return; const mine = extHold === playSeq; dropHold(); if (mine) openVolume(); }
+function openVolume() {
+  clearInterval(fadeT);
+  const seq = playSeq;
+  setLevel(0);
+  toast(T('backPlay'));
+  let t0 = 0; const asked = performance.now();
+  fadeT = setInterval(() => {
+    const now = performance.now(), gone = seq !== playSeq || !wantPlay;
+    if (!t0 && !gone && isPaused() && now - asked < 8000) return; // ainda não começou a sair som
+    t0 ||= now;
+    const k = gone ? 1 : Math.min(1, (now - t0) / 2800);
+    setLevel(savedVol() * k * k);
+    if (k === 1) clearInterval(fadeT);
+  }, 50);
 }
 window.ghm?.onOtherMedia?.(() => fadeStop(2500, T('otherApp')));
 // Android: outro app tocando junto (ex.: TikTok só abaixa o volume dos outros, então o sistema não pausa a música).
@@ -5560,6 +5667,62 @@ document.addEventListener('visibilitychange', () => { liveDirty = true; if (!doc
 navigator.mediaDevices?.addEventListener?.('devicechange', () => setTimeout(devScan, 800));
 setTimeout(devScan, 2500);
 
+// ---------- Atualizar a página: puxar para baixo (celular) ou F5 (PC) ----------
+// Redesenha a tela aberta buscando tudo de novo; a música continua tocando (não recarrega o app).
+let refreshing = false;
+const ptrAt = () => { $('ptr').style.top = document.querySelector('header').getBoundingClientRect().bottom - 34 + 'px'; }; // a bolinha desce logo abaixo do topo, sem cobrir o nome
+async function pageRefresh() {
+  if (refreshing) return;
+  refreshing = true;
+  const ptr = $('ptr'); ptrAt(); ptr.classList.add('spin'); ptr.style.setProperty('--pull', '64px');
+  const t0 = Date.now(), online = navigator.onLine;
+  try {
+    if (online) {
+      localStorage.removeItem('ghm-hnew'); localStorage.removeItem('ghm-halb'); // novidades e álbuns da Home: busca de novo
+      const p = view === 'pl' && playlists.find(x => x.id === openPl);
+      if (p?.spotify && canFetch()) await importPlaylist(p.spotify).catch(() => {});
+      if (syncCode) syncNow();
+      liveDirty = true; coverSoon();
+    }
+    navAt.open();
+    devScan(false);
+  } finally {
+    setTimeout(() => { ptr.classList.remove('spin'); ptr.style.removeProperty('--pull'); refreshing = false; toast(T(online ? 'pageRefreshed' : 'refreshOff')); }, Math.max(0, 700 - (Date.now() - t0)));
+  }
+}
+if (!window.ghm) {
+  let y0 = null, x0 = 0, pull = 0;
+  const ptr = $('ptr');
+  const stop = () => { y0 = null; ptr.classList.remove('armed'); if (!refreshing) ptr.style.removeProperty('--pull'); };
+  addEventListener('touchstart', e => {
+    const free = e.touches.length === 1 && scrollY <= 0 && !refreshing && !$('np').classList.contains('open') && $('qp').hidden && !e.target.closest('dialog, #djp, #notep, footer, input[type=range], #rw, nav');
+    if (free) ptrAt();
+    y0 = free ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; pull = 0;
+  }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (y0 == null) return;
+    const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!pull && (dx > Math.max(10, dy) || dy < -10)) return stop(); // gesto para o lado (fila) ou rolagem
+    if (scrollY > 0 || e.touches.length > 1) return stop();
+    pull = dy > 10 ? dy : 0;
+    ptr.style.setProperty('--pull', Math.min(pull * .45, 72) + 'px');
+    ptr.classList.toggle('armed', pull > 140);
+  }, { passive: true });
+  addEventListener('touchend', () => { const go = y0 != null && pull > 140; stop(); if (go) pageRefresh(); }, { passive: true });
+  addEventListener('touchcancel', stop, { passive: true });
+}
+// Teclado do celular aberto: o player e o DJ saem da frente do que está sendo digitado.
+{
+  let tallest = innerHeight, width = innerWidth;
+  const typing = () => {
+    if (innerWidth !== width) { width = innerWidth; tallest = innerHeight; }
+    tallest = Math.max(tallest, innerHeight);
+    const field = document.activeElement?.matches?.('input:not([type=range], [type=checkbox], [type=radio], [type=file]), textarea');
+    document.documentElement.classList.toggle('typing', !!field && tallest - innerHeight > 150);
+  };
+  addEventListener('resize', typing); document.addEventListener('focusin', typing); document.addEventListener('focusout', () => setTimeout(typing, 50));
+}
+
 // ---------- Sincronização por código ----------
 // GHM2: JSON compacto em base64 com IDs (favoritas, playlists com nome e músicas, chave). Os dados vêm de novo das fontes.
 const b64e = s => { let b = ''; for (const c of new TextEncoder().encode(s)) b += String.fromCharCode(c); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -5664,7 +5827,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.1.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.1.1', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
