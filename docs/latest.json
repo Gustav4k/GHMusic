@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.2.3",
- "body": "## Correção da 2.2.3\n\n**A música não pausa mais sozinha com o aviso de “outro app”**\n- Celular: o app contava o próprio player antigo como outro aplicativo ao trocar de música (acontecia sempre ao ir para uma faixa do SoundCloud). Agora ele reconhece os próprios players e nunca pausa sozinho com o GHMusic na tela.\n- Outro app que começa a tocar com o GHMusic em segundo plano continua pausando a música, e ela volta quando ele para.\n- PC: sons passageiros de outros programas (menos de 1,5 s) não pausam mais, e pausar pela tecla ou pelo fone não mostra mais esse aviso.\n",
+ "tag_name": "v2.3.0",
+ "body": "## Novidades da 2.3.0\n\n**Reconhecer música (tipo Shazam)**\n- Botão na Home e na Busca. No PC o app ouve o som do computador; no celular, o microfone ou o som de outro app (Android 10+).\n- Atalho nos controles rápidos e widget na tela inicial, para reconhecer sem sair do TikTok.\n- De graça, funciona com trechos cantados. Alguns apps não deixam capturar o som: aí use o microfone, sem fone.\n- Opcional: token da AudD (serviço pago) para reconhecer pelo próprio som.\n\n**Achar pela letra:** escreva um trecho que você lembra.\n\n**Playlists:** fixar no topo, pastas, procurar dentro da playlist e reordenar arrastando.\n\n**Nunca mais tocar:** bloqueie uma música ou um artista; a fila e o DJ pulam.\n\n**Despertador com música:** volume subindo, soneca e repetição diária.\n\n**Modo descanso:** capa grande, relógio e letra quando ninguém está mexendo.\n\n**Conquistas:** medalhas por dias seguidos, artistas, horas ouvidas e mais.\n\n**Como usar:** a aba explica todas as novidades.\n\n**Correções:** o app não congela mais enquanto transcreve no aparelho, e a transcrição detecta o idioma em vez de presumir inglês.\n",
  "assets": [
   {
-   "name": "GHMusic-2.2.3.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.3/GHMusic-2.2.3.exe",
-   "size": 120657369,
-   "digest": "sha256:60e397d4b130940a0041596d943f3fd30d1024b911ff7deb3ddcc68e7adb29f0"
+   "name": "GHMusic-2.3.0.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.3.0/GHMusic-2.3.0.exe",
+   "size": 120672925,
+   "digest": "sha256:6b9cbbd1c882ed1f3a827a8f251241acd44919363338587764620c5920864f4c"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.2.3/GHMusic.apk",
-   "size": 5543364,
-   "digest": "sha256:1b7d594dda62bddb957dee2529b384b3a495bb63fea6d0eccf82e764f2526add"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.3.0/GHMusic.apk",
+   "size": 5840693,
+   "digest": "sha256:5f1f36fd9f07c8c469f438d4330ec27c9e1e639de0cb5c19fb27169bfb577da7"
   }
  ]
 }
