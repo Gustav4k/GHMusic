@@ -504,7 +504,7 @@ public class GHNativePlugin extends Plugin {
         boolean allowed = androidx.core.app.NotificationManagerCompat.from(getContext()).areNotificationsEnabled();
         Long at = call.getData().has("at") ? call.getData().optLong("at") : null;
         if (allowed && at != null && at > System.currentTimeMillis())
-            AlarmReceiver.set(getContext(), at, Boolean.TRUE.equals(call.getBoolean("daily", false)), call.getData().optLong("next"), clip(call.getString("title", ""), 80), clip(call.getString("text", ""), 120), clip(call.getString("stop", ""), 40));
+            AlarmReceiver.set(getContext(), at, call.getData().optInt("days") & 127, call.getData().optLong("next"), clip(call.getString("title", ""), 80), clip(call.getString("text", ""), 120), clip(call.getString("stop", ""), 40));
         JSObject o = new JSObject(); o.put("ok", allowed); call.resolve(o);
     }
 

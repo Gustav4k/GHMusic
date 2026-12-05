@@ -23,5 +23,6 @@ contextBridge.exposeInMainWorld('ghm', {
   aiModels: (prov, key) => ipcRenderer.invoke('aiModels', prov, key),
   devices: () => ipcRenderer.invoke('devices'),
   openSound: () => ipcRenderer.send('openSound'),
+  edit: a => ipcRenderer.send('edit', String(a)),
   onOpenLink: fn => ipcRenderer.on('openLink', (_e, u) => fn(String(u))),
 });

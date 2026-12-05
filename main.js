@@ -265,16 +265,6 @@ app.whenReady().then(() => {
     else if (/^https:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
-  // O Electron não tem menu de botão direito: sem isso, "Colar" não aparece nos campos.
-  win.webContents.on('context-menu', (_e, p) => {
-    if (!p.isEditable && !p.selectionText) return;
-    Menu.buildFromTemplate([
-      { role: 'cut', label: 'Recortar', enabled: p.isEditable && !!p.selectionText },
-      { role: 'copy', label: 'Copiar', enabled: !!p.selectionText },
-      { role: 'paste', label: 'Colar', enabled: p.isEditable },
-      { role: 'selectAll', label: 'Selecionar tudo' },
-    ]).popup();
-  });
   // Sincronia automática da letra: enquanto a música do app toca, ele "ouve" o som que sai do PC para achar quando a voz
   // entra e acertar o tempo da letra. Só a página principal do app pode pedir. A imagem pedida é a da própria janela
   // (descartada na hora), nunca a tela. Nada é gravado nem enviado: a análise é feita na memória, ao vivo.
@@ -320,6 +310,8 @@ function btQuery() {
   })).finally(() => { btRun = null; });
 }
 ipcMain.handle('devices', e => fromApp(e) ? btQuery().then(bt => ({ name: require('os').hostname(), bt })) : null);
+// menu do botão direito é desenhado pela página; aqui só os quatro comandos de edição
+ipcMain.on('edit', (e, a) => { if (fromApp(e) && ['cut', 'copy', 'paste', 'selectAll'].includes(a)) e.sender[a](); });
 ipcMain.on('openSound', e => { if (fromApp(e)) shell.openExternal('ms-settings:sound'); });
 
 // ---------- Mini player flutuante ----------

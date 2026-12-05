@@ -35,8 +35,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         else if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) restore(ctx);
     }
 
-    static void set(Context ctx, long at, boolean daily, long next, String title, String text, String stop) {
-        prefs(ctx).edit().putLong("next", next).putLong("at", at).putBoolean("daily", daily).putString("title", title).putString("text", text).putString("stop", stop).apply();
+    // days: dias em que repete, um bit por dia (bit 0 = domingo, como Calendar.DAY_OF_WEEK - 1); 0 = toca uma vez só
+    static void set(Context ctx, long at, int days, long next, String title, String text, String stop) {
+        prefs(ctx).edit().putLong("next", next).putLong("at", at).putInt("days", days).remove("daily").putString("title", title).putString("text", text).putString("stop", stop).apply();
         schedule(ctx, at);
     }
 
@@ -71,17 +72,25 @@ public class AlarmReceiver extends BroadcastReceiver {
         long at = sp.getLong("at", 0);
         if (at == 0) return;
         if (at <= System.currentTimeMillis()) {
-            if (!sp.getBoolean("daily", false)) { sp.edit().remove("at").apply(); return; }
-            at = nextDay(at);
-            sp.edit().putLong("at", at).apply();
+            if (days(sp) == 0) { sp.edit().remove("at").apply(); return; }
+            at = following(sp, at);
+            sp.edit().putLong("at", at).remove("next").apply();
         }
         schedule(ctx, at);
     }
 
-    private static long nextDay(long at) { // mesmo horário no próximo dia que ainda não passou
+    private static int days(SharedPreferences sp) { return sp.getInt("days", sp.getBoolean("daily", false) ? 127 : 0); } // "daily": marcado na 2.3.0
+
+    private static long following(SharedPreferences sp, long at) { // na soneca, "next" guarda o horário de sempre
+        long next = sp.getLong("next", 0);
+        return next > System.currentTimeMillis() ? next : nextDay(at, days(sp));
+    }
+
+    private static long nextDay(long at, int days) { // mesmo horário no próximo dia marcado que ainda não passou
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(at);
-        do c.add(Calendar.DAY_OF_MONTH, 1); while (c.getTimeInMillis() <= System.currentTimeMillis());
+        do c.add(Calendar.DAY_OF_MONTH, 1);
+        while (c.getTimeInMillis() <= System.currentTimeMillis() || (days & 1 << (c.get(Calendar.DAY_OF_WEEK) - 1)) == 0);
         return c.getTimeInMillis();
     }
 
@@ -89,8 +98,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         SharedPreferences sp = prefs(ctx);
         long at = sp.getLong("at", 0);
         if (at == 0) return;
-        if (sp.getBoolean("daily", false)) { // na soneca, "next" guarda o horário de sempre
-            long next = sp.getLong("next", 0) > System.currentTimeMillis() ? sp.getLong("next", 0) : nextDay(at);
+        if (days(sp) != 0) {
+            long next = following(sp, at);
             sp.edit().putLong("at", next).remove("next").apply(); schedule(ctx, next);
         }
         else sp.edit().remove("at").apply();
