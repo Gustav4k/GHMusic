@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.0",
- "body": "## Playlists\n- Ao reordenar, a música levantada acompanha o dedo (ou o mouse), as outras deslizam para abrir espaço e ela encaixa ao soltar. As setas do teclado também animam.\n\n## Despertar com música\n- Novo botão **Despertar** na tela inicial. Quando o alarme está ligado, o botão mostra a hora.\n\n## Correções\n- Android: o app podia fechar sozinho quando a reprodução mudava com ele fora da tela.\n- PC: na janela bem estreita, a engrenagem não cai mais para a linha de baixo.\n",
+ "tag_name": "v2.6.1",
+ "body": "## Conquistas\n- Completou todas? Chega um nível novo, mais difícil: uma medalha por tipo valendo o dobro (200 dias seguidos, 1000 horas, 2000 músicas…). Completando esse, vem o próximo.\n- O app avisa no sino quando um nível novo aparece.\n- Medalha ganha agora fica ganha, mesmo que o número diminua depois (por exemplo, ao apagar uma playlist).\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.0.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.0/GHMusic-2.6.0.exe",
-   "size": 120696033,
-   "digest": "sha256:76df756ae372beede8f16d65e34d590839ca9fa84ded58e3c5c406952be37a3f"
+   "name": "GHMusic-2.6.1.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.1/GHMusic-2.6.1.exe",
+   "size": 120698693,
+   "digest": "sha256:9ac8cd79855c8cafde25dba9c9bbf7e3902bd0687042d5e38cb723689f2703c9"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.0/GHMusic.apk",
-   "size": 5652221,
-   "digest": "sha256:c1342f2419a63d79c4d36ae8fe71c87c992e23676eff278734d85c188c5377ff"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.1/GHMusic.apk",
+   "size": 5635140,
+   "digest": "sha256:eea8b8b303014bb82c9ad1683dc3bea72d5d3d3d3aa902c5680902985f9d132f"
   }
  ]
 }
