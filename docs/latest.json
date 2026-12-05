@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.4.0",
- "body": "## Novidades da 2.4.0\n\n**Jogo \"Qual música é essa?\"** (botão na Home)\n- Toca um trecho de 10 segundos e você escolhe entre quatro músicas. São 10 perguntas.\n- Só entram músicas das suas playlists e favoritas, e outras parecidas com elas (em geral 7 e 3).\n- Quanto mais rápido você acerta, mais pontos. O app guarda o seu recorde.\n- Com o DJ ligado e uma chave de IA, a IA escolhe as músicas e as alternativas de acordo com o seu gosto. Sem chave o jogo funciona igual.\n- O jogo não mexe na fila, no histórico nem no tempo ouvido, e a sua música volta quando você fecha.\n- Explicado também na aba \"Como usar\".\n",
+ "tag_name": "v2.5.0",
+ "body": "## Novidades da 2.5.0\n\n**Modo sono** (atalho \"Sono\" na Home)\n- Música calma, tela escura e o som sumindo no último minuto.\n- Escolha o tempo: 15, 30, 45 ou 60 minutos, os minutos que quiser (até 12 h) ou uma hora do relógio.\n- Com a chave do YouTube: C418 (Minecraft), piano e ambiente calmos, e sucessos tranquilos.\n- Sem chave: faixas calmas do Audius. Suas playlists e favoritas aparecem nos dois casos.\n\n**Fila com hora de acabar** (atalho \"Hora\"): diga quanto tempo você tem e a fila para por volta dessa hora.\n\n**Modo foco** (atalho \"Foco\"): blocos de concentração e pausas, com a música parando e voltando sozinha.\n\n**Caça às repetidas** (aba Playlists): encontra músicas repetidas e tira só as que você marcar, com desfazer.\n\n**Acelerada e desacelerada:** a velocidade fica no menu da lua, no \"Tocando agora\".\n\n**Rádio desta música:** no botão ⋯ de qualquer música, monta uma fila parecida com ela.\n\n**Visual:** os atalhos da Home viraram uma linha compacta de cinco ícones, e o menu da lua rola com o celular deitado.\n\nTudo explicado também na aba \"Como usar\".\n",
  "assets": [
   {
-   "name": "GHMusic-2.4.0.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.4.0/GHMusic-2.4.0.exe",
-   "size": 120681451,
-   "digest": "sha256:0da2e82e850bdb90cd7396936609f11697cc150159ba26f11480f045dbced10a"
+   "name": "GHMusic-2.5.0.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.0/GHMusic-2.5.0.exe",
+   "size": 120695092,
+   "digest": "sha256:5940dec001fb0182903bd0361352c0794ca5ca845e1ce74ce641a4671091379b"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.4.0/GHMusic.apk",
-   "size": 5607336,
-   "digest": "sha256:c90a406bfc24e32a1159294a00a7dc4e78607792755997a2ced1081709d9ae5e"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.0/GHMusic.apk",
+   "size": 5901837,
+   "digest": "sha256:6a55f6b6653c4f6541c672a05d209214e5b64be71c5b83d47edfbfbf82c14d5e"
   }
  ]
 }
