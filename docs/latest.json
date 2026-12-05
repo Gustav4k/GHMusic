@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.3.1",
- "body": "## Novidades da 2.3.1\n\n**Menus com a cara do app** (no lugar dos do Android e do Windows)\n- Escolha de playlist do despertador, IA do DJ e idioma.\n- Relógio do despertador: mesmo mostrador do celular, com as cores do app; dá para digitar o horário.\n- Seletor da cor de destaque.\n- Menu do botão direito no PC (recortar, copiar, colar, selecionar tudo).\n\n**Despertador: escolha quando toca**\n- Uma vez, todos os dias, de segunda a sexta, só no fim de semana ou os dias que você marcar.\n- O app mostra o próximo dia em que vai tocar.\n- Despertadores já ligados continuam funcionando.\n",
+ "tag_name": "v2.4.0",
+ "body": "## Novidades da 2.4.0\n\n**Jogo \"Qual música é essa?\"** (botão na Home)\n- Toca um trecho de 10 segundos e você escolhe entre quatro músicas. São 10 perguntas.\n- Só entram músicas das suas playlists e favoritas, e outras parecidas com elas (em geral 7 e 3).\n- Quanto mais rápido você acerta, mais pontos. O app guarda o seu recorde.\n- Com o DJ ligado e uma chave de IA, a IA escolhe as músicas e as alternativas de acordo com o seu gosto. Sem chave o jogo funciona igual.\n- O jogo não mexe na fila, no histórico nem no tempo ouvido, e a sua música volta quando você fecha.\n- Explicado também na aba \"Como usar\".\n",
  "assets": [
   {
-   "name": "GHMusic-2.3.1.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.3.1/GHMusic-2.3.1.exe",
-   "size": 120680220,
-   "digest": "sha256:e2093ca75c58a08a6d17e39f0ed492151114c5ff790e142baec5046b881bc31f"
+   "name": "GHMusic-2.4.0.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.4.0/GHMusic-2.4.0.exe",
+   "size": 120681451,
+   "digest": "sha256:0da2e82e850bdb90cd7396936609f11697cc150159ba26f11480f045dbced10a"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.3.1/GHMusic.apk",
-   "size": 5599548,
-   "digest": "sha256:995e15ce5b06c561f18f39ccffd0bce4e8295509e5288f10259ddcc756193969"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.4.0/GHMusic.apk",
+   "size": 5607336,
+   "digest": "sha256:c90a406bfc24e32a1159294a00a7dc4e78607792755997a2ced1081709d9ae5e"
   }
  ]
 }
