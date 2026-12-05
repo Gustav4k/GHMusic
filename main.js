@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, net, session, Menu, clipboard, safeStorage } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, net, session, Menu, clipboard, safeStorage, webFrameMain } = require('electron');
 const path = require('path');
 
 // Só a página principal do app (index.html local) pode usar as funções sensíveis; a janela do Google e o mini player não.
@@ -241,6 +241,9 @@ function registerLinks() { // o Windows passa a abrir links ghmusic:// com este 
   if (process.platform !== 'win32' || !app.isPackaged) return;
   try { app.setAsDefaultProtocolClient('ghmusic', launchExe(), []); } catch {}
 }
+// Acelerada/desacelerada no YouTube: esticar o áudio para manter o tom é o que deixa algumas músicas "borbulhando".
+// Com o tom acompanhando a velocidade (como nos arquivos) o som fica limpo; em 1× não muda nada. Texto fixo.
+const PITCH_JS = "(() => { const fix = v => { v.preservesPitch = false }; document.querySelectorAll('video').forEach(fix); for (const n of ['play', 'ratechange']) document.addEventListener(n, e => fix(e.target), true); })()";
 app.whenReady().then(() => {
   if (!gotLock) return;
   // Menu (escondido) com Editar: garante Ctrl+C / Ctrl+V / Ctrl+A nos campos.
@@ -273,6 +276,10 @@ app.whenReady().then(() => {
     const main = win.webContents.mainFrame;
     if (req.frame !== main || !req.audioRequested) return cb(null);
     cb({ video: main, audio: 'loopback' });
+  });
+  win.webContents.on('did-frame-finish-load', (ev, isMain, pid, rid) => {
+    const f = !isMain && webFrameMain.fromId(pid, rid);
+    if (f && f.url.startsWith('https://www.youtube.com/')) f.executeJavaScript(PITCH_JS).catch(() => {});
   });
   win.once('ready-to-show', () => win.show());
   setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);

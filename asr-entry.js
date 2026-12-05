@@ -28,7 +28,8 @@ const looped = lines => { const n = {}; for (const l of lines) { const k = key(l
 // sem idioma a biblioteca assume inglês (e "traduz" o que é cantado em outra língua): pergunta ao modelo qual é
 async function detectLang(pcm) {
   try {
-    const { input_features } = await asr.processor(pcm.subarray(0, 480000));
+    const from = pcm.length > 960000 ? Math.floor(pcm.length / 3) : 0; // a introdução costuma ser só instrumental
+    const { input_features } = await asr.processor(pcm.subarray(from, from + 480000));
     const cfg = asr.model.generation_config;
     const out = await asr.model.generate({ inputs: input_features, decoder_input_ids: [[cfg.decoder_start_token_id]], max_new_tokens: 1 });
     const id = Number(out.tolist()[0].at(-1));

@@ -58,7 +58,7 @@ public class GHNativePlugin extends Plugin {
             clip(call.getString("idle", ""), 80), art);
         call.resolve();
     }
-    private static String clip(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
+    static String clip(String s, int n) { return s == null ? "" : s.length() > n ? s.substring(0, n) : s; }
     // Pede ao launcher para colocar o widget na tela inicial (o Android mostra a confirmação).
     @PluginMethod
     public void widgetPin(PluginCall call) {
@@ -230,7 +230,7 @@ public class GHNativePlugin extends Plugin {
     // ---------- Chaves dos usuários (YouTube, Claude): criptografadas com uma chave do Android Keystore (AES-GCM) ----------
     // A chave de criptografia nunca sai do chip de segurança do aparelho; no armazenamento do app fica só o texto cifrado.
     private static final java.util.Set<String> SECRETS = new java.util.HashSet<>(java.util.Arrays.asList("ytkey", "djkey", "synckey", "auddkey"));
-    private javax.crypto.SecretKey secretKey() throws Exception {
+    private static javax.crypto.SecretKey secretKey() throws Exception {
         java.security.KeyStore ks = java.security.KeyStore.getInstance("AndroidKeyStore"); ks.load(null);
         if (!ks.containsAlias("ghm_secrets")) {
             javax.crypto.KeyGenerator kg = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
@@ -244,18 +244,19 @@ public class GHNativePlugin extends Plugin {
     public void secretGet(PluginCall call) {
         String name = call.getString("name", "");
         if (!SECRETS.contains(name)) { call.reject("não permitido"); return; }
-        String v = getContext().getSharedPreferences("ghm_secrets", Context.MODE_PRIVATE).getString(name, "");
         JSObject o = new JSObject();
-        try {
-            if (v.isEmpty()) o.put("value", "");
-            else {
-                byte[] all = android.util.Base64.decode(v, android.util.Base64.NO_WRAP);
-                javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-                c.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(), new javax.crypto.spec.GCMParameterSpec(128, all, 0, 12));
-                o.put("value", new String(c.doFinal(all, 12, all.length - 12), java.nio.charset.StandardCharsets.UTF_8));
-            }
-        } catch (Exception e) { o.put("value", ""); }
+        o.put("value", secret(getContext(), name));
         call.resolve(o);
+    }
+    static String secret(Context ctx, String name) { // "" se não há (ou não deu para abrir)
+        try {
+            String v = ctx.getSharedPreferences("ghm_secrets", Context.MODE_PRIVATE).getString(name, "");
+            if (v.isEmpty()) return "";
+            byte[] all = android.util.Base64.decode(v, android.util.Base64.NO_WRAP);
+            javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(), new javax.crypto.spec.GCMParameterSpec(128, all, 0, 12));
+            return new String(c.doFinal(all, 12, all.length - 12), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception e) { return ""; }
     }
     @PluginMethod
     public void secretSet(PluginCall call) {
@@ -534,7 +535,8 @@ public class GHNativePlugin extends Plugin {
     @PluginMethod
     public void recStart(PluginCall call) {
         if (RecognizeService.running) { call.resolve(); return; }
-        if (getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAlias("mic", call, "recPerm"); return; }
+        boolean notif = Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED; // o nome chega por aviso
+        if (notif || getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAliases(new String[] { "mic", "notif" }, call, "recPerm"); return; }
         recGo(call);
     }
 
@@ -564,7 +566,7 @@ public class GHNativePlugin extends Plugin {
 
     @PluginMethod
     public void recCancel(PluginCall call) {
-        if (RecognizeService.running) getContext().startService(new Intent(getContext(), RecognizeService.class).setAction(RecognizeService.CANCEL));
+        if (RecognizeService.running || RecognizeService.waiting != null) getContext().startService(new Intent(getContext(), RecognizeService.class).setAction(RecognizeService.CANCEL));
         call.resolve();
     }
 
@@ -574,13 +576,16 @@ public class GHNativePlugin extends Plugin {
         android.content.SharedPreferences sp = RecognizeService.prefs(getContext());
         long at = sp.getLong("at", 0);
         JSObject o = new JSObject();
-        boolean fresh = at > 0 && System.currentTimeMillis() - at < 30 * 60000;
+        String title = sp.getString("title", "");
+        // trecho: vale 30 min; nome já descoberto: um dia (o aviso pode ser tocado bem depois)
+        boolean fresh = at > 0 && System.currentTimeMillis() - at < (title.isEmpty() ? 30 : 1440) * 60000L;
         o.put("has", fresh); o.put("running", RecognizeService.running);
         if (fresh) {
             boolean silent = sp.getBoolean("silent", false);
             o.put("silent", silent); o.put("source", sp.getString("source", ""));
+            o.put("title", title); o.put("artist", sp.getString("artist", "")); o.put("tried", sp.getBoolean("tried", false));
             java.io.File f = RecognizeService.file(getContext());
-            if (!silent) try (java.io.FileInputStream in = new java.io.FileInputStream(f); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            if (!silent && title.isEmpty()) try (java.io.FileInputStream in = new java.io.FileInputStream(f); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
                 byte[] buf = new byte[16384]; int n;
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 o.put("data", android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP));
@@ -594,6 +599,9 @@ public class GHNativePlugin extends Plugin {
     @PluginMethod
     public void recResult(PluginCall call) { // atualiza o aviso com o nome da música (só quando o app está fora da tela)
         if (!RecognizeService.appOnScreen()) RecognizeService.notifyResult(getContext(), clip(call.getString("title", ""), 120), clip(call.getString("text", ""), 160));
+        getActivity().runOnUiThread(() -> { // a página já respondeu: o serviço pode desligar
+            if (RecognizeService.waiting != null) getContext().startService(new Intent(getContext(), RecognizeService.class).setAction(RecognizeService.CANCEL));
+        });
         call.resolve();
     }
 

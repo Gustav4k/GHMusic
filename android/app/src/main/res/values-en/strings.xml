@@ -14,6 +14,10 @@
     <string name="rec_done">Snippet recorded</string>
     <string name="rec_silent">I heard no sound</string>
     <string name="rec_failed">Could not listen</string>
+    <string name="rec_searching">Finding out which song…</string>
+    <string name="rec_wait">You can stay in the other app</string>
+    <string name="rec_play">Tap to play it in GHMusic</string>
+    <string name="rec_alert">Recognition result</string>
     <string name="rec_tap">Tap to see</string>
     <string name="rec_denied">Without audio permission the song cannot be heard.</string>
 </resources>

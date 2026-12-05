@@ -14,6 +14,10 @@
     <string name="rec_done">Fragmento escuchado</string>
     <string name="rec_silent">No oí ningún sonido</string>
     <string name="rec_failed">No pude escuchar</string>
+    <string name="rec_searching">Averiguando cuál es…</string>
+    <string name="rec_wait">Puedes seguir en la otra app</string>
+    <string name="rec_play">Toca para oírla en GHMusic</string>
+    <string name="rec_alert">Resultado del reconocimiento</string>
     <string name="rec_tap">Toca para ver</string>
     <string name="rec_denied">Sin permiso de audio no se puede oír la canción.</string>
 </resources>

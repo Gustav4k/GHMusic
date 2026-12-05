@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -16,6 +18,12 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         current = this;
         wakeFor(getIntent());
+        // Acelerada/desacelerada no YouTube: o tom acompanha a velocidade (como nos arquivos), em vez de esticar o áudio,
+        // que deixa algumas músicas "borbulhando". Em 1x não muda nada. Roda só dentro das páginas do YouTube.
+        if (getBridge() != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(),
+                "for (const n of ['play', 'ratechange']) document.addEventListener(n, e => { e.target.preservesPitch = false; }, true);",
+                java.util.Collections.singleton("https://www.youtube.com"));
         // Botão Voltar: a página fecha o que está aberto por cima ou volta para a tela anterior.
         // Se a página não responder (ainda carregando), faz o padrão do Android.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
