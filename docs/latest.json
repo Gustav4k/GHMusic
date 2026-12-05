@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.5.2",
- "body": "## Letras: coerência sem perder a gíria\n- Ao escrever, revisar e traduzir com IA, gírias, expressões regionais, palavrões e contrações da música agora são mantidos (nada de trocar por linguagem formal).\n- Letras que a IA já tinha escrito são refeitas uma vez, e as traduções são geradas de novo.\n",
+ "tag_name": "v2.6.0",
+ "body": "## Playlists\n- Ao reordenar, a música levantada acompanha o dedo (ou o mouse), as outras deslizam para abrir espaço e ela encaixa ao soltar. As setas do teclado também animam.\n\n## Despertar com música\n- Novo botão **Despertar** na tela inicial. Quando o alarme está ligado, o botão mostra a hora.\n\n## Correções\n- Android: o app podia fechar sozinho quando a reprodução mudava com ele fora da tela.\n- PC: na janela bem estreita, a engrenagem não cai mais para a linha de baixo.\n",
  "assets": [
   {
-   "name": "GHMusic-2.5.2.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.2/GHMusic-2.5.2.exe",
-   "size": 120695366,
-   "digest": "sha256:62ab94e73c534dab214695e45fa737da8939e1b7b9a26ae16158548d80ad1dd0"
+   "name": "GHMusic-2.6.0.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.0/GHMusic-2.6.0.exe",
+   "size": 120696033,
+   "digest": "sha256:76df756ae372beede8f16d65e34d590839ca9fa84ded58e3c5c406952be37a3f"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.2/GHMusic.apk",
-   "size": 5633292,
-   "digest": "sha256:1d4181d7cb91a5b44b56486f54a02043b0af87933f631d45877717a419e1e1ac"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.0/GHMusic.apk",
+   "size": 5652221,
+   "digest": "sha256:c1342f2419a63d79c4d36ae8fe71c87c992e23676eff278734d85c188c5377ff"
   }
  ]
 }
