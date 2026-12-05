@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.5.1",
- "body": "## Reconhecer música sem abrir o app (celular)\n- O nome da música chega num aviso por cima do app que você está usando.\n- Com token da AudD: funciona direto, mesmo com o GHMusic fora da memória.\n- Sem token: o GHMusic precisa estar aberto em segundo plano; se tiver sido fechado, toque no aviso para ver o resultado.\n\n## Letras mais coerentes\n- Tradução: frases que continuam na linha seguinte agora são traduzidas juntas.\n- Tradução e letra escrita por IA: o pedido à IA exige concordância, acentos e ortografia.\n- Frases inventadas em trechos sem voz (“legendas por…”, “obrigado por assistir”) são descartadas.\n\n## Velocidade\n- Novas velocidades, de 0,5× a 2×, e a letra acompanha.\n- No YouTube o tom agora acompanha a velocidade, com som mais limpo.\n\n## Controles\n- No PC: ícones separados para timer, velocidade, modo descanso e despertador.\n- No celular: o ícone de lua virou um ícone de controles.\n",
+ "tag_name": "v2.5.2",
+ "body": "## Letras: coerência sem perder a gíria\n- Ao escrever, revisar e traduzir com IA, gírias, expressões regionais, palavrões e contrações da música agora são mantidos (nada de trocar por linguagem formal).\n- Letras que a IA já tinha escrito são refeitas uma vez, e as traduções são geradas de novo.\n",
  "assets": [
   {
-   "name": "GHMusic-2.5.1.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.1/GHMusic-2.5.1.exe",
-   "size": 120696651,
-   "digest": "sha256:5455601b7914022d0f37c56ccc10dd858f32515add559615b2fb9e7d175096a6"
+   "name": "GHMusic-2.5.2.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.2/GHMusic-2.5.2.exe",
+   "size": 120695366,
+   "digest": "sha256:62ab94e73c534dab214695e45fa737da8939e1b7b9a26ae16158548d80ad1dd0"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.1/GHMusic.apk",
-   "size": 5931851,
-   "digest": "sha256:fc4e476206bc8aa27635bc5d817982a9f83db209ffd97a963490fbf224062873"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.5.2/GHMusic.apk",
+   "size": 5633292,
+   "digest": "sha256:1d4181d7cb91a5b44b56486f54a02043b0af87933f631d45877717a419e1e1ac"
   }
  ]
 }
