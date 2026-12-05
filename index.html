@@ -3678,7 +3678,7 @@ async function aiHear(blob, name, ctx = {}) {
   if (cfg.chat) { // Gemini/OpenRouter: o áudio vai dentro do chat, e a IA devolve as linhas com o segundo em que começam
     const wav = blob.type === 'audio/wav' ? new Uint8Array(await blob.arrayBuffer()) : await toWav(blob), b64 = b64u(wav).replace(/-/g, '+').replace(/_/g, '/');
     const body = JSON.stringify({ model: (set.aiModel || '').trim() || cfg.chat, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [
-      { type: 'text', text: 'Transcribe the SUNG lyrics of this music audio, in the original language and script, exactly as sung. Do not translate, do not guess or invent words; skip parts without vocals. Answer ONLY with JSON: {"lines":[{"start":seconds_from_start_of_this_audio,"text":"line"}]}. If there are no vocals, answer {"lines":[]}.' + (ctx.prompt ? ' Context (song name and the lines just before this audio; use it only to spell names and words right): ' + ctx.prompt : '') },
+      { type: 'text', text: 'Transcribe the SUNG lyrics of this music audio, in the original language and script, exactly as sung. Do not translate, do not guess or invent words; skip parts without vocals. ' + LY_SLANG + ' Answer ONLY with JSON: {"lines":[{"start":seconds_from_start_of_this_audio,"text":"line"}]}. If there are no vocals, answer {"lines":[]}.' + (ctx.prompt ? ' Context (song name and the lines just before this audio; use it only to spell names and words right): ' + ctx.prompt : '') },
       { type: 'input_audio', input_audio: { data: b64 + '='.repeat((4 - b64.length % 4) % 4), format: 'wav' } }] }] });
     let { status, text } = await aiSend(prov, body);
     if (status === 400 && /response_format|json_object/i.test(String(text))) ({ status, text } = await aiSend(prov, body.replace(',"response_format":{"type":"json_object"}', '')));
@@ -3714,8 +3714,10 @@ function titleLang(t) {
 // tira as repetições em sequência que o reconhecimento inventa em trechos sem voz ("I'm gonna say…" 15 vezes)
 const dropLoops = lines => lines.filter((l, i) => !(i >= 2 && norm(l.text) === norm(lines[i - 1].text) && norm(l.text) === norm(lines[i - 2].text)));
 const hearPrompt = (t, lines = []) => { const tail = lines.slice(-3).map(l => l.text).join(' '); return `${t.title} — ${t.artist}.` + (tail ? ' ' + tail : ''); };
+// Coerência não é formalidade: a gíria da música fica (vale para escrever, revisar e traduzir a letra)
+const LY_SLANG = 'Slang, street talk, regional words, swear words, contractions, invented words and vocal sounds are CORRECT in lyrics: never replace them with standard or formal language, and never "fix" their grammar (examples: tá, tô, pra, cê, mó, parça, "nós vai", gonna, ain\'t, finna, pa\' na\').';
 // Revisão: a IA de texto (qualquer uma) relê a transcrição e corrige palavras ouvidas errado, sem mudar o tempo das linhas
-const AI_LY_V = 3; // letras transcritas antes desta versão são refeitas
+const AI_LY_V = 4; // letras transcritas antes desta versão são refeitas
 async function aiFixLyrics(t, lines) {
   if (!djKey || lines.length < 4) return null;
   const o = await aiJSON(`You fix speech-recognition errors in song lyrics. The lines below were transcribed automatically from a SUNG track with music behind the voice, so some words were misheard (wrong words that sound alike, broken names, nonsense phrases).
@@ -3723,8 +3725,9 @@ Song: "${t.title}" by ${t.artist}. Use what the title says (for example the anim
 Rules:
 - Return {"lines":[...]} with EXACTLY ${lines.length} strings, same order, one per input line. Never merge, split, drop or reorder lines.
 - Fix what is misheard: replace it with the words that sound similar AND make sense in context (story, rhyme, grammar, the names from the title). Keep the original language of each line.
-- Every line must be coherent, correct writing in its language, as a native would write the lyric: spelling, accents, agreement and word order. For Portuguese use Brazilian spelling with all accents, and keep sung forms such as tá, pra, cê. Read neighbouring lines as one sentence.
-- A line that makes no sense must be rewritten as the most plausible phrase that sounds like it.
+- Every line must make sense in its language, written the way the singer says it, with correct accents and spelling (Brazilian spelling for Portuguese). Read neighbouring lines as one sentence.
+- ${LY_SLANG}
+- A line that makes no sense must be rewritten as the most plausible phrase that sounds like it, in the same register as the rest of the song; first consider that it may be slang you should keep.
 - Keep everything that already makes sense exactly as it is. Do not add new verses, do not translate, do not censor.`,
     JSON.stringify({ lines: lines.map(l => l.text) }),
     { type: 'object', additionalProperties: false, required: ['lines'], properties: { lines: { type: 'array', items: { type: 'string' } } } }, 8000, { temp: .1 });
@@ -4334,7 +4337,7 @@ async function trApply(to, auto) {
 }
 // useAI: o usuário escolheu "com IA" (entende gírias); sem isso, o Google Tradutor
 async function translateLyrics(t, lines, src, to, useAI) {
-  const key = `tr6:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
+  const key = `tr7:${t.id}:${to}` + (useAI ? ':ai' : '') + (ly?.src && ly.src !== 'LRCLIB' ? ':' + ly.src : ''), saved = await idb.kvGet(key).catch(() => null);
   if (saved?.map) return { map: new Map(saved.map), by: saved.by };
   const uniq = [...new Set(lines.map(s => s.trim()).filter(s => /\p{L}/u.test(s)))].slice(0, 400);
   let out = null, by = aiName();
@@ -4356,9 +4359,9 @@ async function trClaude(lines, src, to) {
 Rules:
 - Return {"lines":[{"lang":"...","text":"..."}, ...]} with EXACTLY ${lines.length} items, in the same order: item i is input line i. Never merge, split, skip or reorder lines.
 - FIRST identify the language of EACH line on its own ("lang": ISO code such as fr, ar, en, es; transliterated Arabic written in Latin letters is "ar"), then translate that line from that language. Songs often MIX languages (French verses with Arabic lines, English with Spanish), so never assume one language for the whole song. Use the other lines only as context for the meaning.
-- A sentence often runs across several lines. Translate the WHOLE sentence and then spread it over those same lines, so that read in order it is fluent, grammatical ${tgt} (move words between neighbouring lines of one sentence when ${tgt} word order needs it).
+- A sentence often runs across several lines. Translate the WHOLE sentence and then spread it over those same lines, so that read in order it is fluent, natural ${tgt} (move words between neighbouring lines of one sentence when ${tgt} word order needs it).
 - Keep gender, number, person and tense consistent through the song: decide who is speaking, to whom, and about whom.
-- Before answering, reread the whole translation as a native ${tgt} speaker and rewrite anything that sounds broken, literal or makes no sense.
+- Before answering, reread the whole translation as a native ${tgt} speaker and rewrite anything that sounds literal or makes no sense. Natural does not mean formal: keep the song's own register, so slang stays slang, swearing stays swearing${to === 'pt' ? ' and casual forms (pra, tá, tô, cê) are welcome' : ''}; never tidy it into textbook language.
 - Translate by MEANING, never word for word. Slang, idioms and street talk become the equivalent natural slang a ${tgt} speaker really uses${to === 'pt' ? ' (Brazilian Portuguese as Brazilians actually talk)' : ''}.
 - Never leave words of the original language in the translation, except names, brands and vocal sounds (oh, yeah, la la). Do not invent verbs from foreign words.
 ${to === 'pt' ? `- Examples: "I ghost" -> "eu sumo" / "dou um perdido"; "You donut" -> "Seu bobão"; "no cap" -> "sem mentira"; "she ride with me" -> "ela fecha comigo"; "Check your nose, fam" -> "Olha esse nariz, mano"; "Il dit qu'il a beaucoup changé" -> "Ele diz que mudou muito".\n` : ''}- Keep the tone (romantic, aggressive, funny, explicit) without censoring. Read the whole song first so each line fits the story.
@@ -7939,7 +7942,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.5.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.5.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
