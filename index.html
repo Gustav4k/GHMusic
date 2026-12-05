@@ -565,6 +565,8 @@
   #rest { position:fixed; inset:0; z-index:40; background:#000; color:#fff; overflow:hidden; opacity:0; transition:opacity .35s ease; cursor:pointer; -webkit-user-select:none; user-select:none; }
   #rest.show { opacity:1; }
   #rest[hidden] { display:none; }
+  #rest.night > * { opacity:.3; }
+  #rest.night #rsbg { opacity:.06; }
   .rsbg { position:absolute; inset:-60px; width:calc(100% + 120px); height:calc(100% + 120px); object-fit:cover; filter:blur(48px) brightness(.38); }
   .rsin { position:relative; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:min(2.6vh,22px); padding:max(20px,env(safe-area-inset-top)) 24px max(20px,env(safe-area-inset-bottom)); text-align:center; translate:var(--drift,0) var(--drift,0); transition:translate 2s ease; }
   .rsclock b { display:block; font:400 clamp(52px,13vh,120px)/1 var(--serif); letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
@@ -683,7 +685,40 @@
   .qzopts button.no { border-color:#ff4d4d; background:color-mix(in srgb,#ff4d4d 18%,transparent); }
   .qzmsg { margin-top:12px; font-weight:700; overflow-wrap:anywhere; }
   .qzmsg:empty { display:none; }
-  .hbtns { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  /* 2.5: rádio, fila com hora, foco, velocidade e repetidas */
+  #ftdlg, #fcdlg, #dpdlg, #sndlg { width:min(460px,calc(100% - 32px)); }
+  .ftpre { margin-top:12px; }
+  .ftrow { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 2px; font-weight:600; }
+  .ftrow .field { width:64px; padding:7px 8px; text-align:center; border-width:1px; }
+  .ftrow .btn { margin-left:auto; padding:7px 14px; }
+  #ftdlg .alrow, #fcset .alrow, #sndlg .alrow { flex-wrap:nowrap; padding:8px 0; }
+  #ftdlg .alrow > span, #fcset .alrow > span, #sndlg .alrow > span { flex:none; }
+  #ftdlg .alrow .pick, #fcset .alrow .pick, #sndlg .alrow .pick { min-width:0; }
+  #sninfo { margin-top:10px; }
+  @media (max-height:420px) { #sndlg h2 + .help { display:none; } #sndlg { padding-block:14px; } #sndlg h2 { margin-bottom:10px; } #sndlg .alrow { padding:2px 0; } #sninfo { margin-top:4px; } }
+  #sngo:disabled { opacity:.45; cursor:default; }
+  #ftdlg .albtns, #fcdlg .albtns { margin-top:14px; }
+  #ftinfo { margin-top:8px; }
+  #fcset .seg { flex-wrap:nowrap; }
+  #ftgo:disabled, #dpgo:disabled { opacity:.45; cursor:default; }
+  .fcphase { margin-top:18px; text-align:center; font-weight:800; text-transform:uppercase; letter-spacing:.14em; color:var(--hot); }
+  .fcclock { text-align:center; font:800 64px/1.15 var(--sans); font-variant-numeric:tabular-nums; }
+  #fcround { text-align:center; }
+  #fcrun .albtns { justify-content:center; }
+  .dprow { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .dprow input { flex:none; width:20px; height:20px; accent-color:var(--hot); }
+  .dprow span { min-width:0; overflow-wrap:anywhere; }
+  .dprow b { display:block; font-size:14px; line-height:1.3; }
+  .dprow small { display:block; color:var(--dim); font-size:12px; }
+  #dpbody > .a { margin-top:12px; font-weight:700; }
+  .trmenu .sprow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:0 4px 6px; border-bottom:1px solid var(--line); }
+  .trmenu .sprow button { justify-content:center; min-width:42px; padding:8px 0; font-size:12px; font-variant-numeric:tabular-nums; }
+  .trmenu .sprow button[aria-pressed=true] { background:#fff; color:#111; }
+  .hbtns { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:14px; max-width:420px; }
+  .hbtns button { display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; padding:10px 2px 8px; border:1px solid var(--line); border-radius:16px; font:700 10.5px/1.2 var(--sans); font-variant-numeric:tabular-nums; }
+  .hbtns button:hover { border-color:var(--ink); }
+  .hbtns .ic { width:22px; height:22px; }
+  .hbtns b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @media (max-height:520px) { .qzstage { grid-template-columns:auto minmax(0,1fr); align-items:center; margin:8px 0; } .qzorb { width:56px; height:56px; } .qzorb .ic { width:24px; height:24px; } }
   .albtns { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .albtns [hidden] { display:none; }
@@ -886,7 +921,7 @@
   .trdots i:nth-child(2) { animation-delay:.15s; }
   .trdots i:nth-child(3) { animation-delay:.3s; }
   @keyframes trdot { 0%, 60%, 100% { opacity:.35; transform:none; } 30% { opacity:1; transform:translateY(-4px); } }
-  .trmenu { position:absolute; top:44px; right:0; z-index:3; min-width:230px; padding:6px; border-radius:14px; background:#141414ee; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 20px 50px #000a, 0 0 0 1px #ffffff1f; text-transform:none; letter-spacing:0; }
+  .trmenu { overflow-y:auto; position:absolute; top:44px; right:0; z-index:3; min-width:230px; padding:6px; border-radius:14px; background:#141414ee; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); box-shadow:0 20px 50px #000a, 0 0 0 1px #ffffff1f; text-transform:none; letter-spacing:0; }
   .trmenu small { display:block; padding:8px 10px 6px; color:#fff9; font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
   .trmenu button { display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:10px; border-radius:8px; font-size:14px; font-weight:600; color:#fff; }
   .trmenu button:hover, .trmenu button:focus-visible { background:#ffffff1a; }
@@ -926,7 +961,7 @@
   [data-bar=mini] .disc { width:46px; height:46px; }
   [data-bar=mini] footer :is([data-ctl=shuffle], [data-ctl=repeat], [data-ctl=prev]), [data-bar=mini] .vol { display:none; }
   [data-bar=mini] footer .playbtn { width:40px; height:40px; }
-  [data-corners=sharp] :is(.art, .btn, .field, .picklist button, #ctxmenu, #ctxmenu button, .tmbig button, .aldays button, .qzopts button, footer, dialog, .row, .addbox, .notice, .seg, .seg button, #djp, #djsay, .djchips button, #djask input, #notep, .note, .hcount, .hrw, .pill, .achip, .npcover, #ytbox, .rwcard, .rwbtns .btn) { border-radius:0 !important; }
+  [data-corners=sharp] :is(.art, .btn, .field, .picklist button, #ctxmenu, #ctxmenu button, .tmbig button, .aldays button, .qzopts button, .hbtns button, footer, dialog, .row, .addbox, .notice, .seg, .seg button, #djp, #djsay, .djchips button, #djask input, #notep, .note, .hcount, .hrw, .pill, .achip, .npcover, #ytbox, .rwcard, .rwbtns .btn) { border-radius:0 !important; }
   [data-covers=round] :is(.art, .npcover) { border-radius:50% !important; }
   [data-covers=round] .card .art { box-shadow:0 0 0 1px var(--line), 0 10px 26px #0005; }
   #bgfx { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; display:none; }
@@ -1291,6 +1326,48 @@
   <label class="colrow"><span data-i18n="colVal"></span><input type="range" id="colv" min="0" max="100"></label>
   <div class="albtns"><button type="button" class="btn hot" id="colset" data-i18n="pickSet"></button><button type="button" class="btn" id="colcancel" data-i18n="cancel"></button></div>
 </dialog>
+<dialog id="ftdlg" aria-labelledby="ftt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="ftt" data-i18n="ftTitle"></h2>
+  <p class="help" data-i18n="ftHelp"></p>
+  <div class="seg ftpre" id="ftpre" role="group" data-i18n-al="ftTime"></div>
+  <div class="ftrow"><input class="field" id="ftmin" inputmode="numeric" autocomplete="off" data-i18n-al="ftMinutes"><span>min</span><button type="button" class="btn" id="ftuntil" data-i18n="ftUntil"></button></div>
+  <div class="alrow"><span data-i18n="ftSrc"></span><button id="ftsrc"></button></div>
+  <p class="help" id="ftinfo" role="status"></p>
+  <div class="albtns"><button type="button" class="btn hot" id="ftgo" data-i18n="ftGo"></button></div>
+</dialog>
+<dialog id="fcdlg" aria-labelledby="fct">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="fct" data-i18n="fcTitle"></h2>
+  <p class="help" data-i18n="fcHelp"></p>
+  <div id="fcset">
+    <div class="alrow"><span id="fcworkh" data-i18n="fcWorkL"></span><div class="seg" id="fcwork" role="group" aria-labelledby="fcworkh"></div></div>
+    <div class="alrow"><span id="fcresth" data-i18n="fcRestL"></span><div class="seg" id="fcrest" role="group" aria-labelledby="fcresth"></div></div>
+    <div class="alrow"><span id="fcroundsh" data-i18n="fcRounds"></span><div class="seg" id="fcrounds" role="group" aria-labelledby="fcroundsh"></div></div>
+    <div class="alrow"><span data-i18n="fcMusic"></span><button id="fcsrc"></button></div>
+    <div class="albtns"><button type="button" class="btn hot" id="fcgo" data-i18n="fcGo"></button></div>
+  </div>
+  <div id="fcrun" hidden>
+    <p class="fcphase" id="fcphase" role="status"></p><div class="fcclock" id="fcclock" role="timer"></div><p class="help" id="fcround"></p>
+    <div class="albtns"><button type="button" class="btn" id="fcskip" data-i18n="fcSkip"></button><button type="button" class="btn" id="fcstop" data-i18n="fcStop"></button></div>
+  </div>
+</dialog>
+<dialog id="sndlg" aria-labelledby="snt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="snt" data-i18n="snTitle"></h2>
+  <p class="help" data-i18n="snHelp"></p>
+  <div class="alrow"><span data-i18n="fcMusic"></span><button id="snsrc"></button></div>
+  <div class="seg ftpre" id="snpre" role="group" data-i18n-al="snOffIn"></div>
+  <div class="ftrow"><input class="field" id="snmin" inputmode="numeric" autocomplete="off" data-i18n-al="ftMinutes"><span>min</span><button type="button" class="btn" id="snuntil" data-i18n="snUntil"></button></div>
+  <p class="help" id="sninfo" role="status"></p>
+  <div class="albtns"><button type="button" class="btn hot" id="sngo" data-i18n="snGo"></button></div>
+</dialog>
+<dialog id="dpdlg" aria-labelledby="dpt">
+  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
+  <h2 id="dpt" data-i18n="dpTitle"></h2>
+  <div id="dpbody"></div>
+  <div class="albtns"><button type="button" class="btn hot" id="dpgo"></button><button type="button" class="btn" id="dpundo" data-i18n="dpUndo"></button></div>
+</dialog>
 <dialog id="quizdlg" aria-labelledby="qzt">
   <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
   <h2 id="qzt" data-i18n="qzTitle"></h2>
@@ -1390,7 +1467,7 @@
   <div class="npbar">
     <button class="ib" id="npclose" data-i18n-al="close" data-icon="down"></button>
     <span class="npk" data-i18n="nowPlaying"></span><span class="sp"></span>
-    <span class="trwrap"><button class="ib trb" id="slbtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" data-i18n-al="sleepT"></button><div class="trmenu" id="slmenu" role="menu" hidden></div></span>
+    <span class="trwrap"><button class="ib trb" id="slbtn" aria-haspopup="menu" aria-expanded="false" aria-pressed="false" data-i18n-al="moonT"></button><div class="trmenu" id="slmenu" role="menu" hidden></div></span>
     <span class="trwrap"><button class="ib trb" id="trbtn" hidden aria-haspopup="menu" aria-expanded="false"></button><div class="trmenu" id="trmenu" role="menu" hidden></div></span>
     <button class="ib" id="lyalt" hidden data-icon="refresh"></button>
     <button class="ib" id="lytog"></button>
@@ -1432,6 +1509,10 @@
 <script>
 // ---------- Ícones (desenho próprio, traço fino no estilo dos players modernos) ----------
 const ICONS = {
+  radio: '<circle cx="12" cy="12" r="2"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
+  hourglass: '<path d="M6 3h12M6 21h12M7.5 3v3.5L12 12l-4.5 5.5V21M16.5 3v3.5L12 12l4.5 5.5V21"/>',
+  focus: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  dup: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 3.9M12 17.4h.01"/>',
   kbd: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
   listen: '<path d="M3 10v4M7.5 6.5v11M12 3v18M16.5 7.5v9M21 10v4"/>',
@@ -1495,7 +1576,7 @@ const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hid
 const I18N = {
   pt: {
     pageRefreshed: 'Página atualizada', refreshOff: 'Sem internet: mostrando o que está salvo', backPlay: 'Voltando a tocar', devPlayHere: 'Tocar aqui', devVol: 'Volume em {0}', devOld: 'Atualize o GHMusic no outro aparelho para controlar daqui', sleepT: 'Timer para dormir', sleepOff: 'Desligado', sleepMin: '{0} minutos', sleepEnd: 'Ao fim da música', sleepSet: 'A música para em {0} minutos', sleepSetEnd: 'A música para ao fim desta', sleepDone: 'Timer: música pausada', favOn: 'Adicionada às favoritas', favOff: 'Removida das favoritas',
-    blkSong: "Nunca mais tocar esta música", blkSongSub: "Ela é pulada na fila e no DJ", blkArtist: "Nunca mais tocar {0}", blkUndoSong: "Voltar a tocar esta música", blkUndoArtist: "Voltar a tocar {0}", blkDone: "Não vou mais tocar: {0}", blkUndone: "Liberada de novo: {0}", blkAll: "Tudo aqui está bloqueado", sBlocked: "Nunca mais tocar", sBlockedHint: "Toque num item para voltar a ouvir.", sBlockedNone: "Nada bloqueado. Para bloquear, abra o ⋯ de uma música.", plPin: "Fixar no topo", plUnpin: "Desafixar", plPinned: "Fixada no topo", plFolder: "Pasta", folderNew: "Nova pasta…", folderNewT: "Nome da pasta", folderOut: "Tirar da pasta", folderMoved: "Movida para {0}", folderRemoved: "Pasta desfeita. As playlists continuam aqui.", folderUndo: "Desfazer pasta", folderN: "Pasta · {0}", plFind: "Procurar nesta playlist", plNoMatch: "Nada com esse nome aqui.", plSort: "Reordenar", plSortDone: "Pronto", plSortHelp: "Arraste pelo ≡ (ou use as setas do teclado).", plMove: "Mover {0}", bdTitle: "Conquistas", bdCount: "{0} de {1} medalhas", bdStreak: "{0} dias seguidos", bdArtists: "{0} artistas descobertos", bdHours: "Horas ouvidas: {0}", bdSongs: "{0} músicas diferentes", bdPls: "Playlists criadas: {0}", bdFound: "Músicas reconhecidas: {0}", bdNight: "Coruja: {0} h de madrugada", nBadge: "Nova conquista: {0}", nBadgeB: "Toque para ver suas medalhas.", restNow: "Modo descanso agora", sRest: "Modo descanso", sRestHint: "Com a música tocando e ninguém mexendo: capa grande, relógio e letra. Toque para voltar.", restOff: "Desligado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toque para voltar", alTitle: "Despertador com música", alMenu: "Despertador…", alTime: "Horário", alSrc: "Acordar com", alDaily: "Todos os dias", alSave: "Ligar despertador", alOff: "Desligar", alNext: "Vai tocar {0}.", alNone: "Despertador desligado.", alEmpty: "Crie uma playlist ou marque favoritas para acordar com elas.", alHintPc: "No PC o despertador só toca com o GHMusic aberto e o computador ligado (sem suspender).", alHintPhone: "O som sobe aos poucos. Se a música não puder tocar (sem internet, por exemplo), toca o alarme do aparelho. Em Xiaomi, ative também “Início automático” para o GHMusic.", alNoNotif: "Sem a permissão de notificações o despertador não consegue tocar.", alWake: "Hora de acordar", alWakeB: "Toque para abrir o GHMusic.", alSnooze: "Soneca (10 min)", alStop: "Parar música", alKeep: "Já acordei", alSnoozed: "Soneca: volta em 10 minutos.", alOpen: "Configurar", alTomorrow: "amanhã às {0}", alToday: "hoje às {0}", recTitle: "Reconhecer música", recOpen: "Reconhecer música", recIdlePc: "Toque no círculo e dê play no vídeo ou na música (TikTok, YouTube, outro player). Eu ouço o som do PC.", recIdlePhone: "Toque no círculo para ouvir a música à sua volta. Para a que toca no próprio celular (TikTok, vídeos), use “Ouvir outro app” ou o atalho nos controles rápidos.", recGoPc: "Ouvir o som do PC", recGoMic: "Ouvir pelo microfone", recOtherApp: "Ouvir outro app", recCancel: "Cancelar", recWait: "Esperando o som começar…", recOtherWait: "Agora volte ao outro app e deixe a música tocar.", recHearing: "Ouvindo… {0} s", recListening: "Ouvindo… (uns 12 segundos)", recThinking: "Descobrindo qual é…", recSilent: "Não ouvi nenhum som. Alguns apps não deixam capturar o áudio: tire o fone e use o microfone.", recSilentMic: "Não ouvi nenhum som. Aumente o volume e tente de novo (com fone o microfone não ouve a música).", recNoVoice: "Não entendi a letra nesse trecho. Tente um pedaço com mais voz, ou escreva a letra abaixo.", recNone: "Não achei essa música. Tente outro trecho ou escreva a letra.", recErr: "Não consegui ouvir. Confira a permissão e tente de novo.", recNet: "Sem internet não dá para identificar a música.", recNeedWifi: "Na primeira vez o app baixa o “ouvido” (~80 MB): conecte ao Wi-Fi, ou configure uma chave abaixo.", recHeard: "Ouvi: “{0}”", recSure: "é essa", recMaybe: "pode ser", recFind: "Procurar", recLyH: "Achar pela letra", recLyPh: "Um trecho que você lembra", recHist: "Reconhecidas há pouco", recShort: "Atalho no celular", recTile: "Pôr nos controles rápidos", recWidget: "Pôr widget na tela inicial", recShortHint: "Assim você reconhece sem sair do TikTok. Se o botão não aparecer, abra os controles rápidos, toque em editar e arraste “Reconhecer música” para cima.", recNoWidget: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha GHMusic.", recAdv: "Mais precisão (opcional)", recAdvHint: "Sem chave, de graça: o app entende o que é cantado no trecho e procura a letra — funciona com músicas cantadas. Com um token da AudD (serviço pago, com teste grátis em audd.io) o trecho é reconhecido pelo próprio som, até instrumentais; nesse caso o áudio é enviado à AudD.", recKeyPh: "Token da AudD", recKeyBad: "O token da AudD foi recusado. Usei a busca pela letra.", recKeySaved: "Token guardado neste aparelho.", recKeyOff: "Token removido.", hlRecT: "Reconhecer músicas (tipo Shazam)", hlRec1: "Toque em “Reconhecer música” na Home ou na Busca e deixe tocar um trecho.", hlRec2: "No PC o app ouve o som do próprio computador (TikTok, YouTube, outro player). No celular, “Ouvir outro app” pega o som interno e o círculo usa o microfone.", hlRec3: "No celular, ponha o atalho nos controles rápidos ou o widget na tela inicial (botões na própria janela do reconhecedor) para reconhecer sem sair do TikTok.", hlRec4: "De graça, funciona com trechos cantados. Alguns apps não deixam capturar o som: aí use o microfone, sem fone.", hlFindT: "Achar pela letra", hlFind1: "Na janela “Reconhecer música”, escreva um trecho que você lembra e toque em “Procurar”.", hlFind2: "Quanto mais palavras seguidas, melhor. Toque num resultado para ouvir.", hlOrgT: "Fixar, pastas e ordem", hlOrg1: "Dentro de uma playlist, o alfinete fixa no topo e o botão de pasta agrupa playlists.", hlOrg2: "O campo “Procurar nesta playlist” acha uma música sem rolar a lista.", hlOrg3: "Toque em “Reordenar” e arraste pelo ≡. No fim, toque em “Pronto”.", hlBlkT: "Nunca mais tocar", hlBlk1: "No ＋ (ou ⋯) de uma música, bloqueie a música ou o artista: a fila e o DJ passam a pular.", hlBlk2: "Para liberar, abra Configurações › Reprodução e toque no nome bloqueado.", hlRestT: "Modo descanso", hlRest1: "Com a música tocando e sem ninguém mexer, aparecem a capa grande, o relógio e a letra. Toque para voltar.", hlRest2: "Escolha o tempo em Configurações › Reprodução, ou ligue na hora pelo menu da lua.", hlAlmT: "Despertador com música", hlAlm1: "Em Configurações › Reprodução (ou no menu da lua), escolha o horário e a playlist.", hlAlm2: "O volume sobe aos poucos e há soneca de 10 minutos. Em Repetir, escolha uma vez, todos os dias, de segunda a sexta, só no fim de semana ou os dias que quiser.", hlAlm3: "No PC o app precisa estar aberto. No celular, permita as notificações (em Xiaomi, também o “Início automático”).", hlBdT: "Conquistas", hlBd1: "Na Home, o troféu no quadro do tempo ouvindo abre as suas medalhas.", hlBd2: "Você ganha medalhas por dias seguidos, artistas descobertos, horas ouvidas e mais.", pickSet: "Definir", pickClear: "Limpar", tmKeys: "Digitar o horário", tmHour: "Hora", tmMinute: "Minutos", colHue: "Cor", colSat: "Intensidade", colVal: "Brilho", colHex: "Código da cor", edCut: "Recortar", edCopy: "Copiar", edPaste: "Colar", edAll: "Selecionar tudo", alRepeat: "Repetir", alOnce: "Uma vez", alWorkdays: "Seg a sex", alWeekend: "Fim de semana", alOn: "{0} às {1}", qzTitle: "Qual música é essa?", qzIntro: "O DJ monta {0} perguntas com músicas das suas playlists e outras parecidas com elas. Ouça o trecho e diga qual é: quanto mais rápido, mais pontos.", qzFew: "O jogo se baseia nas suas playlists e favoritas. Monte uma playlist ou favorite pelo menos 4 músicas.", qzBest: "Recorde: {0} pontos", qzStart: "Começar", qzLoading: "Procurando um trecho…", qzNoSound: "Não consegui tocar os trechos. Confira a internet.", qzRound: "Pergunta {0} de {1} · {2} pontos", qzRight: "Acertou! +{0}", qzWrong: "Era “{0}”.", qzNext: "Próxima", qzSee: "Ver resultado", qzEnd: "{0} pontos · {1} de {2} certas", qzNewBest: "Novo recorde!", qzRedo: "Jogar de novo", qzAgain: "Ouvir o trecho de novo", hlQuizT: "Qual música é essa?", hlQuiz1: "Na Home, toque em “Qual música é essa?”: ouça um trecho e escolha entre quatro nomes. As músicas vêm das suas playlists e favoritas, mais algumas parecidas que o DJ escolhe pelo seu gosto (com chave de IA, ela monta as perguntas).", hlQuiz2: "Responder rápido vale mais pontos e o app guarda seu recorde. O botão redondo repete o trecho.", qzBuilding: "O DJ está montando o jogo…", qzRel: "parecida com as suas", scHelp: "Como usar", hlIntro: "Toque num assunto para ver como usar.", hlPlayT: "Tocar música", hlPlay1: "Toque numa capa para tocar. Use a busca para achar músicas e artistas.", hlPlay2: "Para ouvir músicas comerciais inteiras, ative a chave grátis do YouTube em Configurações › Conta. Sem ela, tocam só 30 segundos.", hlPlay3: "No PC: Espaço toca e pausa, Esc fecha a tela da música e F5 atualiza a página. No celular, puxe a tela para baixo para atualizar.", hlGestT: "Gestos no player", hlGest1: "Com o dedo, deslize o player para os lados para trocar de música e para cima para abrir a tela da música.", hlGest2: "Na tela da música, deslize a capa ou o nome para os lados.", hlGest3: "Dois toques (ou dois cliques) na capa colocam ou tiram das favoritas.", hlGest4: "Numa lista, arraste a música para a direita com o dedo para pôr na fila.", hlLibT: "Fila, favoritas e playlists", hlLib1: "O ＋ (ou ⋯) de uma música abre as opções: tocar em seguida, pôr na fila ou numa playlist.", hlLib2: "O botão da fila mostra o que vem depois e o que você tocou há pouco. Dá para tirar músicas ou limpar.", hlLib3: "O coração guarda a música em Favoritas.", hlLib4: "Em Playlists você cria as suas ou cola o link de uma playlist do Spotify ou do SoundCloud.", hlOffT: "Ouvir sem internet", hlOff1: "Toque em “Baixar” numa música do Audius, ou no botão de baixar de uma playlist.", hlOff2: "Músicas comerciais não podem ser baixadas. Se você tem os arquivos, adicione em “No aparelho”.", hlSleepT: "Timer para dormir", hlSleep1: "Na tela da música, toque na lua e escolha 15, 30 ou 60 minutos, ou “Ao fim da música”.", hlSleep2: "O volume diminui aos poucos e a música pausa. O timer vale só no aparelho em que você ligou.", hlLyrT: "Letras", hlLyr1: "A letra aparece na tela da música. Toque numa linha para ir àquele ponto.", hlLyr2: "Se estiver adiantada ou atrasada, ajuste com − e +. Se for a letra errada, o botão de setas busca em outra fonte.", hlLyr3: "Quando a letra é em outro idioma, aparece o botão de traduzir. O microfone esconde ou mostra a letra.", hlSynT: "PC e celular juntos", hlSyn1: "Em Configurações › Conta › Sincronizar aparelhos, toque em “Ativar” num aparelho e em “Entrar com código” no outro.", hlSyn2: "Playlists, favoritas, aparência, histórico e tempo ouvido ficam iguais nos dois.", hlRemT: "Controlar de um aparelho pelo outro", hlRem1: "Com a sincronização ligada e o GHMusic aberto no PC e no celular, o que toca num aparece no outro: pausar, pular, voltar e arrastar a barra controlam o aparelho que está tocando.", hlRem2: "Toque em “Tocando em …” para mudar o volume de lá ou, em “Tocar aqui”, trazer a música para onde você está. No PC, o volume do player também vale para lá.", hlRem3: "Para levar a música para outro aparelho, toque no botão de aparelhos e escolha o destino.", hlDjT: "DJ com IA", hlDj1: "O ✦ no canto abre o DJ: “Tocar meu mix” monta uma sequência com o seu gosto.", hlDj2: "Funciona sem chave. Com uma chave de IA (Configurações › DJ e IA) ele escolhe e apresenta como um DJ de rádio e traduz letras sem limite.", hlBgT: "Outros apps e bateria", hlBg1: "Se outro app começar a tocar, a música abaixa e pausa. No celular, ela volta sozinha quando você sai dele.", hlBg2: "Se o celular parar a música em segundo plano, toque em “Liberar” em Configurações › Reprodução › Tocar sem interrupções.", hlMoreT: "Widget, avisos e atualizações", hlMore1: "No PC há um mini player na área de trabalho; no celular, um widget na tela inicial (Configurações › Reprodução).", hlMore2: "A Home mostra o seu tempo ouvindo. O sino guarda avisos, conquistas e a sua Retrospectiva.", hlMore3: "Em Configurações › Atualizações você procura versões novas ou deixa o app se atualizar sozinho.",
+    blkSong: "Nunca mais tocar esta música", blkSongSub: "Ela é pulada na fila e no DJ", blkArtist: "Nunca mais tocar {0}", blkUndoSong: "Voltar a tocar esta música", blkUndoArtist: "Voltar a tocar {0}", blkDone: "Não vou mais tocar: {0}", blkUndone: "Liberada de novo: {0}", blkAll: "Tudo aqui está bloqueado", sBlocked: "Nunca mais tocar", sBlockedHint: "Toque num item para voltar a ouvir.", sBlockedNone: "Nada bloqueado. Para bloquear, abra o ⋯ de uma música.", plPin: "Fixar no topo", plUnpin: "Desafixar", plPinned: "Fixada no topo", plFolder: "Pasta", folderNew: "Nova pasta…", folderNewT: "Nome da pasta", folderOut: "Tirar da pasta", folderMoved: "Movida para {0}", folderRemoved: "Pasta desfeita. As playlists continuam aqui.", folderUndo: "Desfazer pasta", folderN: "Pasta · {0}", plFind: "Procurar nesta playlist", plNoMatch: "Nada com esse nome aqui.", plSort: "Reordenar", plSortDone: "Pronto", plSortHelp: "Arraste pelo ≡ (ou use as setas do teclado).", plMove: "Mover {0}", bdTitle: "Conquistas", bdCount: "{0} de {1} medalhas", bdStreak: "{0} dias seguidos", bdArtists: "{0} artistas descobertos", bdHours: "Horas ouvidas: {0}", bdSongs: "{0} músicas diferentes", bdPls: "Playlists criadas: {0}", bdFound: "Músicas reconhecidas: {0}", bdNight: "Coruja: {0} h de madrugada", nBadge: "Nova conquista: {0}", nBadgeB: "Toque para ver suas medalhas.", restNow: "Modo descanso agora", sRest: "Modo descanso", sRestHint: "Com a música tocando e ninguém mexendo: capa grande, relógio e letra. Toque para voltar.", restOff: "Desligado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toque para voltar", alTitle: "Despertador com música", alMenu: "Despertador…", alTime: "Horário", alSrc: "Acordar com", alDaily: "Todos os dias", alSave: "Ligar despertador", alOff: "Desligar", alNext: "Vai tocar {0}.", alNone: "Despertador desligado.", alEmpty: "Crie uma playlist ou marque favoritas para acordar com elas.", alHintPc: "No PC o despertador só toca com o GHMusic aberto e o computador ligado (sem suspender).", alHintPhone: "O som sobe aos poucos. Se a música não puder tocar (sem internet, por exemplo), toca o alarme do aparelho. Em Xiaomi, ative também “Início automático” para o GHMusic.", alNoNotif: "Sem a permissão de notificações o despertador não consegue tocar.", alWake: "Hora de acordar", alWakeB: "Toque para abrir o GHMusic.", alSnooze: "Soneca (10 min)", alStop: "Parar música", alKeep: "Já acordei", alSnoozed: "Soneca: volta em 10 minutos.", alOpen: "Configurar", alTomorrow: "amanhã às {0}", alToday: "hoje às {0}", recTitle: "Reconhecer música", recOpen: "Reconhecer música", recIdlePc: "Toque no círculo e dê play no vídeo ou na música (TikTok, YouTube, outro player). Eu ouço o som do PC.", recIdlePhone: "Toque no círculo para ouvir a música à sua volta. Para a que toca no próprio celular (TikTok, vídeos), use “Ouvir outro app” ou o atalho nos controles rápidos.", recGoPc: "Ouvir o som do PC", recGoMic: "Ouvir pelo microfone", recOtherApp: "Ouvir outro app", recCancel: "Cancelar", recWait: "Esperando o som começar…", recOtherWait: "Agora volte ao outro app e deixe a música tocar.", recHearing: "Ouvindo… {0} s", recListening: "Ouvindo… (uns 12 segundos)", recThinking: "Descobrindo qual é…", recSilent: "Não ouvi nenhum som. Alguns apps não deixam capturar o áudio: tire o fone e use o microfone.", recSilentMic: "Não ouvi nenhum som. Aumente o volume e tente de novo (com fone o microfone não ouve a música).", recNoVoice: "Não entendi a letra nesse trecho. Tente um pedaço com mais voz, ou escreva a letra abaixo.", recNone: "Não achei essa música. Tente outro trecho ou escreva a letra.", recErr: "Não consegui ouvir. Confira a permissão e tente de novo.", recNet: "Sem internet não dá para identificar a música.", recNeedWifi: "Na primeira vez o app baixa o “ouvido” (~80 MB): conecte ao Wi-Fi, ou configure uma chave abaixo.", recHeard: "Ouvi: “{0}”", recSure: "é essa", recMaybe: "pode ser", recFind: "Procurar", recLyH: "Achar pela letra", recLyPh: "Um trecho que você lembra", recHist: "Reconhecidas há pouco", recShort: "Atalho no celular", recTile: "Pôr nos controles rápidos", recWidget: "Pôr widget na tela inicial", recShortHint: "Assim você reconhece sem sair do TikTok. Se o botão não aparecer, abra os controles rápidos, toque em editar e arraste “Reconhecer música” para cima.", recNoWidget: "Segure um espaço vazio da tela inicial, toque em Widgets e escolha GHMusic.", recAdv: "Mais precisão (opcional)", recAdvHint: "Sem chave, de graça: o app entende o que é cantado no trecho e procura a letra — funciona com músicas cantadas. Com um token da AudD (serviço pago, com teste grátis em audd.io) o trecho é reconhecido pelo próprio som, até instrumentais; nesse caso o áudio é enviado à AudD.", recKeyPh: "Token da AudD", recKeyBad: "O token da AudD foi recusado. Usei a busca pela letra.", recKeySaved: "Token guardado neste aparelho.", recKeyOff: "Token removido.", hlRecT: "Reconhecer músicas (tipo Shazam)", hlRec1: "Toque em “Reconhecer música” na Home ou na Busca e deixe tocar um trecho.", hlRec2: "No PC o app ouve o som do próprio computador (TikTok, YouTube, outro player). No celular, “Ouvir outro app” pega o som interno e o círculo usa o microfone.", hlRec3: "No celular, ponha o atalho nos controles rápidos ou o widget na tela inicial (botões na própria janela do reconhecedor) para reconhecer sem sair do TikTok.", hlRec4: "De graça, funciona com trechos cantados. Alguns apps não deixam capturar o som: aí use o microfone, sem fone.", hlFindT: "Achar pela letra", hlFind1: "Na janela “Reconhecer música”, escreva um trecho que você lembra e toque em “Procurar”.", hlFind2: "Quanto mais palavras seguidas, melhor. Toque num resultado para ouvir.", hlOrgT: "Fixar, pastas e ordem", hlOrg1: "Dentro de uma playlist, o alfinete fixa no topo e o botão de pasta agrupa playlists.", hlOrg2: "O campo “Procurar nesta playlist” acha uma música sem rolar a lista.", hlOrg3: "Toque em “Reordenar” e arraste pelo ≡. No fim, toque em “Pronto”.", hlBlkT: "Nunca mais tocar", hlBlk1: "No ＋ (ou ⋯) de uma música, bloqueie a música ou o artista: a fila e o DJ passam a pular.", hlBlk2: "Para liberar, abra Configurações › Reprodução e toque no nome bloqueado.", hlRestT: "Modo descanso", hlRest1: "Com a música tocando e sem ninguém mexer, aparecem a capa grande, o relógio e a letra. Toque para voltar.", hlRest2: "Escolha o tempo em Configurações › Reprodução, ou ligue na hora pelo menu da lua.", hlAlmT: "Despertador com música", hlAlm1: "Em Configurações › Reprodução (ou no menu da lua), escolha o horário e a playlist.", hlAlm2: "O volume sobe aos poucos e há soneca de 10 minutos. Em Repetir, escolha uma vez, todos os dias, de segunda a sexta, só no fim de semana ou os dias que quiser.", hlAlm3: "No PC o app precisa estar aberto. No celular, permita as notificações (em Xiaomi, também o “Início automático”).", hlBdT: "Conquistas", hlBd1: "Na Home, o troféu no quadro do tempo ouvindo abre as suas medalhas.", hlBd2: "Você ganha medalhas por dias seguidos, artistas descobertos, horas ouvidas e mais.", pickSet: "Definir", pickClear: "Limpar", tmKeys: "Digitar o horário", tmHour: "Hora", tmMinute: "Minutos", colHue: "Cor", colSat: "Intensidade", colVal: "Brilho", colHex: "Código da cor", edCut: "Recortar", edCopy: "Copiar", edPaste: "Colar", edAll: "Selecionar tudo", alRepeat: "Repetir", alOnce: "Uma vez", alWorkdays: "Seg a sex", alWeekend: "Fim de semana", alOn: "{0} às {1}", qzTitle: "Qual música é essa?", qzIntro: "O DJ monta {0} perguntas com músicas das suas playlists e outras parecidas com elas. Ouça o trecho e diga qual é: quanto mais rápido, mais pontos.", qzFew: "O jogo se baseia nas suas playlists e favoritas. Monte uma playlist ou favorite pelo menos 4 músicas.", qzBest: "Recorde: {0} pontos", qzStart: "Começar", qzLoading: "Procurando um trecho…", qzNoSound: "Não consegui tocar os trechos. Confira a internet.", qzRound: "Pergunta {0} de {1} · {2} pontos", qzRight: "Acertou! +{0}", qzWrong: "Era “{0}”.", qzNext: "Próxima", qzSee: "Ver resultado", qzEnd: "{0} pontos · {1} de {2} certas", qzNewBest: "Novo recorde!", qzRedo: "Jogar de novo", qzAgain: "Ouvir o trecho de novo", hlQuizT: "Qual música é essa?", hlQuiz1: "Na Home, toque em “Qual música é essa?”: ouça um trecho e escolha entre quatro nomes. As músicas vêm das suas playlists e favoritas, mais algumas parecidas que o DJ escolhe pelo seu gosto (com chave de IA, ela monta as perguntas).", hlQuiz2: "Responder rápido vale mais pontos e o app guarda seu recorde. O botão redondo repete o trecho.", qzBuilding: "O DJ está montando o jogo…", qzRel: "parecida com as suas", srTitle: "Rádio desta música", srMaking: "Montando a rádio de “{0}”…", srReady: "Rádio pronta: {0} músicas parecidas", srQueued: "Rádio pronta: entrou na fila", srNone: "Não achei parecidas com essa música", srBusy: "O DJ já está montando uma fila", srFrom: "Rádio de “{0}”", ftTitle: "Fila com hora de acabar", ftHelp: "A fila acaba mais ou menos nessa hora e para sozinha.", ftTime: "Tempo", ftMinutes: "minutos", ftUntil: "Acabar às…", ftSrc: "Músicas de", ftAll: "Playlists e favoritas", ftEnds: "{0} min · acaba por volta das {1}", ftGo: "Montar e tocar", ftNone: "Nenhuma música inteira cabe nesse tempo. Prévias de 30 s não entram.", ftReady: "{0} músicas, {1}. Acaba por volta das {2}", ftShort: "Só havia música para {0}", ftFrom: "Acaba às {0}", fcTitle: "Modo foco", fcHelp: "A música para na pausa e volta sozinha.", fcWork: "Foco", fcRest: "Pausa", fcRounds: "Rodadas", fcMusic: "Música", fcKeep: "A que está tocando", fcMin: "{0} min", fcGo: "Começar", fcRound: "Rodada {0} de {1}", fcSkip: "Pular etapa", fcStop: "Encerrar", fcNowWork: "Hora de focar", fcNowRest: "Pausa de {0} min", fcDone: "Foco terminado: {0} min", spTitle: "Velocidade", spSlower: "Bem desacelerada", spSlow: "Desacelerada", spNormal: "Normal", spFast: "Acelerada", spFaster: "Bem acelerada", spNo: "O SoundCloud não deixa mudar a velocidade desta música", dpOpen: "Caçar repetidas", dpTitle: "Músicas repetidas", dpNone: "Nenhuma música repetida nas suas playlists.", dpSame: "Repetidas na mesma playlist", dpAcross: "Em mais de uma playlist", dpAcrossHelp: "Pode ser de propósito: marque só de onde quer tirar.", dpExtra: "{0} · cópias a mais: {1}", dpFrom: "Tirar de {0}", dpRemove: "Remover marcadas ({0})", dpSure: "Confirmar remoção ({0})", dpDone: "Removidas: {0}", dpUndo: "Desfazer", dpUndone: "Playlists como antes", dpKeep: "Deixe a música em pelo menos uma playlist", dpSpotify: "Nas playlists do Spotify, a música volta se você atualizar a playlist.", hlRadioT: "Rádio desta música", hlRadio1: "No ＋ (ou ⋯) de uma música, “Rádio desta música” monta uma fila com parecidas. Se ela já está tocando, continua e as outras vêm depois.", hlRadio2: "Com o DJ ligado e uma chave de IA, a IA escolhe; sem chave, vale a rádio do artista ou, em artistas pequenos do Audius, o mesmo gênero. Sem chave do YouTube, as músicas novas tocam como prévia de 30 s.", hlTimeT: "Fila com hora de acabar", hlTime1: "No atalho “Hora” da Home, escolha quantos minutos você tem, ou a hora em que quer acabar.", hlTime2: "O app sorteia músicas inteiras que somam esse tempo, e a fila para no fim. Pular músicas muda a hora.", hlFocusT: "Modo foco", hlFocus1: "No atalho “Foco” da Home, escolha o tempo de foco, a pausa e quantas rodadas.", hlFocus2: "Na pausa a música para; no foco seguinte ela volta. Um toque curto avisa cada troca. O timer para dormir encerra o foco.", hlSpeedT: "Acelerada e desacelerada", hlSpeed1: "Na tela da música, o botão da lua tem a fileira Velocidade, até você voltar ao Normal ou fechar o app.", hlSpeed2: "Em arquivos e prévias o tom muda junto; no YouTube, só a velocidade. As músicas do SoundCloud não permitem.", hlDupT: "Caça às repetidas", hlDup1: "Em Playlists, “Caçar repetidas” mostra músicas duplicadas. Remix e versão ao vivo contam como outra música.", hlDup2: "Nada sai sem você confirmar, e “Desfazer” traz tudo de volta enquanto a janela estiver aberta.", moonT: "Timer para dormir e velocidade", shQuiz: "Quiz", shTime: "Hora", shFocus: "Foco", fcWorkL: "Foco (min)", fcRestL: "Pausa (min)", snTitle: "Modo sono", snHelp: "Música calma, tela escura e o som sumindo no fim.", snC418: "C418 (Minecraft)", snCalm: "Piano e ambiente calmos", snFree: "Calmas do Audius", snOffIn: "Desligar em", snGo: "Boa noite", snLoading: "Separando as músicas…", snNone: "Não achei músicas agora. Confira a internet ou escolha uma playlist.", snNeedKey: "C418, piano calmo e sucessos tranquilos aparecem aqui com a chave do YouTube (Configurações).", shNight: "Sono", hlNightT: "Modo sono", hlNight1: "No atalho “Sono” da Home, escolha a música (C418, piano calmo, sucessos tranquilos ou uma playlist sua) e quando desligar: um atalho, os minutos que quiser (até 12 h) ou uma hora do relógio.", hlNight2: "A tela escurece (um toque volta) e o som some no último minuto. C418, piano e sucessos precisam da chave do YouTube; sem ela há as calmas do Audius.", snUntil: "Desligar às…", snEnds: "Desliga às {0}.", snHits: "Sucessos tranquilos", scHelp: "Como usar", hlIntro: "Toque num assunto para ver como usar.", hlPlayT: "Tocar música", hlPlay1: "Toque numa capa para tocar. Use a busca para achar músicas e artistas.", hlPlay2: "Para ouvir músicas comerciais inteiras, ative a chave grátis do YouTube em Configurações › Conta. Sem ela, tocam só 30 segundos.", hlPlay3: "No PC: Espaço toca e pausa, Esc fecha a tela da música e F5 atualiza a página. No celular, puxe a tela para baixo para atualizar.", hlGestT: "Gestos no player", hlGest1: "Com o dedo, deslize o player para os lados para trocar de música e para cima para abrir a tela da música.", hlGest2: "Na tela da música, deslize a capa ou o nome para os lados.", hlGest3: "Dois toques (ou dois cliques) na capa colocam ou tiram das favoritas.", hlGest4: "Numa lista, arraste a música para a direita com o dedo para pôr na fila.", hlLibT: "Fila, favoritas e playlists", hlLib1: "O ＋ (ou ⋯) de uma música abre as opções: tocar em seguida, pôr na fila ou numa playlist.", hlLib2: "O botão da fila mostra o que vem depois e o que você tocou há pouco. Dá para tirar músicas ou limpar.", hlLib3: "O coração guarda a música em Favoritas.", hlLib4: "Em Playlists você cria as suas ou cola o link de uma playlist do Spotify ou do SoundCloud.", hlOffT: "Ouvir sem internet", hlOff1: "Toque em “Baixar” numa música do Audius, ou no botão de baixar de uma playlist.", hlOff2: "Músicas comerciais não podem ser baixadas. Se você tem os arquivos, adicione em “No aparelho”.", hlSleepT: "Timer para dormir", hlSleep1: "Na tela da música, toque na lua e escolha 15, 30 ou 60 minutos, ou “Ao fim da música”.", hlSleep2: "O volume diminui aos poucos e a música pausa. O timer vale só no aparelho em que você ligou.", hlLyrT: "Letras", hlLyr1: "A letra aparece na tela da música. Toque numa linha para ir àquele ponto.", hlLyr2: "Se estiver adiantada ou atrasada, ajuste com − e +. Se for a letra errada, o botão de setas busca em outra fonte.", hlLyr3: "Quando a letra é em outro idioma, aparece o botão de traduzir. O microfone esconde ou mostra a letra.", hlSynT: "PC e celular juntos", hlSyn1: "Em Configurações › Conta › Sincronizar aparelhos, toque em “Ativar” num aparelho e em “Entrar com código” no outro.", hlSyn2: "Playlists, favoritas, aparência, histórico e tempo ouvido ficam iguais nos dois.", hlRemT: "Controlar de um aparelho pelo outro", hlRem1: "Com a sincronização ligada e o GHMusic aberto no PC e no celular, o que toca num aparece no outro: pausar, pular, voltar e arrastar a barra controlam o aparelho que está tocando.", hlRem2: "Toque em “Tocando em …” para mudar o volume de lá ou, em “Tocar aqui”, trazer a música para onde você está. No PC, o volume do player também vale para lá.", hlRem3: "Para levar a música para outro aparelho, toque no botão de aparelhos e escolha o destino.", hlDjT: "DJ com IA", hlDj1: "O ✦ no canto abre o DJ: “Tocar meu mix” monta uma sequência com o seu gosto.", hlDj2: "Funciona sem chave. Com uma chave de IA (Configurações › DJ e IA) ele escolhe e apresenta como um DJ de rádio e traduz letras sem limite.", hlBgT: "Outros apps e bateria", hlBg1: "Se outro app começar a tocar, a música abaixa e pausa. No celular, ela volta sozinha quando você sai dele.", hlBg2: "Se o celular parar a música em segundo plano, toque em “Liberar” em Configurações › Reprodução › Tocar sem interrupções.", hlMoreT: "Widget, avisos e atualizações", hlMore1: "No PC há um mini player na área de trabalho; no celular, um widget na tela inicial (Configurações › Reprodução).", hlMore2: "A Home mostra o seu tempo ouvindo. O sino guarda avisos, conquistas e a sua Retrospectiva.", hlMore3: "Em Configurações › Atualizações você procura versões novas ou deixa o app se atualizar sozinho.",
     mnCustom: 'Personalizar o mini player', mnBg: 'Fundo', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Pílula', mnCard: 'Cartão', mnCompact: 'Compacto', mnAccent: 'Destaque', mnOpacity: 'Opacidade', mnProg: 'Mostrar o tempo da música', mnFav: 'Mostrar o botão de favoritar',
     onDev: 'Tocando em {0}', devBtn: 'Conectar a um dispositivo', devTitle: 'Conectar a um <em>dispositivo</em>', devThis: 'Este aparelho', devHere: 'Este aparelho · toque para ouvir aqui', devOthers: 'Seus outros aparelhos', devNoBt: 'Nenhum dispositivo Bluetooth conectado.', devOutput: 'Escolher a saída de som', devActive: 'Saída atual', devConnected: 'Conectado', bt_speaker: 'Caixa de som', bt_car: 'Carro', bt_earbuds: 'Fone de ouvido', bt_headset: 'Headset', devPlaying: 'Tocando: {0}', devReady: 'Toque para ouvir lá', devOpen: 'Abra o GHMusic no outro aparelho para ele aparecer aqui.', devNeedSync: 'Para passar a música entre o PC e o celular, ligue a sincronização nos dois.', devSyncOn: 'Ligar sincronização', devConnecting: 'Conectando a {0}…', devFail: '{0} não respondeu. Veja se o GHMusic está aberto lá.', devPickSong: 'Escolha uma música primeiro.', devLocal: 'Arquivos deste aparelho não podem ser enviados para outro.', devMoved: 'A música passou para {0}',
     openLocalPl: 'Abrir “Músicas baixadas”', localPlName: 'Músicas baixadas', fromDevicePl: 'Playlist · no aparelho · toca sem internet', addLocalHelp: 'Escolha músicas ou uma pasta do seu aparelho. Elas ficam guardadas no app e tocam sem internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} música(s) em “{1}”',
@@ -1566,7 +1647,7 @@ const I18N = {
   },
   en: {
     pageRefreshed: 'Page refreshed', refreshOff: 'No internet: showing what is saved', backPlay: 'Resuming playback', devPlayHere: 'Play here', devVol: 'Volume on {0}', devOld: 'Update GHMusic on the other device to control it from here', sleepT: 'Sleep timer', sleepOff: 'Off', sleepMin: '{0} minutes', sleepEnd: 'End of song', sleepSet: 'Music stops in {0} minutes', sleepSetEnd: 'Music stops after this song', sleepDone: 'Sleep timer: paused', favOn: 'Added to likes', favOff: 'Removed from likes',
-    blkSong: "Never play this song again", blkSongSub: "Skipped in the queue and by the DJ", blkArtist: "Never play {0} again", blkUndoSong: "Play this song again", blkUndoArtist: "Play {0} again", blkDone: "Won't play again: {0}", blkUndone: "Allowed again: {0}", blkAll: "Everything here is blocked", sBlocked: "Never play", sBlockedHint: "Tap an item to hear it again.", sBlockedNone: "Nothing blocked. To block, open the ⋯ of a song.", plPin: "Pin to top", plUnpin: "Unpin", plPinned: "Pinned to top", plFolder: "Folder", folderNew: "New folder…", folderNewT: "Folder name", folderOut: "Remove from folder", folderMoved: "Moved to {0}", folderRemoved: "Folder removed. The playlists are still here.", folderUndo: "Remove folder", folderN: "Folder · {0}", plFind: "Search in this playlist", plNoMatch: "Nothing with that name here.", plSort: "Reorder", plSortDone: "Done", plSortHelp: "Drag by ≡ (or use the arrow keys).", plMove: "Move {0}", bdTitle: "Achievements", bdCount: "{0} of {1} medals", bdStreak: "{0} days in a row", bdArtists: "{0} artists discovered", bdHours: "Hours listened: {0}", bdSongs: "{0} different songs", bdPls: "Playlists created: {0}", bdFound: "Songs recognized: {0}", bdNight: "Night owl: {0} h after midnight", nBadge: "New achievement: {0}", nBadgeB: "Tap to see your medals.", restNow: "Rest mode now", sRest: "Rest mode", sRestHint: "While music plays and nobody touches the app: big cover, clock and lyrics. Tap to return.", restOff: "Off", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Tap to return", alTitle: "Music alarm", alMenu: "Alarm…", alTime: "Time", alSrc: "Wake up with", alDaily: "Every day", alSave: "Turn alarm on", alOff: "Turn off", alNext: "It will ring {0}.", alNone: "Alarm is off.", alEmpty: "Create a playlist or like some songs to wake up with them.", alHintPc: "On PC the alarm only rings with GHMusic open and the computer on (not sleeping).", alHintPhone: "The volume rises gradually. If the music cannot play (no internet, for example), the phone alarm sound rings. On Xiaomi, also turn on “Autostart” for GHMusic.", alNoNotif: "Without notification permission the alarm cannot ring.", alWake: "Time to wake up", alWakeB: "Tap to open GHMusic.", alSnooze: "Snooze (10 min)", alStop: "Stop music", alKeep: "I'm up", alSnoozed: "Snoozing: back in 10 minutes.", alOpen: "Set up", alTomorrow: "tomorrow at {0}", alToday: "today at {0}", recTitle: "Recognize song", recOpen: "Recognize song", recIdlePc: "Tap the circle and play the video or song (TikTok, YouTube, another player). I listen to the PC audio.", recIdlePhone: "Tap the circle to hear the music around you. For music playing on this phone (TikTok, videos), use “Listen to another app” or the quick settings shortcut.", recGoPc: "Listen to PC audio", recGoMic: "Listen with microphone", recOtherApp: "Listen to another app", recCancel: "Cancel", recWait: "Waiting for the sound…", recOtherWait: "Now go back to the other app and let the music play.", recHearing: "Listening… {0} s", recListening: "Listening… (about 12 seconds)", recThinking: "Finding out which one it is…", recSilent: "I heard no sound. Some apps do not allow audio capture: unplug the headphones and use the microphone.", recSilentMic: "I heard no sound. Turn up the volume and try again (with headphones the microphone cannot hear the music).", recNoVoice: "I could not make out lyrics in that snippet. Try a part with more singing, or type the lyrics below.", recNone: "I could not find that song. Try another part or type the lyrics.", recErr: "Could not listen. Check the permission and try again.", recNet: "Without internet the song cannot be identified.", recNeedWifi: "The first time the app downloads its “ear” (~80 MB): connect to Wi-Fi, or set a key below.", recHeard: "I heard: “{0}”", recSure: "that's it", recMaybe: "maybe", recFind: "Search", recLyH: "Find by lyrics", recLyPh: "A line you remember", recHist: "Recently recognized", recShort: "Phone shortcut", recTile: "Add to quick settings", recWidget: "Add home screen widget", recShortHint: "This lets you recognize without leaving TikTok. If the button does not show up, open quick settings, tap edit and drag “Recognize song” up.", recNoWidget: "Long-press an empty spot on the home screen, tap Widgets and choose GHMusic.", recAdv: "Better accuracy (optional)", recAdvHint: "Without a key, free: the app understands what is sung and searches the lyrics — works for songs with vocals. With an AudD token (paid service with a free trial at audd.io) the snippet is matched by its sound, even instrumentals; the audio is then sent to AudD.", recKeyPh: "AudD token", recKeyBad: "The AudD token was refused. I used the lyrics search.", recKeySaved: "Token saved on this device.", recKeyOff: "Token removed.", hlRecT: "Recognize songs (Shazam style)", hlRec1: "Tap “Recognize song” on Home or Search and let a snippet play.", hlRec2: "On a PC the app listens to the computer’s own sound (TikTok, YouTube, another player). On a phone, “Listen to another app” takes the internal sound and the circle uses the microphone.", hlRec3: "On a phone, add the quick settings tile or the home screen widget (buttons inside the recognizer window) to recognize without leaving TikTok.", hlRec4: "Free mode works with sung parts. Some apps do not allow audio capture: then use the microphone, without headphones.", hlFindT: "Find by lyrics", hlFind1: "In the “Recognize song” window, type a line you remember and tap “Search”.", hlFind2: "The more words in a row, the better. Tap a result to listen.", hlOrgT: "Pins, folders and order", hlOrg1: "Inside a playlist, the pin keeps it on top and the folder button groups playlists.", hlOrg2: "The “Search in this playlist” field finds a song without scrolling.", hlOrg3: "Tap “Reorder” and drag by the ≡ handle. When finished, tap “Done”.", hlBlkT: "Never play again", hlBlk1: "In a song’s ＋ (or ⋯), block the song or the artist: the queue and the DJ will skip them.", hlBlk2: "To undo it, open Settings › Playback and tap the blocked name.", hlRestT: "Rest mode", hlRest1: "With music playing and nobody touching, you get a big cover, a clock and the lyrics. Tap to go back.", hlRest2: "Pick the delay in Settings › Playback, or start it right away from the moon menu.", hlAlmT: "Music alarm", hlAlm1: "In Settings › Playback (or the moon menu), choose the time and the playlist.", hlAlm2: "The volume rises gradually and there is a 10-minute snooze. Under Repeat, pick once, every day, Monday to Friday, weekends only or any days you want.", hlAlm3: "On a PC the app must be open. On a phone, allow notifications (on Xiaomi, also “Autostart”).", hlBdT: "Achievements", hlBd1: "On Home, the trophy in the listening time card opens your medals.", hlBd2: "You earn medals for days in a row, artists discovered, hours listened and more.", pickSet: "Set", pickClear: "Clear", tmKeys: "Type the time", tmHour: "Hour", tmMinute: "Minutes", colHue: "Hue", colSat: "Saturation", colVal: "Brightness", colHex: "Colour code", edCut: "Cut", edCopy: "Copy", edPaste: "Paste", edAll: "Select all", alRepeat: "Repeat", alOnce: "Once", alWorkdays: "Mon to Fri", alWeekend: "Weekends", alOn: "{0} at {1}", qzTitle: "Which song is this?", qzIntro: "The DJ makes {0} questions from songs in your playlists and others like them. Hear the clip and name it: the faster, the more points.", qzFew: "The game is based on your playlists and favourites. Make a playlist or like at least 4 songs.", qzBest: "Best: {0} points", qzStart: "Start", qzLoading: "Finding a clip…", qzNoSound: "Couldn't play any clips. Check your connection.", qzRound: "Question {0} of {1} · {2} points", qzRight: "Correct! +{0}", qzWrong: "It was “{0}”.", qzNext: "Next", qzSee: "See result", qzEnd: "{0} points · {1} of {2} right", qzNewBest: "New best!", qzRedo: "Play again", qzAgain: "Hear the clip again", hlQuizT: "Which song is this?", hlQuiz1: "On Home, tap “Which song is this?”: hear a clip and pick from four names. Songs come from your playlists and favourites, plus a few similar ones the DJ picks from your taste (with an AI key, the AI writes the questions).", hlQuiz2: "Faster answers score more and your best is saved. The round button replays the clip.", qzBuilding: "The DJ is setting up the game…", qzRel: "similar to your songs", scHelp: "How to use", hlIntro: "Tap a topic to see how to use it.", hlPlayT: "Playing music", hlPlay1: "Tap a cover to play. Use search to find songs and artists.", hlPlay2: "To hear commercial songs in full, turn on the free YouTube key in Settings › Account. Without it, only 30 seconds play.", hlPlay3: "On PC: Space plays and pauses, Esc closes the song screen and F5 refreshes the page. On the phone, pull the screen down to refresh.", hlGestT: "Player gestures", hlGest1: "With your finger, swipe the player sideways to change songs and up to open the song screen.", hlGest2: "On the song screen, swipe the cover or the title sideways.", hlGest3: "Double tap (or double click) the cover to add it to or remove it from your likes.", hlGest4: "In a list, drag a song to the right with your finger to add it to the queue.", hlLibT: "Queue, likes and playlists", hlLib1: "The ＋ (or ⋯) of a song opens the options: play next, add to the queue or to a playlist.", hlLib2: "The queue button shows what comes next and what you played recently. You can remove songs or clear it.", hlLib3: "The heart keeps the song in your likes.", hlLib4: "In Playlists you create your own or paste the link of a Spotify or SoundCloud playlist.", hlOffT: "Listening offline", hlOff1: "Tap “Download” on an Audius song, or the download button of a playlist.", hlOff2: "Commercial songs cannot be downloaded. If you have the files, add them in “On device”.", hlSleepT: "Sleep timer", hlSleep1: "On the song screen, tap the moon and pick 15, 30 or 60 minutes, or “End of song”.", hlSleep2: "The volume fades out and the music pauses. The timer only affects the device where you set it.", hlLyrT: "Lyrics", hlLyr1: "Lyrics appear on the song screen. Tap a line to jump there.", hlLyr2: "If they run early or late, adjust with − and +. If they are the wrong lyrics, the arrows button looks in another source.", hlLyr3: "When the lyrics are in another language, a translate button appears. The microphone hides or shows the lyrics.", hlSynT: "PC and phone together", hlSyn1: "In Settings › Account › Sync devices, tap “Turn on” on one device and “Enter code” on the other.", hlSyn2: "Playlists, likes, appearance, history and listening time stay the same on both.", hlRemT: "Control one device from the other", hlRem1: "With sync on and GHMusic open on the PC and the phone, what plays on one shows on the other: pause, skip, go back and drag the bar to control the device that is playing.", hlRem2: "Tap “Playing on …” to change the volume there or, with “Play here”, bring the music to where you are. On PC, the player volume also applies there.", hlRem3: "To send the music to another device, tap the devices button and pick where.", hlDjT: "AI DJ", hlDj1: "The ✦ in the corner opens the DJ: “Play my mix” builds a set from your taste.", hlDj2: "It works without a key. With an AI key (Settings › DJ & AI) it picks and hosts like a radio DJ and translates lyrics with no limit.", hlBgT: "Other apps and battery", hlBg1: "If another app starts playing, the music fades out and pauses. On the phone, it comes back by itself when you leave that app.", hlBg2: "If the phone stops the music in the background, tap “Allow” in Settings › Playback › Play without interruptions.", hlMoreT: "Widget, notices and updates", hlMore1: "On PC there is a desktop mini player; on the phone, a home screen widget (Settings › Playback).", hlMore2: "Home shows your listening time. The bell keeps notices, milestones and your Retrospective.", hlMore3: "In Settings › Updates you check for new versions or let the app update by itself.",
+    blkSong: "Never play this song again", blkSongSub: "Skipped in the queue and by the DJ", blkArtist: "Never play {0} again", blkUndoSong: "Play this song again", blkUndoArtist: "Play {0} again", blkDone: "Won't play again: {0}", blkUndone: "Allowed again: {0}", blkAll: "Everything here is blocked", sBlocked: "Never play", sBlockedHint: "Tap an item to hear it again.", sBlockedNone: "Nothing blocked. To block, open the ⋯ of a song.", plPin: "Pin to top", plUnpin: "Unpin", plPinned: "Pinned to top", plFolder: "Folder", folderNew: "New folder…", folderNewT: "Folder name", folderOut: "Remove from folder", folderMoved: "Moved to {0}", folderRemoved: "Folder removed. The playlists are still here.", folderUndo: "Remove folder", folderN: "Folder · {0}", plFind: "Search in this playlist", plNoMatch: "Nothing with that name here.", plSort: "Reorder", plSortDone: "Done", plSortHelp: "Drag by ≡ (or use the arrow keys).", plMove: "Move {0}", bdTitle: "Achievements", bdCount: "{0} of {1} medals", bdStreak: "{0} days in a row", bdArtists: "{0} artists discovered", bdHours: "Hours listened: {0}", bdSongs: "{0} different songs", bdPls: "Playlists created: {0}", bdFound: "Songs recognized: {0}", bdNight: "Night owl: {0} h after midnight", nBadge: "New achievement: {0}", nBadgeB: "Tap to see your medals.", restNow: "Rest mode now", sRest: "Rest mode", sRestHint: "While music plays and nobody touches the app: big cover, clock and lyrics. Tap to return.", restOff: "Off", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Tap to return", alTitle: "Music alarm", alMenu: "Alarm…", alTime: "Time", alSrc: "Wake up with", alDaily: "Every day", alSave: "Turn alarm on", alOff: "Turn off", alNext: "It will ring {0}.", alNone: "Alarm is off.", alEmpty: "Create a playlist or like some songs to wake up with them.", alHintPc: "On PC the alarm only rings with GHMusic open and the computer on (not sleeping).", alHintPhone: "The volume rises gradually. If the music cannot play (no internet, for example), the phone alarm sound rings. On Xiaomi, also turn on “Autostart” for GHMusic.", alNoNotif: "Without notification permission the alarm cannot ring.", alWake: "Time to wake up", alWakeB: "Tap to open GHMusic.", alSnooze: "Snooze (10 min)", alStop: "Stop music", alKeep: "I'm up", alSnoozed: "Snoozing: back in 10 minutes.", alOpen: "Set up", alTomorrow: "tomorrow at {0}", alToday: "today at {0}", recTitle: "Recognize song", recOpen: "Recognize song", recIdlePc: "Tap the circle and play the video or song (TikTok, YouTube, another player). I listen to the PC audio.", recIdlePhone: "Tap the circle to hear the music around you. For music playing on this phone (TikTok, videos), use “Listen to another app” or the quick settings shortcut.", recGoPc: "Listen to PC audio", recGoMic: "Listen with microphone", recOtherApp: "Listen to another app", recCancel: "Cancel", recWait: "Waiting for the sound…", recOtherWait: "Now go back to the other app and let the music play.", recHearing: "Listening… {0} s", recListening: "Listening… (about 12 seconds)", recThinking: "Finding out which one it is…", recSilent: "I heard no sound. Some apps do not allow audio capture: unplug the headphones and use the microphone.", recSilentMic: "I heard no sound. Turn up the volume and try again (with headphones the microphone cannot hear the music).", recNoVoice: "I could not make out lyrics in that snippet. Try a part with more singing, or type the lyrics below.", recNone: "I could not find that song. Try another part or type the lyrics.", recErr: "Could not listen. Check the permission and try again.", recNet: "Without internet the song cannot be identified.", recNeedWifi: "The first time the app downloads its “ear” (~80 MB): connect to Wi-Fi, or set a key below.", recHeard: "I heard: “{0}”", recSure: "that's it", recMaybe: "maybe", recFind: "Search", recLyH: "Find by lyrics", recLyPh: "A line you remember", recHist: "Recently recognized", recShort: "Phone shortcut", recTile: "Add to quick settings", recWidget: "Add home screen widget", recShortHint: "This lets you recognize without leaving TikTok. If the button does not show up, open quick settings, tap edit and drag “Recognize song” up.", recNoWidget: "Long-press an empty spot on the home screen, tap Widgets and choose GHMusic.", recAdv: "Better accuracy (optional)", recAdvHint: "Without a key, free: the app understands what is sung and searches the lyrics — works for songs with vocals. With an AudD token (paid service with a free trial at audd.io) the snippet is matched by its sound, even instrumentals; the audio is then sent to AudD.", recKeyPh: "AudD token", recKeyBad: "The AudD token was refused. I used the lyrics search.", recKeySaved: "Token saved on this device.", recKeyOff: "Token removed.", hlRecT: "Recognize songs (Shazam style)", hlRec1: "Tap “Recognize song” on Home or Search and let a snippet play.", hlRec2: "On a PC the app listens to the computer’s own sound (TikTok, YouTube, another player). On a phone, “Listen to another app” takes the internal sound and the circle uses the microphone.", hlRec3: "On a phone, add the quick settings tile or the home screen widget (buttons inside the recognizer window) to recognize without leaving TikTok.", hlRec4: "Free mode works with sung parts. Some apps do not allow audio capture: then use the microphone, without headphones.", hlFindT: "Find by lyrics", hlFind1: "In the “Recognize song” window, type a line you remember and tap “Search”.", hlFind2: "The more words in a row, the better. Tap a result to listen.", hlOrgT: "Pins, folders and order", hlOrg1: "Inside a playlist, the pin keeps it on top and the folder button groups playlists.", hlOrg2: "The “Search in this playlist” field finds a song without scrolling.", hlOrg3: "Tap “Reorder” and drag by the ≡ handle. When finished, tap “Done”.", hlBlkT: "Never play again", hlBlk1: "In a song’s ＋ (or ⋯), block the song or the artist: the queue and the DJ will skip them.", hlBlk2: "To undo it, open Settings › Playback and tap the blocked name.", hlRestT: "Rest mode", hlRest1: "With music playing and nobody touching, you get a big cover, a clock and the lyrics. Tap to go back.", hlRest2: "Pick the delay in Settings › Playback, or start it right away from the moon menu.", hlAlmT: "Music alarm", hlAlm1: "In Settings › Playback (or the moon menu), choose the time and the playlist.", hlAlm2: "The volume rises gradually and there is a 10-minute snooze. Under Repeat, pick once, every day, Monday to Friday, weekends only or any days you want.", hlAlm3: "On a PC the app must be open. On a phone, allow notifications (on Xiaomi, also “Autostart”).", hlBdT: "Achievements", hlBd1: "On Home, the trophy in the listening time card opens your medals.", hlBd2: "You earn medals for days in a row, artists discovered, hours listened and more.", pickSet: "Set", pickClear: "Clear", tmKeys: "Type the time", tmHour: "Hour", tmMinute: "Minutes", colHue: "Hue", colSat: "Saturation", colVal: "Brightness", colHex: "Colour code", edCut: "Cut", edCopy: "Copy", edPaste: "Paste", edAll: "Select all", alRepeat: "Repeat", alOnce: "Once", alWorkdays: "Mon to Fri", alWeekend: "Weekends", alOn: "{0} at {1}", qzTitle: "Which song is this?", qzIntro: "The DJ makes {0} questions from songs in your playlists and others like them. Hear the clip and name it: the faster, the more points.", qzFew: "The game is based on your playlists and favourites. Make a playlist or like at least 4 songs.", qzBest: "Best: {0} points", qzStart: "Start", qzLoading: "Finding a clip…", qzNoSound: "Couldn't play any clips. Check your connection.", qzRound: "Question {0} of {1} · {2} points", qzRight: "Correct! +{0}", qzWrong: "It was “{0}”.", qzNext: "Next", qzSee: "See result", qzEnd: "{0} points · {1} of {2} right", qzNewBest: "New best!", qzRedo: "Play again", qzAgain: "Hear the clip again", hlQuizT: "Which song is this?", hlQuiz1: "On Home, tap “Which song is this?”: hear a clip and pick from four names. Songs come from your playlists and favourites, plus a few similar ones the DJ picks from your taste (with an AI key, the AI writes the questions).", hlQuiz2: "Faster answers score more and your best is saved. The round button replays the clip.", qzBuilding: "The DJ is setting up the game…", qzRel: "similar to your songs", srTitle: "Song radio", srMaking: "Building the radio for “{0}”…", srReady: "Radio ready: {0} similar songs", srQueued: "Radio ready: added to the queue", srNone: "Could not find songs like this one", srBusy: "The DJ is already building a queue", srFrom: "Radio for “{0}”", ftTitle: "Queue with an end time", ftHelp: "The queue ends around then and stops by itself.", ftTime: "Time", ftMinutes: "minutes", ftUntil: "End at…", ftSrc: "Songs from", ftAll: "Playlists and favorites", ftEnds: "{0} min · ends around {1}", ftGo: "Build and play", ftNone: "No full song fits that time. 30 s previews are left out.", ftReady: "{0} songs, {1}. Ends around {2}", ftShort: "There was only enough music for {0}", ftFrom: "Ends at {0}", fcTitle: "Focus mode", fcHelp: "Music stops for the break and comes back by itself.", fcWork: "Focus", fcRest: "Break", fcRounds: "Rounds", fcMusic: "Music", fcKeep: "Whatever is playing", fcMin: "{0} min", fcGo: "Start", fcRound: "Round {0} of {1}", fcSkip: "Skip step", fcStop: "End", fcNowWork: "Time to focus", fcNowRest: "{0} min break", fcDone: "Focus finished: {0} min", spTitle: "Speed", spSlower: "Much slower", spSlow: "Slowed", spNormal: "Normal", spFast: "Sped up", spFaster: "Much faster", spNo: "SoundCloud does not allow changing this song’s speed", dpOpen: "Find duplicates", dpTitle: "Duplicate songs", dpNone: "No duplicate songs in your playlists.", dpSame: "Repeated within a playlist", dpAcross: "In more than one playlist", dpAcrossHelp: "This may be on purpose: tick only where you want it removed.", dpExtra: "{0} · extra copies: {1}", dpFrom: "Remove from {0}", dpRemove: "Remove ticked ({0})", dpSure: "Confirm removal ({0})", dpDone: "Removed: {0}", dpUndo: "Undo", dpUndone: "Playlists restored", dpKeep: "Keep the song in at least one playlist", dpSpotify: "In Spotify playlists the song comes back if you refresh the playlist.", hlRadioT: "Song radio", hlRadio1: "In a song’s ＋ (or ⋯), “Song radio” builds a queue of similar songs. If it is already playing, it keeps going and the others follow.", hlRadio2: "With the DJ on and an AI key, the AI picks; without a key, the artist radio is used, or the same genre for small Audius artists. Without a YouTube key, new songs play as 30 s previews.", hlTimeT: "Queue with an end time", hlTime1: "In the “Timed” shortcut on Home, choose how many minutes you have, or when you want to finish.", hlTime2: "The app picks full songs that add up to that time, and the queue stops at the end. Skipping songs changes the end time.", hlFocusT: "Focus mode", hlFocus1: "In the “Focus” shortcut on Home, choose the focus time, the break and the number of rounds.", hlFocus2: "The music stops for the break and returns for the next focus. A short chime marks each change. The sleep timer ends focus mode.", hlSpeedT: "Sped up and slowed", hlSpeed1: "On the song screen, the moon button has the Speed row until you go back to Normal or close the app.", hlSpeed2: "In files and previews the pitch changes too; on YouTube only the speed. SoundCloud songs do not allow it.", hlDupT: "Duplicate finder", hlDup1: "In Playlists, “Find duplicates” lists repeated songs. Remixes and live versions count as different songs.", hlDup2: "Nothing is removed without your confirmation, and “Undo” brings it all back while the window is open.", moonT: "Sleep timer and speed", shQuiz: "Quiz", shTime: "Timed", shFocus: "Focus", fcWorkL: "Focus (min)", fcRestL: "Break (min)", snTitle: "Sleep mode", snHelp: "Calm music, a dark screen and the sound fading out at the end.", snC418: "C418 (Minecraft)", snCalm: "Calm piano and ambient", snFree: "Calm tracks from Audius", snOffIn: "Stop in", snGo: "Good night", snLoading: "Picking the songs…", snNone: "No songs found right now. Check the internet or pick a playlist.", snNeedKey: "C418, calm piano and mellow hits appear here with a YouTube key (Settings).", shNight: "Sleep", hlNightT: "Sleep mode", hlNight1: "In the “Sleep” shortcut on Home, choose the music (C418, calm piano, mellow hits or your own playlist) and when to stop: a preset, any number of minutes (up to 12 h) or a clock time.", hlNight2: "The screen dims (a tap brings it back) and the sound fades in the last minute. C418, piano and hits need a YouTube key; without it there are calm Audius tracks.", snUntil: "Stop at…", snEnds: "Stops at {0}.", snHits: "Mellow hits", scHelp: "How to use", hlIntro: "Tap a topic to see how to use it.", hlPlayT: "Playing music", hlPlay1: "Tap a cover to play. Use search to find songs and artists.", hlPlay2: "To hear commercial songs in full, turn on the free YouTube key in Settings › Account. Without it, only 30 seconds play.", hlPlay3: "On PC: Space plays and pauses, Esc closes the song screen and F5 refreshes the page. On the phone, pull the screen down to refresh.", hlGestT: "Player gestures", hlGest1: "With your finger, swipe the player sideways to change songs and up to open the song screen.", hlGest2: "On the song screen, swipe the cover or the title sideways.", hlGest3: "Double tap (or double click) the cover to add it to or remove it from your likes.", hlGest4: "In a list, drag a song to the right with your finger to add it to the queue.", hlLibT: "Queue, likes and playlists", hlLib1: "The ＋ (or ⋯) of a song opens the options: play next, add to the queue or to a playlist.", hlLib2: "The queue button shows what comes next and what you played recently. You can remove songs or clear it.", hlLib3: "The heart keeps the song in your likes.", hlLib4: "In Playlists you create your own or paste the link of a Spotify or SoundCloud playlist.", hlOffT: "Listening offline", hlOff1: "Tap “Download” on an Audius song, or the download button of a playlist.", hlOff2: "Commercial songs cannot be downloaded. If you have the files, add them in “On device”.", hlSleepT: "Sleep timer", hlSleep1: "On the song screen, tap the moon and pick 15, 30 or 60 minutes, or “End of song”.", hlSleep2: "The volume fades out and the music pauses. The timer only affects the device where you set it.", hlLyrT: "Lyrics", hlLyr1: "Lyrics appear on the song screen. Tap a line to jump there.", hlLyr2: "If they run early or late, adjust with − and +. If they are the wrong lyrics, the arrows button looks in another source.", hlLyr3: "When the lyrics are in another language, a translate button appears. The microphone hides or shows the lyrics.", hlSynT: "PC and phone together", hlSyn1: "In Settings › Account › Sync devices, tap “Turn on” on one device and “Enter code” on the other.", hlSyn2: "Playlists, likes, appearance, history and listening time stay the same on both.", hlRemT: "Control one device from the other", hlRem1: "With sync on and GHMusic open on the PC and the phone, what plays on one shows on the other: pause, skip, go back and drag the bar to control the device that is playing.", hlRem2: "Tap “Playing on …” to change the volume there or, with “Play here”, bring the music to where you are. On PC, the player volume also applies there.", hlRem3: "To send the music to another device, tap the devices button and pick where.", hlDjT: "AI DJ", hlDj1: "The ✦ in the corner opens the DJ: “Play my mix” builds a set from your taste.", hlDj2: "It works without a key. With an AI key (Settings › DJ & AI) it picks and hosts like a radio DJ and translates lyrics with no limit.", hlBgT: "Other apps and battery", hlBg1: "If another app starts playing, the music fades out and pauses. On the phone, it comes back by itself when you leave that app.", hlBg2: "If the phone stops the music in the background, tap “Allow” in Settings › Playback › Play without interruptions.", hlMoreT: "Widget, notices and updates", hlMore1: "On PC there is a desktop mini player; on the phone, a home screen widget (Settings › Playback).", hlMore2: "Home shows your listening time. The bell keeps notices, milestones and your Retrospective.", hlMore3: "In Settings › Updates you check for new versions or let the app update by itself.",
     mnCustom: 'Customize mini player', mnBg: 'Background', mnApp: 'App', mnTitle: 'Mini player', mnShape: 'Shape', mnBar: 'Bar', mnPill: 'Pill', mnCard: 'Card', mnCompact: 'Compact', mnAccent: 'Accent', mnOpacity: 'Opacity', mnProg: 'Show song time', mnFav: 'Show favorite button',
     onDev: 'Playing on {0}', devBtn: 'Connect to a device', devTitle: 'Connect to a <em>device</em>', devThis: 'This device', devHere: 'This device · tap to listen here', devOthers: 'Your other devices', devNoBt: 'No Bluetooth device connected.', devOutput: 'Choose sound output', devActive: 'Current output', devConnected: 'Connected', bt_speaker: 'Speaker', bt_car: 'Car', bt_earbuds: 'Earphones', bt_headset: 'Headset', devPlaying: 'Playing: {0}', devReady: 'Tap to listen there', devOpen: 'Open GHMusic on the other device to see it here.', devNeedSync: 'To move music between PC and phone, turn on sync on both.', devSyncOn: 'Turn on sync', devConnecting: 'Connecting to {0}…', devFail: '{0} did not respond. Check that GHMusic is open there.', devPickSong: 'Pick a song first.', devLocal: 'Files on this device cannot be sent to another one.', devMoved: 'Music moved to {0}',
     openLocalPl: 'Open “Downloaded songs”', localPlName: 'Downloaded songs', fromDevicePl: 'Playlist · on device · plays offline', addLocalHelp: 'Pick songs or a folder from your device. They stay in the app and play offline.', importingFiles: 'Importing {0}/{1}…', filesAdded: '{0} song(s) in “{1}”',
@@ -1637,7 +1718,7 @@ const I18N = {
   },
   es: {
     pageRefreshed: 'Página actualizada', refreshOff: 'Sin internet: se muestra lo guardado', backPlay: 'Volviendo a sonar', devPlayHere: 'Reproducir aquí', devVol: 'Volumen en {0}', devOld: 'Actualiza GHMusic en el otro dispositivo para controlarlo desde aquí', sleepT: 'Temporizador para dormir', sleepOff: 'Desactivado', sleepMin: '{0} minutos', sleepEnd: 'Al terminar la canción', sleepSet: 'La música se detiene en {0} minutos', sleepSetEnd: 'La música se detiene al terminar esta', sleepDone: 'Temporizador: en pausa', favOn: 'Añadida a favoritas', favOff: 'Quitada de favoritas',
-    blkSong: "No volver a poner esta canción", blkSongSub: "Se salta en la cola y en el DJ", blkArtist: "No volver a poner a {0}", blkUndoSong: "Volver a poner esta canción", blkUndoArtist: "Volver a poner a {0}", blkDone: "No volverá a sonar: {0}", blkUndone: "Permitida de nuevo: {0}", blkAll: "Todo aquí está bloqueado", sBlocked: "No volver a poner", sBlockedHint: "Toca un elemento para volver a oírlo.", sBlockedNone: "Nada bloqueado. Para bloquear, abre el ⋯ de una canción.", plPin: "Fijar arriba", plUnpin: "Quitar de arriba", plPinned: "Fijada arriba", plFolder: "Carpeta", folderNew: "Nueva carpeta…", folderNewT: "Nombre de la carpeta", folderOut: "Sacar de la carpeta", folderMoved: "Movida a {0}", folderRemoved: "Carpeta deshecha. Las playlists siguen aquí.", folderUndo: "Deshacer carpeta", folderN: "Carpeta · {0}", plFind: "Buscar en esta playlist", plNoMatch: "Nada con ese nombre aquí.", plSort: "Reordenar", plSortDone: "Listo", plSortHelp: "Arrastra por ≡ (o usa las flechas del teclado).", plMove: "Mover {0}", bdTitle: "Logros", bdCount: "{0} de {1} medallas", bdStreak: "{0} días seguidos", bdArtists: "{0} artistas descubiertos", bdHours: "Horas escuchadas: {0}", bdSongs: "{0} canciones distintas", bdPls: "Playlists creadas: {0}", bdFound: "Canciones reconocidas: {0}", bdNight: "Búho: {0} h de madrugada", nBadge: "Nuevo logro: {0}", nBadgeB: "Toca para ver tus medallas.", restNow: "Modo descanso ahora", sRest: "Modo descanso", sRestHint: "Con la música sonando y sin tocar nada: portada grande, reloj y letra. Toca para volver.", restOff: "Apagado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toca para volver", alTitle: "Despertador con música", alMenu: "Despertador…", alTime: "Hora", alSrc: "Despertar con", alDaily: "Todos los días", alSave: "Activar despertador", alOff: "Desactivar", alNext: "Sonará {0}.", alNone: "Despertador apagado.", alEmpty: "Crea una playlist o marca favoritas para despertar con ellas.", alHintPc: "En PC el despertador solo suena con GHMusic abierto y el equipo encendido (sin suspender).", alHintPhone: "El volumen sube poco a poco. Si la música no puede sonar (sin internet, por ejemplo), suena la alarma del móvil. En Xiaomi, activa también “Inicio automático” para GHMusic.", alNoNotif: "Sin el permiso de notificaciones el despertador no puede sonar.", alWake: "Hora de despertar", alWakeB: "Toca para abrir GHMusic.", alSnooze: "Posponer (10 min)", alStop: "Parar música", alKeep: "Ya desperté", alSnoozed: "Pospuesto: vuelve en 10 minutos.", alOpen: "Configurar", alTomorrow: "mañana a las {0}", alToday: "hoy a las {0}", recTitle: "Reconocer canción", recOpen: "Reconocer canción", recIdlePc: "Toca el círculo y reproduce el video o la canción (TikTok, YouTube, otro reproductor). Escucho el sonido del PC.", recIdlePhone: "Toca el círculo para oír la música a tu alrededor. Para la que suena en el propio móvil (TikTok, videos), usa “Escuchar otra app” o el acceso rápido.", recGoPc: "Escuchar el PC", recGoMic: "Escuchar por el micrófono", recOtherApp: "Escuchar otra app", recCancel: "Cancelar", recWait: "Esperando el sonido…", recOtherWait: "Ahora vuelve a la otra app y deja sonar la música.", recHearing: "Escuchando… {0} s", recListening: "Escuchando… (unos 12 segundos)", recThinking: "Descubriendo cuál es…", recSilent: "No oí ningún sonido. Algunas apps no permiten capturar el audio: quita los auriculares y usa el micrófono.", recSilentMic: "No oí ningún sonido. Sube el volumen e inténtalo de nuevo (con auriculares el micrófono no oye la música).", recNoVoice: "No entendí la letra en ese fragmento. Prueba una parte con más voz o escribe la letra abajo.", recNone: "No encontré esa canción. Prueba otra parte o escribe la letra.", recErr: "No pude escuchar. Revisa el permiso e inténtalo de nuevo.", recNet: "Sin internet no se puede identificar la canción.", recNeedWifi: "La primera vez la app descarga el “oído” (~80 MB): conéctate a Wi-Fi o configura una clave abajo.", recHeard: "Oí: “{0}”", recSure: "es esta", recMaybe: "puede ser", recFind: "Buscar", recLyH: "Buscar por la letra", recLyPh: "Un trozo que recuerdes", recHist: "Reconocidas hace poco", recShort: "Acceso rápido en el móvil", recTile: "Añadir a ajustes rápidos", recWidget: "Añadir widget", recShortHint: "Así reconoces sin salir de TikTok. Si el botón no aparece, abre los ajustes rápidos, toca editar y arrastra “Reconocer canción”.", recNoWidget: "Mantén pulsado un hueco de la pantalla de inicio, toca Widgets y elige GHMusic.", recAdv: "Más precisión (opcional)", recAdvHint: "Sin clave, gratis: la app entiende lo que se canta y busca la letra; funciona con canciones cantadas. Con un token de AudD (servicio de pago con prueba gratis en audd.io) se reconoce por el sonido, incluso instrumentales; en ese caso el audio se envía a AudD.", recKeyPh: "Token de AudD", recKeyBad: "El token de AudD fue rechazado. Usé la búsqueda por letra.", recKeySaved: "Token guardado en este aparato.", recKeyOff: "Token eliminado.", hlRecT: "Reconocer canciones (tipo Shazam)", hlRec1: "Toca “Reconocer canción” en Inicio o en Buscar y deja sonar un fragmento.", hlRec2: "En el PC la app oye el sonido del propio ordenador (TikTok, YouTube, otro reproductor). En el móvil, “Escuchar otra app” toma el sonido interno y el círculo usa el micrófono.", hlRec3: "En el móvil, pon el atajo en los ajustes rápidos o el widget en la pantalla de inicio (botones en la ventana del reconocedor) para reconocer sin salir de TikTok.", hlRec4: "Gratis, funciona con partes cantadas. Algunas apps no permiten capturar el sonido: entonces usa el micrófono, sin auriculares.", hlFindT: "Buscar por la letra", hlFind1: "En la ventana “Reconocer canción”, escribe un fragmento que recuerdes y toca “Buscar”.", hlFind2: "Cuantas más palabras seguidas, mejor. Toca un resultado para escucharlo.", hlOrgT: "Fijar, carpetas y orden", hlOrg1: "Dentro de una playlist, el alfiler la fija arriba y el botón de carpeta agrupa playlists.", hlOrg2: "El campo “Buscar en esta playlist” encuentra una canción sin recorrer la lista.", hlOrg3: "Toca “Reordenar” y arrastra por el ≡. Al terminar, toca “Listo”.", hlBlkT: "No reproducir nunca más", hlBlk1: "En el ＋ (o ⋯) de una canción, bloquea la canción o el artista: la cola y el DJ los saltarán.", hlBlk2: "Para deshacerlo, abre Ajustes › Reproducción y toca el nombre bloqueado.", hlRestT: "Modo descanso", hlRest1: "Con la música sonando y sin tocar nada, aparecen la portada grande, el reloj y la letra. Toca para volver.", hlRest2: "Elige el tiempo en Ajustes › Reproducción, o actívalo al momento desde el menú de la luna.", hlAlmT: "Despertador con música", hlAlm1: "En Ajustes › Reproducción (o en el menú de la luna), elige la hora y la playlist.", hlAlm2: "El volumen sube poco a poco y hay repetición de 10 minutos. En Repetir, elige una vez, todos los días, de lunes a viernes, solo el fin de semana o los días que quieras.", hlAlm3: "En el PC la app debe estar abierta. En el móvil, permite las notificaciones (en Xiaomi, también el “Inicio automático”).", hlBdT: "Logros", hlBd1: "En Inicio, el trofeo en la tarjeta del tiempo escuchado abre tus medallas.", hlBd2: "Ganas medallas por días seguidos, artistas descubiertos, horas escuchadas y más.", pickSet: "Definir", pickClear: "Borrar", tmKeys: "Escribir la hora", tmHour: "Hora", tmMinute: "Minutos", colHue: "Color", colSat: "Intensidad", colVal: "Brillo", colHex: "Código del color", edCut: "Cortar", edCopy: "Copiar", edPaste: "Pegar", edAll: "Seleccionar todo", alRepeat: "Repetir", alOnce: "Una vez", alWorkdays: "Lun a vie", alWeekend: "Fin de semana", alOn: "{0} a las {1}", qzTitle: "¿Qué canción es?", qzIntro: "El DJ prepara {0} preguntas con canciones de tus listas y otras parecidas. Escucha el fragmento y di cuál es: cuanto más rápido, más puntos.", qzFew: "El juego se basa en tus listas y favoritas. Crea una lista o marca al menos 4 canciones.", qzBest: "Récord: {0} puntos", qzStart: "Empezar", qzLoading: "Buscando un fragmento…", qzNoSound: "No pude reproducir los fragmentos. Revisa internet.", qzRound: "Pregunta {0} de {1} · {2} puntos", qzRight: "¡Correcto! +{0}", qzWrong: "Era “{0}”.", qzNext: "Siguiente", qzSee: "Ver resultado", qzEnd: "{0} puntos · {1} de {2} correctas", qzNewBest: "¡Nuevo récord!", qzRedo: "Jugar de nuevo", qzAgain: "Escuchar el fragmento otra vez", hlQuizT: "¿Qué canción es?", hlQuiz1: "En Inicio, toca “¿Qué canción es?”: escucha un fragmento y elige entre cuatro nombres. Las canciones salen de tus listas y favoritas, más algunas parecidas que el DJ elige según tu gusto (con clave de IA, la IA prepara las preguntas).", hlQuiz2: "Responder rápido da más puntos y se guarda tu récord. El botón redondo repite el fragmento.", qzBuilding: "El DJ está preparando el juego…", qzRel: "parecida a las tuyas", scHelp: "Cómo usar", hlIntro: "Toca un tema para ver cómo usarlo.", hlPlayT: "Reproducir música", hlPlay1: "Toca una portada para reproducir. Usa la búsqueda para encontrar canciones y artistas.", hlPlay2: "Para oír canciones comerciales completas, activa la clave gratuita de YouTube en Configuración › Cuenta. Sin ella solo suenan 30 segundos.", hlPlay3: "En PC: Espacio reproduce y pausa, Esc cierra la pantalla de la canción y F5 actualiza la página. En el móvil, tira de la pantalla hacia abajo para actualizar.", hlGestT: "Gestos en el reproductor", hlGest1: "Con el dedo, desliza el reproductor hacia los lados para cambiar de canción y hacia arriba para abrir la pantalla de la canción.", hlGest2: "En la pantalla de la canción, desliza la portada o el nombre hacia los lados.", hlGest3: "Dos toques (o dos clics) en la portada la ponen o la quitan de favoritas.", hlGest4: "En una lista, arrastra la canción a la derecha con el dedo para ponerla en la cola.", hlLibT: "Cola, favoritas y playlists", hlLib1: "El ＋ (o ⋯) de una canción abre las opciones: reproducir a continuación, poner en la cola o en una playlist.", hlLib2: "El botón de la cola muestra lo que viene y lo que sonó hace poco. Puedes quitar canciones o vaciarla.", hlLib3: "El corazón guarda la canción en Favoritas.", hlLib4: "En Playlists creas las tuyas o pegas el enlace de una playlist de Spotify o SoundCloud.", hlOffT: "Escuchar sin internet", hlOff1: "Toca “Descargar” en una canción de Audius, o el botón de descarga de una playlist.", hlOff2: "Las canciones comerciales no se pueden descargar. Si tienes los archivos, añádelos en “En el equipo”.", hlSleepT: "Temporizador para dormir", hlSleep1: "En la pantalla de la canción, toca la luna y elige 15, 30 o 60 minutos, o “Al terminar la canción”.", hlSleep2: "El volumen baja poco a poco y la música se pausa. El temporizador solo vale en el aparato donde lo activaste.", hlLyrT: "Letras", hlLyr1: "La letra aparece en la pantalla de la canción. Toca una línea para ir a ese punto.", hlLyr2: "Si va adelantada o atrasada, ajústala con − y +. Si es la letra equivocada, el botón de flechas busca en otra fuente.", hlLyr3: "Cuando la letra está en otro idioma, aparece el botón de traducir. El micrófono oculta o muestra la letra.", hlSynT: "PC y móvil juntos", hlSyn1: "En Configuración › Cuenta › Sincronizar aparatos, toca “Activar” en un aparato y “Entrar con código” en el otro.", hlSyn2: "Playlists, favoritas, apariencia, historial y tiempo escuchado quedan iguales en los dos.", hlRemT: "Controlar un aparato desde el otro", hlRem1: "Con la sincronización activada y GHMusic abierto en el PC y el móvil, lo que suena en uno aparece en el otro: pausar, saltar, volver y arrastrar la barra controlan el aparato que está sonando.", hlRem2: "Toca “Sonando en …” para cambiar el volumen de allí o, con “Reproducir aquí”, traer la música adonde estás. En PC, el volumen del reproductor también vale para allí.", hlRem3: "Para llevar la música a otro aparato, toca el botón de aparatos y elige el destino.", hlDjT: "DJ con IA", hlDj1: "El ✦ de la esquina abre el DJ: “Poner mi mix” arma una secuencia con tus gustos.", hlDj2: "Funciona sin clave. Con una clave de IA (Configuración › DJ e IA) elige y presenta como un DJ de radio y traduce letras sin límite.", hlBgT: "Otras apps y batería", hlBg1: "Si otra app empieza a sonar, la música baja y se pausa. En el móvil vuelve sola cuando sales de ella.", hlBg2: "Si el móvil detiene la música en segundo plano, toca “Permitir” en Configuración › Reproducción › Reproducir sin interrupciones.", hlMoreT: "Widget, avisos y actualizaciones", hlMore1: "En PC hay un mini reproductor en el escritorio; en el móvil, un widget en la pantalla de inicio (Configuración › Reproducción).", hlMore2: "Inicio muestra tu tiempo escuchando. La campana guarda avisos, logros y tu Retrospectiva.", hlMore3: "En Configuración › Actualizaciones buscas versiones nuevas o dejas que la app se actualice sola.",
+    blkSong: "No volver a poner esta canción", blkSongSub: "Se salta en la cola y en el DJ", blkArtist: "No volver a poner a {0}", blkUndoSong: "Volver a poner esta canción", blkUndoArtist: "Volver a poner a {0}", blkDone: "No volverá a sonar: {0}", blkUndone: "Permitida de nuevo: {0}", blkAll: "Todo aquí está bloqueado", sBlocked: "No volver a poner", sBlockedHint: "Toca un elemento para volver a oírlo.", sBlockedNone: "Nada bloqueado. Para bloquear, abre el ⋯ de una canción.", plPin: "Fijar arriba", plUnpin: "Quitar de arriba", plPinned: "Fijada arriba", plFolder: "Carpeta", folderNew: "Nueva carpeta…", folderNewT: "Nombre de la carpeta", folderOut: "Sacar de la carpeta", folderMoved: "Movida a {0}", folderRemoved: "Carpeta deshecha. Las playlists siguen aquí.", folderUndo: "Deshacer carpeta", folderN: "Carpeta · {0}", plFind: "Buscar en esta playlist", plNoMatch: "Nada con ese nombre aquí.", plSort: "Reordenar", plSortDone: "Listo", plSortHelp: "Arrastra por ≡ (o usa las flechas del teclado).", plMove: "Mover {0}", bdTitle: "Logros", bdCount: "{0} de {1} medallas", bdStreak: "{0} días seguidos", bdArtists: "{0} artistas descubiertos", bdHours: "Horas escuchadas: {0}", bdSongs: "{0} canciones distintas", bdPls: "Playlists creadas: {0}", bdFound: "Canciones reconocidas: {0}", bdNight: "Búho: {0} h de madrugada", nBadge: "Nuevo logro: {0}", nBadgeB: "Toca para ver tus medallas.", restNow: "Modo descanso ahora", sRest: "Modo descanso", sRestHint: "Con la música sonando y sin tocar nada: portada grande, reloj y letra. Toca para volver.", restOff: "Apagado", rest30: "30 s", rest60: "1 min", rest120: "2 min", rest300: "5 min", restExit: "Toca para volver", alTitle: "Despertador con música", alMenu: "Despertador…", alTime: "Hora", alSrc: "Despertar con", alDaily: "Todos los días", alSave: "Activar despertador", alOff: "Desactivar", alNext: "Sonará {0}.", alNone: "Despertador apagado.", alEmpty: "Crea una playlist o marca favoritas para despertar con ellas.", alHintPc: "En PC el despertador solo suena con GHMusic abierto y el equipo encendido (sin suspender).", alHintPhone: "El volumen sube poco a poco. Si la música no puede sonar (sin internet, por ejemplo), suena la alarma del móvil. En Xiaomi, activa también “Inicio automático” para GHMusic.", alNoNotif: "Sin el permiso de notificaciones el despertador no puede sonar.", alWake: "Hora de despertar", alWakeB: "Toca para abrir GHMusic.", alSnooze: "Posponer (10 min)", alStop: "Parar música", alKeep: "Ya desperté", alSnoozed: "Pospuesto: vuelve en 10 minutos.", alOpen: "Configurar", alTomorrow: "mañana a las {0}", alToday: "hoy a las {0}", recTitle: "Reconocer canción", recOpen: "Reconocer canción", recIdlePc: "Toca el círculo y reproduce el video o la canción (TikTok, YouTube, otro reproductor). Escucho el sonido del PC.", recIdlePhone: "Toca el círculo para oír la música a tu alrededor. Para la que suena en el propio móvil (TikTok, videos), usa “Escuchar otra app” o el acceso rápido.", recGoPc: "Escuchar el PC", recGoMic: "Escuchar por el micrófono", recOtherApp: "Escuchar otra app", recCancel: "Cancelar", recWait: "Esperando el sonido…", recOtherWait: "Ahora vuelve a la otra app y deja sonar la música.", recHearing: "Escuchando… {0} s", recListening: "Escuchando… (unos 12 segundos)", recThinking: "Descubriendo cuál es…", recSilent: "No oí ningún sonido. Algunas apps no permiten capturar el audio: quita los auriculares y usa el micrófono.", recSilentMic: "No oí ningún sonido. Sube el volumen e inténtalo de nuevo (con auriculares el micrófono no oye la música).", recNoVoice: "No entendí la letra en ese fragmento. Prueba una parte con más voz o escribe la letra abajo.", recNone: "No encontré esa canción. Prueba otra parte o escribe la letra.", recErr: "No pude escuchar. Revisa el permiso e inténtalo de nuevo.", recNet: "Sin internet no se puede identificar la canción.", recNeedWifi: "La primera vez la app descarga el “oído” (~80 MB): conéctate a Wi-Fi o configura una clave abajo.", recHeard: "Oí: “{0}”", recSure: "es esta", recMaybe: "puede ser", recFind: "Buscar", recLyH: "Buscar por la letra", recLyPh: "Un trozo que recuerdes", recHist: "Reconocidas hace poco", recShort: "Acceso rápido en el móvil", recTile: "Añadir a ajustes rápidos", recWidget: "Añadir widget", recShortHint: "Así reconoces sin salir de TikTok. Si el botón no aparece, abre los ajustes rápidos, toca editar y arrastra “Reconocer canción”.", recNoWidget: "Mantén pulsado un hueco de la pantalla de inicio, toca Widgets y elige GHMusic.", recAdv: "Más precisión (opcional)", recAdvHint: "Sin clave, gratis: la app entiende lo que se canta y busca la letra; funciona con canciones cantadas. Con un token de AudD (servicio de pago con prueba gratis en audd.io) se reconoce por el sonido, incluso instrumentales; en ese caso el audio se envía a AudD.", recKeyPh: "Token de AudD", recKeyBad: "El token de AudD fue rechazado. Usé la búsqueda por letra.", recKeySaved: "Token guardado en este aparato.", recKeyOff: "Token eliminado.", hlRecT: "Reconocer canciones (tipo Shazam)", hlRec1: "Toca “Reconocer canción” en Inicio o en Buscar y deja sonar un fragmento.", hlRec2: "En el PC la app oye el sonido del propio ordenador (TikTok, YouTube, otro reproductor). En el móvil, “Escuchar otra app” toma el sonido interno y el círculo usa el micrófono.", hlRec3: "En el móvil, pon el atajo en los ajustes rápidos o el widget en la pantalla de inicio (botones en la ventana del reconocedor) para reconocer sin salir de TikTok.", hlRec4: "Gratis, funciona con partes cantadas. Algunas apps no permiten capturar el sonido: entonces usa el micrófono, sin auriculares.", hlFindT: "Buscar por la letra", hlFind1: "En la ventana “Reconocer canción”, escribe un fragmento que recuerdes y toca “Buscar”.", hlFind2: "Cuantas más palabras seguidas, mejor. Toca un resultado para escucharlo.", hlOrgT: "Fijar, carpetas y orden", hlOrg1: "Dentro de una playlist, el alfiler la fija arriba y el botón de carpeta agrupa playlists.", hlOrg2: "El campo “Buscar en esta playlist” encuentra una canción sin recorrer la lista.", hlOrg3: "Toca “Reordenar” y arrastra por el ≡. Al terminar, toca “Listo”.", hlBlkT: "No reproducir nunca más", hlBlk1: "En el ＋ (o ⋯) de una canción, bloquea la canción o el artista: la cola y el DJ los saltarán.", hlBlk2: "Para deshacerlo, abre Ajustes › Reproducción y toca el nombre bloqueado.", hlRestT: "Modo descanso", hlRest1: "Con la música sonando y sin tocar nada, aparecen la portada grande, el reloj y la letra. Toca para volver.", hlRest2: "Elige el tiempo en Ajustes › Reproducción, o actívalo al momento desde el menú de la luna.", hlAlmT: "Despertador con música", hlAlm1: "En Ajustes › Reproducción (o en el menú de la luna), elige la hora y la playlist.", hlAlm2: "El volumen sube poco a poco y hay repetición de 10 minutos. En Repetir, elige una vez, todos los días, de lunes a viernes, solo el fin de semana o los días que quieras.", hlAlm3: "En el PC la app debe estar abierta. En el móvil, permite las notificaciones (en Xiaomi, también el “Inicio automático”).", hlBdT: "Logros", hlBd1: "En Inicio, el trofeo en la tarjeta del tiempo escuchado abre tus medallas.", hlBd2: "Ganas medallas por días seguidos, artistas descubiertos, horas escuchadas y más.", pickSet: "Definir", pickClear: "Borrar", tmKeys: "Escribir la hora", tmHour: "Hora", tmMinute: "Minutos", colHue: "Color", colSat: "Intensidad", colVal: "Brillo", colHex: "Código del color", edCut: "Cortar", edCopy: "Copiar", edPaste: "Pegar", edAll: "Seleccionar todo", alRepeat: "Repetir", alOnce: "Una vez", alWorkdays: "Lun a vie", alWeekend: "Fin de semana", alOn: "{0} a las {1}", qzTitle: "¿Qué canción es?", qzIntro: "El DJ prepara {0} preguntas con canciones de tus listas y otras parecidas. Escucha el fragmento y di cuál es: cuanto más rápido, más puntos.", qzFew: "El juego se basa en tus listas y favoritas. Crea una lista o marca al menos 4 canciones.", qzBest: "Récord: {0} puntos", qzStart: "Empezar", qzLoading: "Buscando un fragmento…", qzNoSound: "No pude reproducir los fragmentos. Revisa internet.", qzRound: "Pregunta {0} de {1} · {2} puntos", qzRight: "¡Correcto! +{0}", qzWrong: "Era “{0}”.", qzNext: "Siguiente", qzSee: "Ver resultado", qzEnd: "{0} puntos · {1} de {2} correctas", qzNewBest: "¡Nuevo récord!", qzRedo: "Jugar de nuevo", qzAgain: "Escuchar el fragmento otra vez", hlQuizT: "¿Qué canción es?", hlQuiz1: "En Inicio, toca “¿Qué canción es?”: escucha un fragmento y elige entre cuatro nombres. Las canciones salen de tus listas y favoritas, más algunas parecidas que el DJ elige según tu gusto (con clave de IA, la IA prepara las preguntas).", hlQuiz2: "Responder rápido da más puntos y se guarda tu récord. El botón redondo repite el fragmento.", qzBuilding: "El DJ está preparando el juego…", qzRel: "parecida a las tuyas", srTitle: "Radio de esta canción", srMaking: "Preparando la radio de “{0}”…", srReady: "Radio lista: {0} canciones parecidas", srQueued: "Radio lista: añadida a la cola", srNone: "No encontré canciones parecidas", srBusy: "El DJ ya está preparando una cola", srFrom: "Radio de “{0}”", ftTitle: "Cola con hora de fin", ftHelp: "La cola termina más o menos a esa hora y se para sola.", ftTime: "Tiempo", ftMinutes: "minutos", ftUntil: "Terminar a las…", ftSrc: "Canciones de", ftAll: "Playlists y favoritas", ftEnds: "{0} min · termina sobre las {1}", ftGo: "Armar y tocar", ftNone: "Ninguna canción completa cabe en ese tiempo. Las vistas previas de 30 s no cuentan.", ftReady: "{0} canciones, {1}. Termina sobre las {2}", ftShort: "Solo había música para {0}", ftFrom: "Termina a las {0}", fcTitle: "Modo concentración", fcHelp: "La música para en la pausa y vuelve sola.", fcWork: "Concentración", fcRest: "Pausa", fcRounds: "Rondas", fcMusic: "Música", fcKeep: "La que está sonando", fcMin: "{0} min", fcGo: "Empezar", fcRound: "Ronda {0} de {1}", fcSkip: "Saltar etapa", fcStop: "Terminar", fcNowWork: "Hora de concentrarse", fcNowRest: "Pausa de {0} min", fcDone: "Concentración terminada: {0} min", spTitle: "Velocidad", spSlower: "Muy lenta", spSlow: "Ralentizada", spNormal: "Normal", spFast: "Acelerada", spFaster: "Muy acelerada", spNo: "SoundCloud no permite cambiar la velocidad de esta canción", dpOpen: "Buscar repetidas", dpTitle: "Canciones repetidas", dpNone: "No hay canciones repetidas en tus playlists.", dpSame: "Repetidas en la misma playlist", dpAcross: "En más de una playlist", dpAcrossHelp: "Puede ser a propósito: marca solo de dónde quieres quitarla.", dpExtra: "{0} · copias de más: {1}", dpFrom: "Quitar de {0}", dpRemove: "Quitar marcadas ({0})", dpSure: "Confirmar ({0})", dpDone: "Quitadas: {0}", dpUndo: "Deshacer", dpUndone: "Playlists restauradas", dpKeep: "Deja la canción en al menos una playlist", dpSpotify: "En playlists de Spotify la canción vuelve si actualizas la playlist.", hlRadioT: "Radio de esta canción", hlRadio1: "En el ＋ (o ⋯) de una canción, “Radio de esta canción” arma una cola de parecidas. Si ya está sonando, sigue y las demás van después.", hlRadio2: "Con el DJ activado y una clave de IA, elige la IA; sin clave, se usa la radio del artista o, en artistas pequeños de Audius, el mismo género. Sin clave de YouTube, las canciones nuevas suenan como vista previa de 30 s.", hlTimeT: "Cola con hora de fin", hlTime1: "En el acceso “Hora” de Inicio, elige cuántos minutos tienes o a qué hora quieres terminar.", hlTime2: "La app elige canciones completas que sumen ese tiempo y la cola se para al final. Saltar canciones cambia la hora.", hlFocusT: "Modo concentración", hlFocus1: "En el acceso “Foco” de Inicio, elige el tiempo de concentración, la pausa y las rondas.", hlFocus2: "En la pausa la música se detiene y vuelve en la siguiente ronda. Un sonido corto avisa cada cambio. El temporizador de sueño termina el modo.", hlSpeedT: "Acelerada y ralentizada", hlSpeed1: "En la pantalla de la canción, el botón de la luna tiene la fila Velocidad hasta volver a Normal o cerrar la app.", hlSpeed2: "En archivos y vistas previas cambia también el tono; en YouTube solo la velocidad. Las canciones de SoundCloud no lo permiten.", hlDupT: "Buscador de repetidas", hlDup1: "En Playlists, “Buscar repetidas” muestra las duplicadas. Remix y en vivo cuentan como otra canción.", hlDup2: "No se quita nada sin confirmar, y “Deshacer” lo devuelve mientras la ventana siga abierta.", moonT: "Temporizador y velocidad", shQuiz: "Quiz", shTime: "Hora", shFocus: "Foco", fcWorkL: "Foco (min)", fcRestL: "Pausa (min)", snTitle: "Modo sueño", snHelp: "Música tranquila, pantalla oscura y el sonido apagándose al final.", snC418: "C418 (Minecraft)", snCalm: "Piano y ambiente tranquilos", snFree: "Tranquilas de Audius", snOffIn: "Apagar en", snGo: "Buenas noches", snLoading: "Eligiendo las canciones…", snNone: "No encontré canciones ahora. Revisa internet o elige una playlist.", snNeedKey: "C418, piano tranquilo y éxitos suaves aparecen aquí con la clave de YouTube (Ajustes).", shNight: "Dormir", hlNightT: "Modo sueño", hlNight1: "En el acceso “Dormir” de Inicio, elige la música (C418, piano tranquilo, éxitos suaves o tu playlist) y cuándo parar: un atajo, los minutos que quieras (hasta 12 h) o una hora del reloj.", hlNight2: "La pantalla se oscurece (un toque la devuelve) y el sonido se apaga en el último minuto. C418, piano y éxitos necesitan la clave de YouTube; sin ella hay temas tranquilos de Audius.", snUntil: "Apagar a las…", snEnds: "Se apaga a las {0}.", snHits: "Éxitos suaves", scHelp: "Cómo usar", hlIntro: "Toca un tema para ver cómo usarlo.", hlPlayT: "Reproducir música", hlPlay1: "Toca una portada para reproducir. Usa la búsqueda para encontrar canciones y artistas.", hlPlay2: "Para oír canciones comerciales completas, activa la clave gratuita de YouTube en Configuración › Cuenta. Sin ella solo suenan 30 segundos.", hlPlay3: "En PC: Espacio reproduce y pausa, Esc cierra la pantalla de la canción y F5 actualiza la página. En el móvil, tira de la pantalla hacia abajo para actualizar.", hlGestT: "Gestos en el reproductor", hlGest1: "Con el dedo, desliza el reproductor hacia los lados para cambiar de canción y hacia arriba para abrir la pantalla de la canción.", hlGest2: "En la pantalla de la canción, desliza la portada o el nombre hacia los lados.", hlGest3: "Dos toques (o dos clics) en la portada la ponen o la quitan de favoritas.", hlGest4: "En una lista, arrastra la canción a la derecha con el dedo para ponerla en la cola.", hlLibT: "Cola, favoritas y playlists", hlLib1: "El ＋ (o ⋯) de una canción abre las opciones: reproducir a continuación, poner en la cola o en una playlist.", hlLib2: "El botón de la cola muestra lo que viene y lo que sonó hace poco. Puedes quitar canciones o vaciarla.", hlLib3: "El corazón guarda la canción en Favoritas.", hlLib4: "En Playlists creas las tuyas o pegas el enlace de una playlist de Spotify o SoundCloud.", hlOffT: "Escuchar sin internet", hlOff1: "Toca “Descargar” en una canción de Audius, o el botón de descarga de una playlist.", hlOff2: "Las canciones comerciales no se pueden descargar. Si tienes los archivos, añádelos en “En el equipo”.", hlSleepT: "Temporizador para dormir", hlSleep1: "En la pantalla de la canción, toca la luna y elige 15, 30 o 60 minutos, o “Al terminar la canción”.", hlSleep2: "El volumen baja poco a poco y la música se pausa. El temporizador solo vale en el aparato donde lo activaste.", hlLyrT: "Letras", hlLyr1: "La letra aparece en la pantalla de la canción. Toca una línea para ir a ese punto.", hlLyr2: "Si va adelantada o atrasada, ajústala con − y +. Si es la letra equivocada, el botón de flechas busca en otra fuente.", hlLyr3: "Cuando la letra está en otro idioma, aparece el botón de traducir. El micrófono oculta o muestra la letra.", hlSynT: "PC y móvil juntos", hlSyn1: "En Configuración › Cuenta › Sincronizar aparatos, toca “Activar” en un aparato y “Entrar con código” en el otro.", hlSyn2: "Playlists, favoritas, apariencia, historial y tiempo escuchado quedan iguales en los dos.", hlRemT: "Controlar un aparato desde el otro", hlRem1: "Con la sincronización activada y GHMusic abierto en el PC y el móvil, lo que suena en uno aparece en el otro: pausar, saltar, volver y arrastrar la barra controlan el aparato que está sonando.", hlRem2: "Toca “Sonando en …” para cambiar el volumen de allí o, con “Reproducir aquí”, traer la música adonde estás. En PC, el volumen del reproductor también vale para allí.", hlRem3: "Para llevar la música a otro aparato, toca el botón de aparatos y elige el destino.", hlDjT: "DJ con IA", hlDj1: "El ✦ de la esquina abre el DJ: “Poner mi mix” arma una secuencia con tus gustos.", hlDj2: "Funciona sin clave. Con una clave de IA (Configuración › DJ e IA) elige y presenta como un DJ de radio y traduce letras sin límite.", hlBgT: "Otras apps y batería", hlBg1: "Si otra app empieza a sonar, la música baja y se pausa. En el móvil vuelve sola cuando sales de ella.", hlBg2: "Si el móvil detiene la música en segundo plano, toca “Permitir” en Configuración › Reproducción › Reproducir sin interrupciones.", hlMoreT: "Widget, avisos y actualizaciones", hlMore1: "En PC hay un mini reproductor en el escritorio; en el móvil, un widget en la pantalla de inicio (Configuración › Reproducción).", hlMore2: "Inicio muestra tu tiempo escuchando. La campana guarda avisos, logros y tu Retrospectiva.", hlMore3: "En Configuración › Actualizaciones buscas versiones nuevas o dejas que la app se actualice sola.",
     mnCustom: 'Personalizar el mini reproductor', mnBg: 'Fondo', mnApp: 'App', mnTitle: 'Mini reproductor', mnShape: 'Formato', mnBar: 'Barra', mnPill: 'Píldora', mnCard: 'Tarjeta', mnCompact: 'Compacto', mnAccent: 'Acento', mnOpacity: 'Opacidad', mnProg: 'Mostrar el tiempo de la canción', mnFav: 'Mostrar el botón de favorito',
     onDev: 'Sonando en {0}', devBtn: 'Conectar a un dispositivo', devTitle: 'Conectar a un <em>dispositivo</em>', devThis: 'Este dispositivo', devHere: 'Este dispositivo · toca para escuchar aquí', devOthers: 'Tus otros dispositivos', devNoBt: 'Ningún dispositivo Bluetooth conectado.', devOutput: 'Elegir la salida de sonido', devActive: 'Salida actual', devConnected: 'Conectado', bt_speaker: 'Altavoz', bt_car: 'Coche', bt_earbuds: 'Auriculares', bt_headset: 'Auriculares con micrófono', devPlaying: 'Sonando: {0}', devReady: 'Toca para escuchar allí', devOpen: 'Abre GHMusic en el otro dispositivo para verlo aquí.', devNeedSync: 'Para pasar la música entre PC y móvil, activa la sincronización en ambos.', devSyncOn: 'Activar sincronización', devConnecting: 'Conectando a {0}…', devFail: '{0} no respondió. Comprueba que GHMusic esté abierto allí.', devPickSong: 'Elige una canción primero.', devLocal: 'Los archivos de este dispositivo no se pueden enviar a otro.', devMoved: 'La música pasó a {0}',
     openLocalPl: 'Abrir “Canciones descargadas”', localPlName: 'Canciones descargadas', fromDevicePl: 'Playlist · en el equipo · suena sin internet', addLocalHelp: 'Elige canciones o una carpeta de tu equipo. Se guardan en la app y suenan sin internet.', importingFiles: 'Importando {0}/{1}…', filesAdded: '{0} canción(es) en “{1}”',
@@ -2478,6 +2559,7 @@ function openAddTo(t, inPl) {
   $('addtoin').hidden = !has.length; $('addtoin').textContent = has.length ? '✓ ' + T('inPls', has.map(p => p.name).join(', ')) : '';
   const item = (icon, label, sub, fn, on) => { const b = el('button', on ? 'on' : null); b.innerHTML = ic(icon); b.append(label); if (sub) b.append(el('span', null, sub)); b.onclick = () => { $('addto').close(); fn(); }; return b; };
   const items = [item('queue', T('playNext'), T('queueSub'), () => addToQueue(t))];
+  if (canFetch() && t.artist && t.artist !== T('localArtist')) items.push(item('radio', T('srTitle'), '', () => songRadio(t)));
   {
     items.push(item('plus', T('newPl'), '', async () => { const n = await askName(T('newPlT')); if (n) { addTracks(newPlaylist(n), [t]); toast(T('addedTo', n)); } }));
     const pls = playlists.filter(p => p !== inPl && !p.localPl).sort((a, b) => has.includes(b) - has.includes(a)); // onde já está, primeiro
@@ -2642,6 +2724,7 @@ function showLibrary() {
   const nb = el('button', 'btn'); nb.innerHTML = ic('plus') + T('newPlBtn');
   nb.onclick = async () => { const n = await askName(T('newPlT')); if (n) showPlaylist(newPlaylist(n)); };
   bar.firstChild.append(nb);
+  if (playlists.some(p => !p.localPl && p.tracks.length)) { const d = el('button', 'btn dpbtn'); d.innerHTML = ic('dup'); d.setAttribute('aria-label', T('dpOpen')); d.title = T('dpOpen'); d.onclick = openDup; bar.firstChild.append(d); }
   shown = [];
   const list = $('list'); list.className = 'grid';
   if (!playlists.length) { list.innerHTML = `<p class="msg">${T('libEmpty')}</p>`; return; }
@@ -2971,15 +3054,15 @@ const pausePlayer = () => mode === 'audio' ? audio.pause() : emb()?.pauseVideo?.
 // Não deu para tocar. Se a pessoa escolheu essa música, avisa e espera: nunca troca por outra. Na fila, segue em frente.
 let chosenSeq = 0;
 function cantPlay(msg) {
-  const seq = playSeq, chosen = chosenSeq === seq;
+  const seq = playSeq, chosen = chosenSeq === seq, slept = sleptSeq === seq && !wantPlay; // timer já disparou: fica parado
   $('nartist').textContent = `${queue[idx].artist} · ${msg}`;
   switching = false; wantPlay = false; playingUI(false);
-  if (!chosen && queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
+  if (!chosen && !slept && queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
 }
 function ytState(e) {
   if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
   if (e.data === 1 && !wantPlay && document.hidden) { yt.pauseVideo(); return; } // o sistema retomou sozinho depois de outro app tocar: continua pausado
-  if (e.data === 1) { cameBack(); wantPlay = true; playingUI(true); }
+  if (e.data === 1) { cameBack(); wantPlay = true; playingUI(true); if (!ytInAd() && yt.getPlaybackRate?.() !== speed) yt.setPlaybackRate?.(speed); }
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
 }
@@ -3169,6 +3252,7 @@ const isPaused = () => mode === 'audio' ? audio.paused : emb()?.getPlayerState?.
 const prev = () => curTime() > 3 ? seekTo(0) : start(backIdx());
 // wantPlay: o app deve estar tocando. Só o usuário (pausar) desliga. Se o player parar sozinho
 // (troca de música na fila, Android bloqueando o play sem toque, tela apagada), o app dá play de novo.
+var speed = 1, fixedQ = null; // velocidade escolhida; fila com hora de acabar (não é emendada pelo DJ)
 let wantPlay = false, kickTries = 0, startAt = 0, switching = false; // switching: entre parar uma música e a próxima começar
 const resume = () => mode === 'audio' ? audio.play().catch(() => {}) : emb()?.playVideo?.();
 // um pulinho no botão de play/pausa
@@ -3311,7 +3395,7 @@ setInterval(() => {
   const d = curDur(), p = curTime();
   window.ghm?.miniPos?.(p || 0, d || 0); // tempo do mini player (PC)
   if (!(d > 0) || !(p >= 0) || p > d) return;
-  const pos = { duration: d, position: p, playbackRate: 1 };
+  const pos = { duration: d, position: p, playbackRate: speed };
   if (MSP) msp('setPositionState', pos);
   else try { navigator.mediaSession?.setPositionState?.(pos); } catch {}
 }, 1000);
@@ -3910,7 +3994,7 @@ setTimeout(() => { // depois que a página terminou de montar (usa o lado nativo
 // Trechos com pausa, anúncio ou pulo são descartados; trechos "sem voz" também (o Whisper inventa frases no silêncio).
 // Quando cobre 80% da música, a letra é guardada: da próxima vez abre direto, até sem internet.
 let LT = null;
-const liveOk = t => (!!window.ghm || !!SYA) && set.aiLive && canHear() && navigator.onLine && !t.local && (mode !== 'audio' || (t.preview && !!ytKey));
+const liveOk = t => speed === 1 && (!!window.ghm || !!SYA) && set.aiLive && canHear() && navigator.onLine && !t.local && (mode !== 'audio' || (t.preview && !!ytKey));
 function liveStop() {
   if (!LT) return;
   const s = LT; LT = null; s.stopped = true; clearTimeout(s.timer);
@@ -4107,7 +4191,7 @@ let stBase = 0, stAt = 0;
 const LY_LEAD = 0.45;
 function smoothTime(now) {
   const real = curTime(), playing = !isPaused();
-  const est = stBase + (playing ? (now - stAt) / 1000 : 0);
+  const est = stBase + (playing ? (now - stAt) / 1000 * speed : 0);
   if (!playing || Math.abs(real - est) > .3) { stBase = real; stAt = now; return real; }
   return est;
 }
@@ -4200,11 +4284,12 @@ function trMenu(open) {
 }
 // celular: a caixa (do tamanho do texto) abre embaixo do botão e é empurrada para dentro da tela se passar da borda
 function menuPlace(m, b) {
-  m.style.left = '';
+  m.style.left = m.style.maxHeight = '';
   if (getComputedStyle(b.parentElement).position === 'static') {
     const bar = b.closest('.npbar'), w = m.offsetWidth, max = bar.clientWidth - w - 10;
     m.style.left = Math.max(10, Math.min(b.offsetLeft, max)) + 'px';
   }
+  if (!m.hidden) m.style.maxHeight = Math.max(160, innerHeight - m.getBoundingClientRect().top - 8) + 'px';
 }
 $('trbtn').onclick = e => { e.stopPropagation(); trMenu(); };
 document.addEventListener('pointerdown', e => { const w = e.target.closest('.trwrap'); if (!w?.contains($('trmenu'))) trMenu(false); if (!w?.contains($('slmenu'))) slMenu(false); });
@@ -4454,7 +4539,7 @@ async function nativeOn(plugin, ev, fn) {
 // No celular: o serviço nativo (GHNative) ouve só o som do próprio app e manda a energia da voz a cada 50 ms.
 const SYA = window.Capacitor?.getPlatform?.() === 'android' ? window.Capacitor.Plugins?.GHNative : null;
 const syncOK = () => window.ghm ? set.lySync : !!SYA && set.lySyncA;
-const syncWanted = () => syncOK() && idx >= 0 && !isPaused() && lyLines.length > 4 && lyCanSync() && lyOffs[queue[idx].id] == null && !SY.done.has(queue[idx].id) && !(window.ghm && document.hidden);
+const syncWanted = () => syncOK() && speed === 1 && idx >= 0 && !isPaused() && lyLines.length > 4 && lyCanSync() && lyOffs[queue[idx].id] == null && !SY.done.has(queue[idx].id) && !(window.ghm && document.hidden);
 function syncStop(force) {
   if (SYA) { // a autorização do Android vale por sessão: só desliga de verdade quando a opção é desligada
     if (force) { SYA.syncStop().catch(() => {}); SY.on = false; }
@@ -4719,20 +4804,23 @@ function blkToggle(k, key, name) {
 
 // ---------- Timer para dormir ----------
 // 0 = desligado; número = hora de parar; 'end' = no fim da música. Confere pelo relógio: em segundo plano os timers atrasam.
-var sleepAt = 0, sleptSeq = 0;
+var sleepAt = 0, sleptSeq = 0, sleepSoft = false; // sleepSoft: modo sono, o som vai sumindo no último minuto
 function sleepSet(min) {
+  sleepSoft = false;
   sleepAt = min === 'end' ? 'end' : min ? Date.now() + min * 60000 : 0;
   sleepPaint();
   if (min) toast(min === 'end' ? T('sleepSetEnd') : T('sleepSet', min));
 }
 function sleepPaint() {
-  const b = $('slbtn'), left = sleepAt && sleepAt !== 'end' ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) : 0, sig = `${left}|${sleepAt === 'end'}`;
+  const b = $('slbtn'), left = sleepAt && sleepAt !== 'end' ? Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000)) : 0, sig = `${left}|${sleepAt === 'end'}|${speed}`;
   if (b._sig === sig) return;
   b._sig = sig;
-  b.innerHTML = ic('moon') + (left ? `<span class="slmin">${left}</span>` : '');
-  b.setAttribute('aria-pressed', !!sleepAt);
+  const mark = left || (speed === 1 ? '' : speed + '×');
+  b.innerHTML = ic('moon') + (mark ? `<span class="slmin">${mark}</span>` : '');
+  b.setAttribute('aria-pressed', !!sleepAt || speed !== 1);
 }
 function sleepStop(ms) {
+  fcStop(); // quem vai dormir não quer a música voltando depois da pausa
   sleepAt = 0; sleptSeq = playSeq; sleepPaint();
   dropHold(); // estava esperando outro app calar: não volta mais sozinha
   if (!isPaused()) fadeStop(ms, T('sleepDone'), false); else wantPlay = false;
@@ -4740,10 +4828,20 @@ function sleepStop(ms) {
 function sleepCheck() {
   if (!sleepAt) return;
   if (sleepAt === 'end') { const d = curDur(), left = d - curTime(); if (wantPlay && !isPaused() && d > 0 && left <= 8) sleepStop(Math.max(500, (left - .5) * 1000)); }
-  else if (Date.now() >= sleepAt) sleepStop(8000);
+  else if (Date.now() >= sleepAt - (sleepSoft && !switching && !isPaused() ? 60000 : 0)) sleepStop(sleepSoft ? 60000 : 8000);
   else sleepPaint();
 }
 setInterval(sleepCheck, 500);
+function speedRow() {
+  const row = el('div', 'sprow');
+  row.setAttribute('role', 'group'); row.setAttribute('aria-label', T('spTitle'));
+  row.append(...SPEEDS.map(([v, k]) => {
+    const x = el('button', null, v + '×'); x.setAttribute('aria-label', T(k)); x.title = T(k); x.setAttribute('aria-pressed', speed === v);
+    x.onclick = e => { e.stopPropagation(); speedSet(v); [...row.children].forEach(o => o.setAttribute('aria-pressed', o === x)); };
+    return x;
+  }));
+  return row;
+}
 function slMenu(open) {
   const m = $('slmenu'), b = $('slbtn');
   if (open == null) open = m.hidden;
@@ -4752,7 +4850,7 @@ function slMenu(open) {
   const item = (label, v, on) => { const x = el('button', null, label); x.setAttribute('role', 'menuitemradio'); x.setAttribute('aria-checked', on); x.onclick = () => { slMenu(false); sleepSet(v); }; return x; };
   const rs = el('button', 'rsitem', T('restNow')); rs.setAttribute('role', 'menuitem'); rs.onclick = e => { e.stopPropagation(); slMenu(false); restOn(); };
   const al = el('button', null, T('alMenu')); al.setAttribute('role', 'menuitem'); al.onclick = e => { e.stopPropagation(); slMenu(false); openAlarm(); };
-  m.replaceChildren(el('small', null, T('sleepT')), item(T('sleepOff'), 0, !sleepAt), ...[15, 30, 60].map(n => item(T('sleepMin', n), n, false)), item(T('sleepEnd'), 'end', sleepAt === 'end'), rs, al);
+  m.replaceChildren(el('small', null, T('sleepT')), item(T('sleepOff'), 0, !sleepAt), ...[15, 30, 60].map(n => item(T('sleepMin', n), n, false)), item(T('sleepEnd'), 'end', sleepAt === 'end'), el('small', null, T('spTitle')), speedRow(), rs, al);
   menuPlace(m, b);
 }
 $('slbtn').onclick = e => { e.stopPropagation(); slMenu(); };
@@ -5064,7 +5162,7 @@ setTimeout(() => { // depois que a página terminou de montar (usa o lado nativo
 
 // ---------- Modo descanso ----------
 // Música tocando e ninguém mexendo: capa grande, relógio e letra. Qualquer toque, tecla ou movimento do mouse volta.
-var restShown = false, restSeen = Date.now(), restLock = null, restTimer = 0, restAt = null;
+var restShown = false, restSeen = Date.now(), restLock = null, restTimer = 0, restAt = null, restNight = false;
 const lyAt = (lines, s) => { let i = -1; while (i + 1 < lines.length && lines[i + 1].t <= s) i++; return i; };
 console.assert(lyAt([{ t: 1 }, { t: 5 }], 0) === -1 && lyAt([{ t: 1 }, { t: 5 }], 3) === 0 && lyAt([{ t: 1 }, { t: 5 }], 9) === 1, 'lyAt');
 function restPaint() {
@@ -5084,12 +5182,13 @@ function restPaint() {
   $('rsnext').textContent = nxt;
   $('rest').style.setProperty('--drift', ((now.getMinutes() % 5) - 2) * 4 + 'px'); // tela parada marca: o conteúdo muda de lugar de tempos em tempos
 }
-function restOn() {
+function restOn(night = sleepSoft && !!sleepAt) {
   if (restShown || idx < 0) return;
+  restNight = night; $('rest').classList.toggle('night', night);
   restShown = true; restAt = null; closeNotes(); $('djp').hidden = true;
   const r = $('rest'); r.hidden = false; restPaint(); void r.offsetWidth; r.classList.add('show');
   restTimer = setInterval(restPaint, 300);
-  navigator.wakeLock?.request('screen').then(l => { if (restShown) restLock = l; else l.release(); }).catch(() => {});
+  if (!night) navigator.wakeLock?.request('screen').then(l => { if (restShown) restLock = l; else l.release(); }).catch(() => {});
 }
 function restOff() {
   restSeen = Date.now();
@@ -5108,7 +5207,7 @@ addEventListener('mousemove', e => {
   if (Math.hypot(e.screenX - restAt.x, e.screenY - restAt.y) > 12) restOff(); // esbarrão de nada não conta
 }, { passive: true });
 setInterval(() => {
-  if (restShown) { if (isPaused() && !switching && !wantPlay) restOff(); return; }
+  if (restShown) { if (!restNight && isPaused() && !switching && !wantPlay) restOff(); return; }
   if (!set.rest || idx < 0 || document.hidden || isPaused() || document.querySelector('dialog[open]') || !$('rw').hidden || document.documentElement.classList.contains('typing')) { restSeen = Math.max(restSeen, isPaused() || document.hidden ? Date.now() : restSeen); return; }
   if (Date.now() - restSeen > set.rest * 1000) restOn();
 }, 1000);
@@ -5514,7 +5613,7 @@ async function djSet(kind, ask, how) {
   djTalk(res.say);
 }
 // DJ contínuo: quando a fila chega na última música, o próximo bloco já vem sendo preparado.
-const djExtends = () => set.dj && set.djAuto && !shuffle && idx >= 0 && idx === queue.length - 1;
+const djExtends = () => set.dj && set.djAuto && !shuffle && idx >= 0 && idx === queue.length - 1 && queue !== fixedQ;
 const djSeeds = () => [...new Set(queue.slice(-8).map(t => firstArtist(t.artist)).filter(Boolean))].slice(-3);
 function djPrepare() {
   if (djAhead?.q !== queue) djAhead = { q: queue, p: djBuild('continue', 'continue: ' + queue.slice(-6).map(t => `${t.artist} — ${t.title}`).join('; '), djSeeds()).catch(() => null) };
@@ -5623,7 +5722,7 @@ function statTick() {
   if (!t || isPaused() || ytInAd()) { stLast = null; return; }
   const c = curTime(), w = Date.now();
   // nunca conta mais que o tempo real que passou (pular para frente não vale)
-  if (stLast?.id === t.id) { const d = Math.min(c - stLast.c, (w - stLast.w) / 1000 + 1.5); if (d > 0 && d < 3600) addListen(t, d); }
+  if (stLast?.id === t.id) { const d = Math.min((c - stLast.c) / speed, (w - stLast.w) / 1000 + 1.5); if (d > 0 && d < 3600) addListen(t, d); }
   stLast = { id: t.id, c, w };
 }
 const statReset = () => { statTick(); stLast = null; stSess = 0; stCounted = false; };
@@ -6112,8 +6211,13 @@ function showHome() {
   c.append(el('span', 'kicker', T('hTime')), big, sub);
   const newbie = !djProfile().top.length;
   if (newbie) wrap.append(tasteCard()); // usuário novo: primeiro descobrir o gosto, nada de sugerir artista pronto
-  { const list = badgeList(), b = el('button', 'btn bdbtn'); b.innerHTML = ic('trophy'); b.append(`${T('bdTitle')} · ${list.filter(x => x.got).length}/${list.length}`); b.onclick = openBadges; const q = el('button', 'btn qzbtn'); q.innerHTML = ic('quiz'); q.append(T('qzTitle')); q.onclick = openQuiz;
-    const btns = el('div', 'hbtns'); btns.append(b, q); c.append(btns); }
+  { const list = badgeList(), got = `${list.filter(x => x.got).length}/${list.length}`;
+    const mk = (cls, icon, short, label, fn) => { const x = el('button', cls); x.type = 'button'; x.innerHTML = ic(icon); x.append(el('b', null, short)); x.setAttribute('aria-label', label); x.title = label; x.onclick = fn; return x; };
+    const btns = el('div', 'hbtns');
+    btns.append(mk('bdbtn', 'trophy', got, `${T('bdTitle')} · ${got}`, openBadges), mk('qzbtn', 'quiz', T('shQuiz'), T('qzTitle'), openQuiz),
+      mk('ftbtn', 'hourglass', T('shTime'), T('ftTitle'), openFt), mk('fcbtn', 'focus', focus ? fcLeft() : T('shFocus'), T('fcTitle'), openFocus),
+      mk('snbtn', 'moon', T('shNight'), T('snTitle'), openNight));
+    c.append(btns); }
   wrap.append(c, rwBanner());
   if (set.hRecent) { const r = recentTracks(); if (r.length) wrap.append(hSection('hRecent', null, scroller(r))); }
   if (set.hArtists) {
@@ -6327,6 +6431,320 @@ $('quizdlg').addEventListener('close', () => {
   if (qzResume === playSeq && !wantPlay && !ringing) { wantPlay = true; kickTries = 0; resume(); }
   qzResume = null;
 });
+
+// ---------- Rádio desta música ----------
+// parecidas com ESTA música: com chave, a IA escolhe; sem ela, a rádio do artista no Deezer (ele e parecidos)
+const srPick = (list, t) => spread(uniqBy(list.filter(x => !isSameTrack(x, t) && !isBlocked(x)), qzName)).slice(0, 20);
+{
+  const t = { id: 'a', title: 'Alvo', artist: 'Ana' }, r = srPick([{ id: 'b', title: 'Alvo (Live)', artist: 'Ana' }, { id: 'c', title: 'Um', artist: 'Bia' }, { id: 'd', title: 'um', artist: 'Bia' }, { id: 'e', title: 'Dois', artist: 'Caio' }], t);
+  console.assert(r.map(x => x.id).join() === 'c,e', 'srPick');
+}
+// quem pode ser o artista: o da faixa, o do "Original - Título (Remix)" e o convidado
+const srNames = t => { const parts = (t.title || '').split(/\s[-–—]\s/), feat = t.title?.match(/\b(?:feat|ft)\.?\s+([^()\[\]]+)/i)?.[1];
+  return [...new Set([t.artist, parts.length > 1 ? parts[0] : '', feat].map(s => firstArtist(s || '').trim()).filter(Boolean))]; };
+console.assert(srNames({ title: 'Justice - Flower (feat. Bia)', artist: 'Tom' }).join() === 'Tom,Justice,Bia', 'srNames');
+async function songSimilar(t) {
+  const found = [];
+  if (set.dj && djKey) try {
+    const out = await aiJSON(DJ_SYSTEM, JSON.stringify({ request: `songs closely related to "${t.artist} — ${t.title}" (same style, mood and era); do not include that song`, language: langEn(set.lang) }), DJ_SCHEMA);
+    await pool((out?.picks || []).slice(0, 15), 4, async x => { const y = await dzFind(String(x.artist), String(x.title)).catch(() => null); if (y) found.push(y); });
+  } catch (e) { if (e?.auth) toast(T('djKeyErr', aiName())); }
+  if (found.length < 8) for (const name of srNames(t)) {
+    const a = await dzArtist(name).catch(() => null);
+    if (!a || !artistLike(a.name, name)) continue;
+    const radio = await dzTracks(`artist/${a.id}/radio?limit=40`).catch(() => []);
+    found.push(...radio);
+    if (radio.length) break; // artista pequeno pode estar no catálogo sem ter rádio
+  }
+  // sem rádio em lugar nenhum: sendo do Audius, vale o que está em alta no mesmo gênero
+  if (srPick(found, t).length < 8 && canOffline(t)) {
+    const genre = (await fetchT(`${API}/tracks/${encodeURIComponent(t.id)}?${APP}`).then(r => r.json()).catch(() => null))?.data?.genre;
+    if (genre) found.push(...shuffleArr(await audius(`/tracks/trending?genre=${encodeURIComponent(genre)}&time=month`).catch(() => [])));
+  }
+  return srPick(found, t);
+}
+async function songRadio(t) {
+  if (djBusy) return toast(T('srBusy'));
+  djBusy = true; toast(T('srMaking', t.title));
+  const picked = chosenSeq;
+  const list = await songSimilar(t).catch(() => []);
+  djBusy = false;
+  if (!list.length) return toast(T('srNone'));
+  // escolheu outra música enquanto montava: a rádio entra na fila, não passa por cima
+  if (chosenSeq !== picked) { upNext.push(...list); qpPaint(); return toast(T('srQueued')); }
+  qStop = false; qFrom = T('srFrom', t.title);
+  if (queue[idx] && isSameTrack(queue[idx], t) && !isPaused()) { queue = [queue[idx], ...list]; idx = 0; qpPaint(); } // continua tocando
+  else { queue = [t, ...list]; start(0, true); }
+  toast(T('srReady', list.length));
+}
+
+// ---------- Fila com hora de acabar ----------
+// só entra música que toca inteira (prévia de 30 s estragaria a conta)
+const ftWhole = t => !isBlocked(t) && t.duration > 20 && (isOff(t) || (navigator.onLine && (!t.preview || !!ytKey || t.id.startsWith('sc_'))));
+// várias montagens sorteadas; fica a que chega mais perto do tempo, sem passar de 20 s
+function ftFit(list, secs, len, tries = 300) {
+  let best = [], bestSum = 0;
+  for (let n = 0; n < tries && Math.abs(secs - bestSum) > 5; n++) {
+    const pick = []; let sum = 0;
+    for (const t of shuffleArr(list.slice())) if (sum + len(t) <= secs + 20) { pick.push(t); sum += len(t); }
+    if (Math.abs(secs - sum) < Math.abs(secs - bestSum)) { best = pick; bestSum = sum; }
+  }
+  return best;
+}
+console.assert(ftFit([100, 200, 300], 300, d => d).reduce((a, b) => a + b, 0) === 300 && !ftFit([400], 300, d => d).length && ftFit([100], 900, d => d).length === 1, 'ftFit');
+const ftClock = at => new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+const ftSources = () => [{ id: 'all', name: T('ftAll'), tracks: [...favs, ...playlists.flatMap(p => p.tracks)] }, ...alarmSources()];
+let ftMin = 30;
+function ftPaint(fromInput) {
+  [...$('ftpre').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === ftMin));
+  if (!fromInput) $('ftmin').value = ftMin || '';
+  $('ftinfo').textContent = ftMin ? T('ftEnds', ftMin, ftClock(Date.now() + ftMin * 60000)) : '';
+  $('ftgo').disabled = !ftMin;
+}
+function openFt() {
+  const list = ftSources(), src = $('ftsrc');
+  src.dataset.title = T('ftSrc'); src.set(list.map(s => [s.id, s.name]), list.some(s => s.id === src.value) ? src.value : 'all');
+  $('ftpre').replaceChildren(...[15, 25, 45, 60].map(n => { const b = el('button', null, T('fcMin', n)); b.type = 'button'; b.dataset.min = n; b.onclick = () => { ftMin = n; ftPaint(); }; return b; }));
+  ftPaint();
+  $('ftdlg').showModal();
+}
+function ftStart() {
+  const src = ftSources().find(s => s.id === $('ftsrc').value);
+  const len = t => t.duration / speed;
+  const pick = spread(ftFit(uniqBy((src?.tracks || []).filter(ftWhole), qzName), ftMin * 60, len));
+  if (!pick.length) { $('ftinfo').textContent = T('ftNone'); return; }
+  const sum = pick.reduce((n, t) => n + len(t), 0), end = ftClock(Date.now() + sum * 1000);
+  $('ftdlg').close();
+  setShuffle(false); setRepeat(false); upNext = [];
+  queue = pick; fixedQ = queue; qStop = true; qFrom = T('ftFrom', end); // acaba e para: o DJ não emenda outra
+  start(0, true);
+  toast(sum < ftMin * 60 - 300 ? T('ftShort', fmtLong(sum)) : T('ftReady', pick.length, fmtLong(sum), end));
+}
+pickField($('ftsrc'));
+$('ftmin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); ftMin = Math.min(600, +e.target.value); ftPaint(true); };
+$('ftmin').onkeydown = e => { if (e.key === 'Enter' && ftMin) ftStart(); };
+$('ftuntil').onclick = () => openTime(two(new Date(Date.now() + ftMin * 60000).getHours()) + ':' + two(new Date(Date.now() + ftMin * 60000).getMinutes()), h => {
+  ftMin = Math.min(600, Math.max(1, Math.round((nextAlarm(h) - Date.now()) / 60000))); ftPaint();
+});
+$('ftgo').onclick = ftStart;
+
+// ---------- Modo foco ----------
+// foco → pausa → foco …; a última rodada de foco não tem pausa depois
+const fcNext = f => f.resting ? { ...f, resting: false, round: f.round + 1 } : f.round < f.rounds ? { ...f, resting: true } : null;
+{
+  let f = { rounds: 2, round: 1, resting: false }; const seen = [];
+  for (; f; f = fcNext(f)) seen.push(f.round + (f.resting ? 'p' : 'f'));
+  console.assert(seen.join() === '1f,1p,2f', 'fcNext');
+}
+let focus = null; // { work, rest, rounds, round, resting, end, held }
+const fcSet = { work: 25, rest: 5, rounds: 4, ...(() => { try { return JSON.parse(localStorage.getItem('ghm-focus') || '{}'); } catch { return {}; } })() };
+const fcLeft = () => fmt(Math.max(0, Math.ceil((focus.end - Date.now()) / 1000)));
+function fcChime() {
+  try {
+    ttsCtx ||= new AudioContext(); ttsCtx.resume();
+    [660, 880].forEach((hz, i) => { const o = ttsCtx.createOscillator(), g = ttsCtx.createGain(), at = ttsCtx.currentTime + i * .18; o.frequency.value = hz; g.gain.setValueAtTime(Math.max(.05, savedVol() * .3), at); g.gain.exponentialRampToValueAtTime(.001, at + .35); o.connect(g).connect(ttsCtx.destination); o.start(at); o.stop(at + .36); });
+  } catch {}
+}
+function fcPaint() {
+  const run = !!focus;
+  $('fcset').hidden = run; $('fcrun').hidden = !run;
+  if (run) { $('fcphase').textContent = T(focus.resting ? 'fcRest' : 'fcWork'); $('fcclock').textContent = fcLeft(); $('fcround').textContent = T('fcRound', focus.round, focus.rounds); }
+  const b = document.querySelector('.fcbtn b'); if (b) b.textContent = run ? fcLeft() : T('shFocus');
+}
+function fcMusic(resting) {
+  if (resting) { focus.held = !isPaused() || wantPlay ? playSeq : 0; if (focus.held) { if (isPaused()) wantPlay = false; else fadeStop(2500, null, false); } return; }
+  if (focus.held === playSeq && !wantPlay && !ringing) fadeIn(); // só volta o que o foco pausou
+  focus.held = 0;
+}
+function fcStep(now = Date.now()) {
+  const next = fcNext(focus);
+  fcChime();
+  if (!next) { const total = focus.work * focus.rounds; fcMusic(true); focus = null; toast(T('fcDone', total)); return fcPaint(); }
+  focus = { ...next, end: now + (next.resting ? next.rest : next.work) * 60000 };
+  fcMusic(focus.resting);
+  toast(focus.resting ? T('fcNowRest', focus.rest) : T('fcNowWork'));
+  fcPaint();
+}
+function fcStop() {
+  if (!focus) return;
+  focus = null; fcPaint();
+}
+setInterval(() => { if (!focus) return; if (Date.now() >= focus.end) fcStep(); else fcPaint(); }, 500);
+function openFocus() {
+  const seg = (id, key, opts, label) => $(id).replaceChildren(...opts.map(n => { const b = el('button', null, label(n)); b.type = 'button'; b.setAttribute('aria-pressed', fcSet[key] === n); b.onclick = () => { fcSet[key] = n; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); }; return b; }));
+  seg('fcwork', 'work', [15, 25, 50], String); seg('fcrest', 'rest', [3, 5, 10], String); seg('fcrounds', 'rounds', [1, 2, 4, 6], String);
+  const list = [{ id: '', name: T('fcKeep') }, ...alarmSources().filter(s => s.tracks.length)], src = $('fcsrc');
+  src.dataset.title = T('fcMusic'); src.set(list.map(s => [s.id, s.name]), list.some(s => s.id === src.value) ? src.value : '');
+  fcPaint();
+  $('fcdlg').showModal();
+}
+function fcStart() {
+  localStorage.setItem('ghm-focus', JSON.stringify(fcSet));
+  const src = alarmSources().find(s => s.id === $('fcsrc').value) || (idx < 0 ? alarmSources().find(s => s.tracks.length) : null);
+  focus = { ...fcSet, round: 1, resting: false, held: 0, end: Date.now() + fcSet.work * 60000 };
+  if (src?.tracks.length) playAll(src.tracks, true);
+  else if (idx >= 0 && isPaused()) fadeIn();
+  fcPaint();
+}
+pickField($('fcsrc'));
+$('fcgo').onclick = fcStart;
+$('fcskip').onclick = () => focus && fcStep();
+$('fcstop').onclick = () => { fcStop(); $('fcdlg').close(); };
+
+// ---------- Acelerada e desacelerada ----------
+// nos arquivos e prévias o tom muda junto (o jeito das versões "slowed" e "sped up"); no YouTube só a velocidade
+const SPEEDS = [[.75, 'spSlower'], [.85, 'spSlow'], [1, 'spNormal'], [1.15, 'spFast'], [1.25, 'spFaster']];
+audio.preservesPitch = false;
+function speedSet(v) {
+  speed = v;
+  audio.defaultPlaybackRate = audio.playbackRate = v;
+  if (mode === 'yt') yt?.setPlaybackRate?.(v);
+  if (v !== 1) { syncStop(); liveStop(); } // a sincronia da letra e a letra ao vivo contam o tempo em 1×
+  sleepPaint(); // o botão da lua mostra a velocidade
+  if (v !== 1 && mode === 'sc') toast(T('spNo'));
+}
+// ---------- Caça às repetidas ----------
+// repetida = mesmo nome e artista; remix, ao vivo e afins são outra música (aqui se apaga, então é rigoroso)
+const dupKey = t => fold(t.title || '').replace(/[([]\s*(?:(?:official|oficial|music|video|audio|lyrics?|letra|clipe|visualizer|hd|4k)\s*)+[)\]]/g, ' ').replace(/[([]\s*(?:feat|ft)\.?\s[^)\]]*[)\]]/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + '|' + blkNorm(firstArtist(t.artist));
+console.assert(dupKey({ title: 'Song (Official Video)', artist: 'A' }) === dupKey({ title: 'song (feat. B)', artist: 'A, B' }) && dupKey({ title: 'Song (Remix)', artist: 'A' }) !== dupKey({ title: 'Song', artist: 'A' }) && dupKey({ title: 'Song - Live', artist: 'A' }) !== dupKey({ title: 'Song', artist: 'A' }) && dupKey({ title: '夜', artist: 'A' }) !== dupKey({ title: '朝', artist: 'A' }), 'dupKey');
+function dupFind(lists) { // same: repetida dentro da playlist; across: a mesma em várias
+  const same = [], where = new Map();
+  for (const p of lists) {
+    const g = new Map();
+    for (const t of p.tracks) { const k = dupKey(t); g.set(k, [...(g.get(k) || []), t]); }
+    for (const [key, ts] of g) {
+      if (ts.length > 1) same.push({ p, key, t: ts[0], extra: ts.length - 1 });
+      if (!where.has(key)) where.set(key, { key, t: ts[0], pls: [] });
+      where.get(key).pls.push(p);
+    }
+  }
+  return { same, across: [...where.values()].filter(x => x.pls.length > 1) };
+}
+// tira o que foi marcado: all = todas as cópias daquela playlist; senão fica a primeira
+function dupRemove(p, key, all) {
+  let kept = all;
+  p.tracks = p.tracks.filter(t => { if (dupKey(t) !== key) return true; if (!kept) { kept = true; return true; } return false; });
+}
+{
+  const p = { tracks: [{ title: 'A', artist: 'x' }, { title: 'B', artist: 'x' }, { title: 'a', artist: 'x' }] }, q = { tracks: [{ title: 'A', artist: 'x' }] }, f = dupFind([p, q]);
+  console.assert(f.same.length === 1 && f.same[0].extra === 1 && f.across.length === 1, 'dupFind');
+  dupRemove(p, f.same[0].key, false); const one = p.tracks.length; dupRemove(p, f.same[0].key, true);
+  console.assert(one === 2 && p.tracks.length === 1, 'dupRemove');
+}
+let dupUndo = null, dupSure = 0;
+const dupBoxes = () => [...$('dpbody').querySelectorAll('input:checked')];
+function dupCount() {
+  clearTimeout(dupSure);
+  const n = dupBoxes().reduce((s, c) => s + c._n, 0), b = $('dpgo');
+  delete b.dataset.sure; b.textContent = T('dpRemove', n); b.disabled = !n;
+}
+function dupPaint(msg) {
+  const f = dupFind(playlists.filter(p => !p.localPl)), body = $('dpbody'), out = [];
+  const row = (title, sub, n, checked, run) => {
+    const l = el('label', 'dprow'), c = el('input'), tx = el('span');
+    c.type = 'checkbox'; c.checked = checked; c._n = n; c._run = run;
+    tx.append(el('b', null, title), el('small', null, sub)); l.append(c, tx);
+    c.onchange = dupCount;
+    return l;
+  };
+  if (msg) out.push(el('p', 'a', msg));
+  if (f.same.length) out.push(el('h3', null, T('dpSame')), ...f.same.map(x => row(`${x.t.title} · ${x.t.artist}`, T('dpExtra', x.p.name, x.extra), x.extra, true, () => dupRemove(x.p, x.key, false))));
+  if (f.across.length) {
+    out.push(el('h3', null, T('dpAcross')), el('p', 'help', T('dpAcrossHelp')));
+    for (const x of f.across) {
+      const rows = x.pls.map(p => row(`${x.t.title} · ${x.t.artist}`, T('dpFrom', p.name), 1, false, () => dupRemove(p, x.key, true)));
+      rows.forEach((l, i) => { const c = l.firstChild; c._pl = x.pls[i]; c.onchange = () => { if (rows.every(r => r.firstChild.checked)) { c.checked = false; toast(T('dpKeep')); } dupCount(); }; });
+      out.push(...rows);
+    }
+  }
+  if (!f.same.length && !f.across.length) out.push(el('p', 'help', T('dpNone')));
+  else if (playlists.some(p => p.spotify)) out.push(el('p', 'help', T('dpSpotify')));
+  body.replaceChildren(...out);
+  $('dpgo').hidden = !f.same.length && !f.across.length;
+  $('dpundo').hidden = !dupUndo;
+  dupCount();
+}
+const dupDone = () => { savePls(); if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (view === 'playlists') showLibrary(); };
+function openDup() { dupUndo = null; dupPaint(); $('dpdlg').showModal(); }
+$('dpgo').onclick = () => {
+  const b = $('dpgo'), marked = dupBoxes(), n = marked.reduce((s, c) => s + c._n, 0);
+  if (!n) return;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('dpSure', n); dupSure = setTimeout(dupCount, 4000); return; }
+  dupUndo = playlists.map(p => [p.id, p.tracks.slice()]);
+  marked.forEach(c => c._run());
+  dupDone(); dupPaint(T('dpDone', n)); $('dpdlg').scrollTop = 0;
+};
+$('dpundo').onclick = () => {
+  for (const [id, tracks] of dupUndo || []) { const p = playlists.find(x => x.id === id); if (p) p.tracks = tracks; }
+  dupUndo = null; dupDone(); dupPaint(T('dpUndone'));
+};
+
+// ---------- Modo sono ----------
+// música calma + timer com o som sumindo devagar + tela escura (sem segurar a tela acesa)
+// só as faixas calmas do jogo
+const NIGHT_C418 = ['Subwoofer Lullaby', 'Sweden', 'Wet Hands', 'Dry Hands', 'Minecraft', 'Mice on Venus', 'Haggstrom', 'Living Mice', 'Moog City', 'Danny', 'Key', 'Door', 'Clark', 'Oxygène', 'Taswell', 'Beginning'];
+const NIGHT_CALM = ['Marconi Union', 'Max Richter', 'Ludovico Einaudi', 'Brian Eno', 'Nils Frahm', 'Ólafur Arnalds', 'Joep Beving'];
+// músicas conhecidas, cantadas e calmas
+const NIGHT_HITS = [['Coldplay', 'The Scientist'], ['Ed Sheeran', 'Photograph'], ['Billie Eilish', 'ocean eyes'], ['Lord Huron', 'The Night We Met'], ['Cigarettes After Sex', 'Apocalypse'], ['Joji', 'Glimpse of Us'], ['Lewis Capaldi', 'Someone You Loved'], ['James Arthur', "Say You Won't Let Go"], ['Keane', 'Somewhere Only We Know'], ['Adele', 'Make You Feel My Love'], ['Bon Iver', 'Skinny Love'], ['Norah Jones', "Don't Know Why"], ['Jack Johnson', 'Better Together'], ['John Mayer', 'Slow Dancing in a Burning Room'], ['Radiohead', 'No Surprises'], ['Daughter', 'Youth'],
+  ['Tiago Iorc', 'Amei Te Ver'], ['ANAVITÓRIA', 'Trevo (Tu)'], ['Rubel', 'Quando Bate Aquela Saudade'], ['Djavan', 'Oceano'], ['Marisa Monte', 'Ainda Bem'], ['Nando Reis', 'Por Onde Andei'], ['Melim', 'Meu Abrigo'], ['Los Hermanos', 'Último Romance']];
+const nightSet = { src: '', min: 30, ...(() => { try { return JSON.parse(localStorage.getItem('ghm-night') || '{}'); } catch { return {}; } })() };
+const nightMin = v => Math.min(720, Math.max(0, parseInt(v, 10) || 0)); // até 12 h; 0 = falta digitar
+console.assert(nightMin('90') === 90 && nightMin(999) === 720 && nightMin('') === 0, 'nightMin');
+// catálogo (C418 e pianistas) só toca inteiro com a chave do YouTube; sem ela seriam prévias de 30 s
+const nightSources = () => [...(ytKey && canFetch() ? [{ id: 'c418', name: T('snC418') }, { id: 'calm', name: T('snCalm') }, { id: 'hits', name: T('snHits') }] : [{ id: 'free', name: T('snFree') }]), ...alarmSources().filter(s => s.tracks.length)];
+// no Audius qualquer um publica: só o que tem cara de calmo e não é longo demais
+const nightOk = t => t.duration >= 90 && t.duration <= 900 && !/remix|phonk|trap|drill|beat|hardstyle|techno|club|mix\b/i.test(t.title);
+console.assert(nightOk({ title: 'Piano Lullaby', duration: 200 }) && !nightOk({ title: 'Sleep Trap Beat', duration: 200 }) && !nightOk({ title: 'Rain', duration: 3600 }), 'nightOk');
+async function nightList(id) {
+  if (id === 'c418') {
+    const all = await dzTracks('search?q=' + encodeURIComponent('C418 Minecraft Volume Alpha') + '&limit=50'), calm = NIGHT_C418.map(simTitle);
+    return all.filter(t => norm(t.artist) === 'c418' && calm.includes(simTitle(t.title)));
+  }
+  if (id === 'hits') {
+    const out = [];
+    await pool(NIGHT_HITS, 4, async ([a, n]) => { const t = await dzFind(a, n).catch(() => null); if (t && simTitle(t.title) === simTitle(n)) out.push(t); });
+    return out;
+  }
+  if (id === 'calm') return (await Promise.all(NIGHT_CALM.map(n => dzArtist(n).then(a => a && artistLike(a.name, n) ? dzTracks(`artist/${a.id}/top?limit=6`) : []).catch(() => [])))).flat();
+  if (id === 'free') return (await Promise.all(['calm piano', 'sleep ambient', 'lullaby'].map(q => audius('/tracks/search?query=' + encodeURIComponent(q)).catch(() => [])))).flat().filter(nightOk);
+  return alarmSources().find(s => s.id === id)?.tracks || [];
+}
+function nightPaint(fromInput) {
+  [...$('snpre').children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === nightSet.min));
+  if (!fromInput) $('snmin').value = nightSet.min || '';
+  $('sninfo').textContent = [nightSet.min ? T('snEnds', ftClock(Date.now() + nightSet.min * 60000)) : '', ytKey ? '' : T('snNeedKey')].filter(Boolean).join(' ');
+  $('sngo').disabled = !nightSet.min;
+}
+function openNight() {
+  const list = nightSources(), src = $('snsrc');
+  src.dataset.title = T('fcMusic'); src.set(list.map(s => [s.id, s.name]), list.some(s => s.id === nightSet.src) ? nightSet.src : list[0].id);
+  $('snpre').replaceChildren(...[15, 30, 45, 60].map(n => { const b = el('button', null, T('fcMin', n)); b.type = 'button'; b.dataset.min = n; b.onclick = () => { nightSet.min = n; nightPaint(); }; return b; }));
+  nightSet.min = nightMin(nightSet.min) || 30;
+  nightPaint();
+  $('sndlg').showModal();
+}
+async function nightStart() {
+  const id = $('snsrc').value, min = nightSet.min; // o tempo vale como estava no toque em Boa noite
+  if (!min) return;
+  nightSet.src = id; localStorage.setItem('ghm-night', JSON.stringify(nightSet));
+  $('sngo').disabled = true; $('sninfo').textContent = T('snLoading');
+  const picked = chosenSeq;
+  const list = shuffleArr(uniqBy((await nightList(id).catch(() => [])).filter(t => !isBlocked(t)), qzName)).slice(0, 40);
+  $('sngo').disabled = false;
+  if (!$('sndlg').open || chosenSeq !== picked) return; // desistiu ou escolheu outra música enquanto carregava
+  if (!list.length) { $('sninfo').textContent = T('snNone'); return; }
+  $('sndlg').close();
+  fcStop(); setShuffle(false); setRepeat(false); upNext = [];
+  queue = list; fixedQ = queue; qStop = false; qFrom = T('snTitle'); // o DJ não emenda música agitada
+  start(0, false);
+  sleepSet(min); sleepSoft = true;
+  restOn(true);
+}
+pickField($('snsrc'));
+$('snmin').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 3); nightSet.min = nightMin(e.target.value); nightPaint(true); };
+$('snmin').onkeydown = e => { if (e.key === 'Enter') nightStart(); };
+$('snuntil').onclick = () => { const d = new Date(Date.now() + (nightSet.min || 30) * 60000); openTime(two(d.getHours()) + ':' + two(d.getMinutes()), h => { nightSet.min = nightMin(Math.max(1, Math.round((nextAlarm(h) - Date.now()) / 60000))); nightPaint(); }); };
+$('sngo').onclick = nightStart;
 
 // ---------- Retrospectiva ----------
 // A de cada ano abre em 27 de novembro e continua contando até 31 de dezembro. As antigas ficam guardadas.
@@ -6742,7 +7160,7 @@ function renderSettings() {
 }
 const SET_CATS = [['acc', 'scAccount'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
 const SET_OF = { sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'gen', sNotes: 'gen', sAbout: 'upd' };
-const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlRec', 4], ['hlQuiz', 2], ['hlFind', 2], ['hlOrg', 3], ['hlBlk', 2], ['hlRest', 2], ['hlAlm', 3], ['hlBd', 2], ['hlMore', 3]]; // [chave, quantos itens]
+const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlRec', 4], ['hlQuiz', 2], ['hlRadio', 2], ['hlTime', 2], ['hlFocus', 2], ['hlNight', 2], ['hlSpeed', 2], ['hlDup', 2], ['hlFind', 2], ['hlOrg', 3], ['hlBlk', 2], ['hlRest', 2], ['hlAlm', 3], ['hlBd', 2], ['hlMore', 3]]; // [chave, quantos itens]
 console.assert(HELP.every(([k, n]) => ['pt', 'en', 'es'].every(l => I18N[l][k + 'T'] && I18N[l][k + n] && !I18N[l][k + (n + 1)])), 'ajuda: textos');
 let setCat = 'acc';
 function setCatShow(c, byUser) {
@@ -6998,7 +7416,7 @@ console.assert(liveTrack({ id: 'dz_1', title: 'a', cover: 'javascript:x' }).cove
 function liveClean(d) {
   const out = { dev: {}, cmd: {} }, now = Date.now();
   for (const [id, v] of Object.entries(d?.dev || {})) if (/^[0-9a-f]{16}$/.test(id) && v && Math.abs(now - v.at) < 864e5)
-    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, d: +v.d || 0, v: Math.min(1, Math.max(0, +v.v || 0)), rc: !!v.rc, f: /^[0-9a-f]{16}$/.test(v.f) ? v.f : '', ack: String(v.ack || '') };
+    out.dev[id] = { n: String(v.n || '?').slice(0, 40), k: v.k === 'pc' ? 'pc' : 'phone', at: +v.at, playing: !!v.playing, title: String(v.title || '').slice(0, 200), t: liveTrack(v.t), q: (Array.isArray(v.q) ? v.q : []).slice(0, 20).map(liveTrack).filter(Boolean), p: +v.p || 0, sp: Math.min(2, Math.max(.5, +v.sp || 1)), d: +v.d || 0, v: Math.min(1, Math.max(0, +v.v || 0)), rc: !!v.rc, f: /^[0-9a-f]{16}$/.test(v.f) ? v.f : '', ack: String(v.ack || '') };
   for (const [id, a] of Object.entries(d?.cmd || {})) if (out.dev[id] && Array.isArray(a)) {
     const l = a.filter(c => c && typeof c.id === 'string' && Math.abs(now - c.at) < 120000);
     if (l.length) out.cmd[id] = l.slice(-5);
@@ -7012,17 +7430,17 @@ function remotePlaying() {
 }
 function remotePos(r) {
   const age = (Date.now() - r.at) / 1000, since = age >= 0 && age < 60 ? age : (Date.now() - liveSeen.get(r.id)) / 1000;
-  return Math.min(r.d || r.t?.duration || 1e9, r.p + (r.playing ? since : 0));
+  return Math.min(r.d || r.t?.duration || 1e9, r.p + (r.playing ? since * (r.sp || 1) : 0));
 }
 
 const playingHere = () => idx >= 0 && !!queue[idx] && wantPlay;
 function myLive() {
   const t = idx >= 0 ? queue[idx] : null;
   return { n: devName, k: DEV_KIND, at: Date.now(), playing: playingHere(), title: t?.title || '', t: t ? liveTrack(t) : null,
-    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t && !switching ? +(curTime() || 0).toFixed(1) : 0, v: +savedVol().toFixed(2), rc: 1, f: follow?.id || '', d: t ? Math.round(curDur() || t.duration || 0) : 0, ack: liveAck };
+    q: t ? [...upNext, ...queue.slice(idx + 1)].slice(0, 20).map(liveTrack).filter(Boolean) : [], p: t && !switching ? +(curTime() || 0).toFixed(1) : 0, v: +savedVol().toFixed(2), sp: speed, rc: 1, f: follow?.id || '', d: t ? Math.round(curDur() || t.duration || 0) : 0, ack: liveAck };
 }
 const liveSignature = () => { const m = myLive(); return JSON.stringify([m.n, m.playing, m.title, m.t?.id, m.q.map(x => x.id), m.v, m.f]); };
-const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 : 0))) > 2;
+const liveSought = () => !!livePos && playingHere() && !ytInAd() && !switching && Math.abs(curTime() - (livePos.p + (livePos.playing ? (Date.now() - livePos.at) / 1000 * speed : 0))) > 2;
 
 // toca aqui a fila recebida, a partir do ponto em que ela estava
 function playTaken(q, p, from, since = Date.now()) {
@@ -7449,7 +7867,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.4.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.5.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
