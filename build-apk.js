@@ -27,6 +27,31 @@ fs.cpSync('fonts', 'www/fonts', { recursive: true });
     fs.writeFileSync(f, j);
   }
 }
+// Segunda correção no mesmo plugin: o Android 12+ proíbe ligar o serviço com o app fora da tela; a recusa derrubava
+// o app. Agora ela é ignorada e o serviço é ligado quando o app volta à tela.
+{
+  const f = 'node_modules/@capgo/capacitor-media-session/android/src/main/java/com/capgo/mediasession/MediaSessionPlugin.java';
+  let j = fs.readFileSync(f, 'utf8');
+  if (!j.includes('GHMusic-fix')) {
+    const old = '        ContextCompat.startForegroundService(context, intent);\n        context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);\n    }';
+    if (!j.includes(old)) throw new Error('plugin de mídia mudou: revise a correção em build-apk.js');
+    j = j.replace(old, `        try {
+            ContextCompat.startForegroundService(context, intent);
+        } catch (IllegalStateException e) { // GHMusic-fix: ForegroundServiceStartNotAllowedException
+            Log.w(TAG, "Media service not allowed in background", e);
+            return;
+        }
+        context.bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        if (startServiceOnlyDuringPlayback && service == null && isPlaybackActive()) startMediaService();
+    }`);
+    fs.writeFileSync(f, j);
+  }
+}
 execSync('npx cap sync android', { stdio: 'inherit' });
 execSync(`"${require('path').resolve('android', process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')}" assembleDebug`, { cwd: 'android', stdio: 'inherit' });
 fs.copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', 'GHMusic.apk');
