@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.1",
- "body": "## Conquistas\n- Completou todas? Chega um nível novo, mais difícil: uma medalha por tipo valendo o dobro (200 dias seguidos, 1000 horas, 2000 músicas…). Completando esse, vem o próximo.\n- O app avisa no sino quando um nível novo aparece.\n- Medalha ganha agora fica ganha, mesmo que o número diminua depois (por exemplo, ao apagar uma playlist).\n",
+ "tag_name": "v2.6.2",
+ "body": "## SoundCloud\n- Músicas do SoundCloud agora podem ser aceleradas e desaceleradas (0,5× a 2×), no PC e no celular. A letra acompanha a velocidade e a escolha vale para as próximas músicas.\n\n## Letras\n- A letra ao vivo (a IA ouvindo o som do próprio app, sem microfone) agora recomeça quando você volta para a velocidade normal, em vez de ficar parada até trocar de música.\n- O reconhecimento de voz não escreve mais \"Music\", \"Música\", \"Aplausos\" e similares como se fossem versos.\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.1.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.1/GHMusic-2.6.1.exe",
-   "size": 120698693,
-   "digest": "sha256:9ac8cd79855c8cafde25dba9c9bbf7e3902bd0687042d5e38cb723689f2703c9"
+   "name": "GHMusic-2.6.2.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.2/GHMusic-2.6.2.exe",
+   "size": 120696908,
+   "digest": "sha256:0410494aab9483f8308e2980af29d566803da9145b36cbb11e055fa6222ba15f"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.1/GHMusic.apk",
-   "size": 5635140,
-   "digest": "sha256:eea8b8b303014bb82c9ad1683dc3bea72d5d3d3d3aa902c5680902985f9d132f"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.2/GHMusic.apk",
+   "size": 5635996,
+   "digest": "sha256:e9e8e6bd71f7e5efbb46f3638aeea2b5bf90f3e2a7e08e05fab4324484217b10"
   }
  ]
 }
