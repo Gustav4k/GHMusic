@@ -243,6 +243,8 @@ function registerLinks() { // o Windows passa a abrir links ghmusic:// com este 
 }
 // Acelerada/desacelerada no YouTube: esticar o áudio para manter o tom é o que deixa algumas músicas "borbulhando".
 // Com o tom acompanhando a velocidade (como nos arquivos) o som fica limpo; em 1× não muda nada. Texto fixo.
+// Mesma ideia no SoundCloud: o player deles não tem velocidade, então o gancho muda o áudio de dentro dele. Só aceita pedido da página do app.
+const SC_RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 1; const seen = new Set(); const fix = a => { if (a.playbackRate !== rate) a.playbackRate = rate; a.preservesPitch = false; }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!seen.has(this)) { seen.add(this); this.addEventListener('ratechange', () => fix(this)); } fix(this); return play.apply(this, arguments); }; addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
 const PITCH_JS = "(() => { const fix = v => { v.preservesPitch = false }; document.querySelectorAll('video').forEach(fix); for (const n of ['play', 'ratechange']) document.addEventListener(n, e => fix(e.target), true); })()";
 app.whenReady().then(() => {
   if (!gotLock) return;
@@ -280,6 +282,7 @@ app.whenReady().then(() => {
   win.webContents.on('did-frame-finish-load', (ev, isMain, pid, rid) => {
     const f = !isMain && webFrameMain.fromId(pid, rid);
     if (f && f.url.startsWith('https://www.youtube.com/')) f.executeJavaScript(PITCH_JS).catch(() => {});
+    else if (f && f.url.startsWith('https://w.soundcloud.com/')) f.executeJavaScript(SC_RATE_JS).catch(() => {});
   });
   win.once('ready-to-show', () => win.show());
   setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);

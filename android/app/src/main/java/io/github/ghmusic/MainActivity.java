@@ -10,6 +10,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     static MainActivity current;
+    private static final String SC_RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 1; const seen = new Set(); const fix = a => { if (a.playbackRate !== rate) a.playbackRate = rate; a.preservesPitch = false; }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!seen.has(this)) { seen.add(this); this.addEventListener('ratechange', () => fix(this)); } fix(this); return play.apply(this, arguments); }; addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
     private boolean stopped = false;
 
     @Override
@@ -24,6 +25,9 @@ public class MainActivity extends BridgeActivity {
             WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(),
                 "for (const n of ['play', 'ratechange']) document.addEventListener(n, e => { e.target.preservesPitch = false; }, true);",
                 java.util.Collections.singleton("https://www.youtube.com"));
+        // O mesmo no SoundCloud: o player deles não tem velocidade; o gancho muda o áudio de dentro dele e só aceita pedido da página do app.
+        if (getBridge() != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
+            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(), SC_RATE_JS, java.util.Collections.singleton("https://w.soundcloud.com"));
         // Botão Voltar: a página fecha o que está aberto por cima ou volta para a tela anterior.
         // Se a página não responder (ainda carregando), faz o padrão do Android.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
