@@ -663,7 +663,7 @@
   .colrow input[type=range]::-webkit-slider-runnable-track { height:16px; background:none; } /* o degradê é o próprio trilho */
   .colrow input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:24px; height:24px; margin-top:-4px; border-radius:50%; background:#fff; border:3px solid #fff; box-shadow:0 0 0 1px #0006, 0 2px 6px #0006; }
   .swatches .pickc { display:grid; place-items:center; border:2px dashed var(--dim); }
-  .swatches .pickc[aria-pressed=true] { border:3px solid var(--ink); }
+  .swatches .pickc[aria-pressed=true] { border:2px solid var(--ink); }
   .swatches .pickc .ic { width:16px; height:16px; }
   #ctxmenu { position:fixed; inset:auto; margin:0; padding:6px; min-width:220px; border:0; border-radius:14px; background:var(--card); color:var(--ink); box-shadow:0 18px 50px #000a, 0 0 0 1px var(--line); }
   #ctxmenu button { display:flex; width:100%; justify-content:space-between; align-items:center; gap:24px; padding:9px 12px; border-radius:9px; font-size:14px; font-weight:600; text-align:left; }
@@ -831,15 +831,16 @@
   .syncmsg { margin:8px 0 14px; font-size:13px; }
   .set > .btn { white-space:normal; max-width:100%; text-align:center; justify-content:center; } /* idiomas com palavras longas (alemão…) quebram a linha em vez de vazar */
   .set small { display:block; color:var(--dim); font-weight:400; font-size:12px; }
-  .seg { display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:3px; flex-wrap:wrap; }
-  .seg button { padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; color:var(--dim); }
+  /* raio fixo (não 999px): com várias linhas a curva enorme cortava o texto dos cantos; raio do botão + folga = cantos concêntricos */
+  .seg { display:inline-flex; background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:3px; flex-wrap:wrap; gap:2px; max-width:100%; }
+  .seg button { padding:6px 12px; border-radius:16px; font-size:13px; font-weight:700; color:var(--dim); white-space:nowrap; line-height:1.25; }
   .seg button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
   .sw { width:46px; height:28px; border-radius:999px; background:var(--line); position:relative; flex:none; transition:background .2s; }
   .sw::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 3px #0005; }
   .sw[aria-checked=true] { background:var(--hot); }
   .sw[aria-checked=true]::after { transform:translateX(18px); }
   .swatches { display:flex; gap:8px; flex-wrap:wrap; }
-  .swatches button { width:30px; height:30px; border-radius:50%; border:3px solid transparent; }
+  .swatches button { width:30px; height:30px; border-radius:50%; border:2px solid transparent; }
   .swatches button[aria-pressed=true] { border-color:var(--ink); }
   .set input[type=range] { max-width:220px; }
 
@@ -7999,7 +8000,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.6.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.6.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
 let updInfo = null;
