@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.2",
- "body": "## SoundCloud\n- Músicas do SoundCloud agora podem ser aceleradas e desaceleradas (0,5× a 2×), no PC e no celular. A letra acompanha a velocidade e a escolha vale para as próximas músicas.\n\n## Letras\n- A letra ao vivo (a IA ouvindo o som do próprio app, sem microfone) agora recomeça quando você volta para a velocidade normal, em vez de ficar parada até trocar de música.\n- O reconhecimento de voz não escreve mais \"Music\", \"Música\", \"Aplausos\" e similares como se fossem versos.\n",
+ "tag_name": "v2.6.3",
+ "body": "## Aparência\n- Nas Configurações, os textos dos seletores (Tema, Fonte dos títulos, Fonte do texto…) não saem mais da caixa: a curva gigante dos cantos cortava o texto quando os botões quebravam em várias linhas.\n- Os contornos brancos de seleção ficaram menores e mais certinhos (botão escolhido e cor de destaque).\n- Testado com as fontes Impacto e Geométrica, em várias larguras de tela, no PC e no Android.\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.2.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.2/GHMusic-2.6.2.exe",
-   "size": 120696908,
-   "digest": "sha256:0410494aab9483f8308e2980af29d566803da9145b36cbb11e055fa6222ba15f"
+   "name": "GHMusic-2.6.3.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.3/GHMusic-2.6.3.exe",
+   "size": 120697249,
+   "digest": "sha256:10122aef833cac08a14b012593a11cea59195da91cefa419c5f21ddd5456adda"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.2/GHMusic.apk",
-   "size": 5635996,
-   "digest": "sha256:e9e8e6bd71f7e5efbb46f3638aeea2b5bf90f3e2a7e08e05fab4324484217b10"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.3/GHMusic.apk",
+   "size": 5636084,
+   "digest": "sha256:7eb2436a6b67700ab321005d89a1111a0f6dbc8b9bf268258d96d5ba1d698694"
   }
  ]
 }
