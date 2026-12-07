@@ -293,6 +293,8 @@
   h1 em { color:var(--hot); }
   .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; min-width:0; max-width:100%; }
   .bar input[type=search] { width:min(420px,100%); padding:12px 0; border:0; border-bottom:2px solid var(--ink); background:none; font:italic 22px var(--serif); color:var(--ink); }
+  /* só Georgia e Fraunces têm itálico de verdade; nas outras fontes o navegador inclina as letras na marra e o cursor (que não conhece a inclinação) cai em cima da última letra */
+  [data-font]:not([data-font=serif]):not([data-font=fraunces]) .bar input[type=search] { font-style:normal; }
   .bar input::placeholder, .field::placeholder { color:var(--dim); }
   .field { width:min(420px,100%); min-width:0; padding:10px 14px; border:2px solid var(--ink); border-radius:999px; background:none; font:inherit; color:var(--ink); }
   .btn { display:inline-flex; align-items:center; gap:8px; border:2px solid var(--ink); padding:9px 18px; font-weight:700; font-size:13px; text-transform:uppercase; letter-spacing:.08em; border-radius:999px; white-space:nowrap; }
@@ -8088,9 +8090,9 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.6.4', UPDATE_REPO = 'Gustav4k/GHMusic';
-const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
-console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3'), 'newer');
+const APP_VERSION = '2.6.4.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
 // A API do GitHub aceita só 60 consultas por hora por internet (PC e celular no mesmo Wi-Fi dividem o limite).
 // Se ela recusar, lê a cópia da última versão que fica no repositório (docs/latest.json), que não tem esse limite.
