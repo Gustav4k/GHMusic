@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.3",
- "body": "## Aparência\n- Nas Configurações, os textos dos seletores (Tema, Fonte dos títulos, Fonte do texto…) não saem mais da caixa: a curva gigante dos cantos cortava o texto quando os botões quebravam em várias linhas.\n- Os contornos brancos de seleção ficaram menores e mais certinhos (botão escolhido e cor de destaque).\n- Testado com as fontes Impacto e Geométrica, em várias larguras de tela, no PC e no Android.\n",
+ "tag_name": "v2.6.4",
+ "body": "## Música errada\n- Corrigido o caso de clicar numa música e tocar outra. Havia três causas: (1) um arquivo seu com título parecido ou de outro artista podia tocar no lugar; agora o artista tem que bater e o título tem que ser praticamente o nome todo; (2) clicar numa música da fila que já tinha mudado de lugar tocava a última da fila; (3) clicar numa lista que mudou enquanto você olhava podia pegar a posição errada. Agora o app toca exatamente a música em que você tocou.\n- Não consegui ver no seu vídeo qual música você tocou antes de a errada começar. Se ainda acontecer, me diga qual música foi.\n\n## Perfil (aba Conta)\n- Foto de perfil (da galeria do celular, incluindo Google Fotos, ou de uma pasta do Windows), nome e @usuário. A foto é recortada em quadrado e fica leve.\n- Resumo do que você já ouviu (horas, músicas, artistas, dias seguidos e medalhas) com toque para abrir as conquistas.\n- A saudação da tela inicial passa a usar seu primeiro nome.\n- O perfil vai junto na sincronização entre aparelhos.\n\n## Volume\n- A tela da música (celular e PC) agora tem controle de volume com botão para silenciar. Ele muda o mesmo volume do player de baixo.\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.3.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.3/GHMusic-2.6.3.exe",
-   "size": 120697249,
-   "digest": "sha256:10122aef833cac08a14b012593a11cea59195da91cefa419c5f21ddd5456adda"
+   "name": "GHMusic-2.6.4.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.4/GHMusic-2.6.4.exe",
+   "size": 120701880,
+   "digest": "sha256:2e8322f450158003f17e9fe735a80491b003d2efcf468feb15304b6046cd5791"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.3/GHMusic.apk",
-   "size": 5636084,
-   "digest": "sha256:7eb2436a6b67700ab321005d89a1111a0f6dbc8b9bf268258d96d5ba1d698694"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.4/GHMusic.apk",
+   "size": 5638604,
+   "digest": "sha256:88398174392e2bc435cdb37fb2137828e2c8b1329a0ac8ffdfef18fa7569e7dd"
   }
  ]
 }
