@@ -468,13 +468,16 @@ app.on('window-all-closed', () => app.quit());
 // ---------- Instalação rápida ----------
 // O .exe portátil descompacta ~390 MB numa pasta temporária toda vez que abre (uns 7 s) e apaga essa pasta ao fechar,
 // e um atalho fixado na barra de tarefas apontava para ela (quebrava). Na primeira abertura de cada versão, o app copia
-// essa pasta para %LOCALAPPDATA%\GHMusic\app-<versão> e aponta os atalhos do GHMusic para lá: daí em diante abre na hora.
+// essa pasta para %LOCALAPPDATA%\GHMusic\app e aponta os atalhos do GHMusic para lá: daí em diante abre na hora.
+// O caminho não leva o número da versão: o ícone fixado na barra de tarefas continua valendo depois de cada atualização.
 // As playlists, favoritas e configurações continuam onde sempre ficaram.
 const INSTALL_ROOT = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'GHMusic');
+const INSTALL_DIR = path.join(INSTALL_ROOT, 'app');
 const isInstalled = () => path.dirname(process.execPath).toLowerCase().startsWith(INSTALL_ROOT.toLowerCase() + path.sep);
+// Pasta atual fora da instalação: o que o app abre herda a pasta atual e travaria a troca na próxima atualização.
+if (isInstalled()) try { process.chdir(app.getPath('temp')); } catch {}
 function launchExe() { // o .exe que os atalhos devem abrir
-  const fs = require('fs'), inst = path.join(INSTALL_ROOT, `app-${app.getVersion()}`);
-  if (fs.existsSync(path.join(inst, '.ok'))) return path.join(inst, 'GHMusic.exe');
+  if (require('fs').existsSync(path.join(INSTALL_DIR, '.ok'))) return path.join(INSTALL_DIR, 'GHMusic.exe');
   return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
 }
 function appDetails(win, ico) { // ícone da barra de tarefas e o que o Windows abre ao fixar o app
@@ -494,11 +497,11 @@ function pointShortcuts(exe, first) {
   try { for (const f of fs.readdirSync(pinned)) if (/\.lnk$/i.test(f)) fix(path.join(pinned, f), false); } catch {}
 }
 function cleanOldInstalls() { // versões antigas (a que está aberta nunca) e downloads de atualização já usados
-  const fs = require('original-fs'), keep = `app-${app.getVersion()}`, running = path.dirname(process.execPath).toLowerCase();
+  const fs = require('original-fs'), running = path.dirname(process.execPath).toLowerCase();
   try {
     for (const d of fs.readdirSync(INSTALL_ROOT)) {
       const full = path.join(INSTALL_ROOT, d);
-      if ((/^app-/.test(d) && d !== keep && full.toLowerCase() !== running) || d === 'updates') fs.rm(full, { recursive: true, force: true }, () => {});
+      if ((/^app[-.]/.test(d) && full.toLowerCase() !== running) || d === 'updates') fs.rm(full, { recursive: true, force: true }, () => {});
     }
   } catch {}
 }
@@ -507,15 +510,26 @@ async function selfInstall(win) {
   const fs = require('original-fs'); // sem o "fs" do Electron, que trataria o app.asar como pasta
   if (isInstalled()) { pointShortcuts(process.execPath, false); setTimeout(cleanOldInstalls, 20000); return; }
   if (!process.env.PORTABLE_EXECUTABLE_FILE) return;
-  const dest = path.join(INSTALL_ROOT, `app-${app.getVersion()}`), tmp = dest + '.part';
-  let first = true; try { first = !fs.readdirSync(INSTALL_ROOT).some(d => /^app-[\d.]+$/.test(d)); } catch {}
+  const dest = INSTALL_DIR, tmp = dest + '.part', old = dest + '.old';
+  let first = true; try { first = !fs.readdirSync(INSTALL_ROOT).some(d => d === 'app' || /^app-[\d.-]+$/.test(d)); } catch {}
   try {
-    if (!fs.existsSync(path.join(dest, '.ok'))) {
+    let have = ''; try { have = fs.readFileSync(path.join(dest, '.ok'), 'utf8'); } catch {}
+    if (have !== app.getVersion()) {
       await fs.promises.rm(tmp, { recursive: true, force: true });
       await fs.promises.cp(path.dirname(process.execPath), tmp, { recursive: true }); // em segundo plano: o app já está aberto
       await fs.promises.writeFile(path.join(tmp, '.ok'), app.getVersion());
-      await fs.promises.rm(dest, { recursive: true, force: true });
-      await fs.promises.rename(tmp, dest);
+      // A versão anterior pode ainda estar fechando. Renomear falha, sem estragar nada, enquanto ela usa a pasta.
+      for (let n = 0; ; n++) {
+        try {
+          if (fs.existsSync(dest)) { await fs.promises.rm(old, { recursive: true, force: true }); await fs.promises.rename(dest, old); }
+          await fs.promises.rename(tmp, dest);
+          break;
+        } catch (e) {
+          if (n < 60) { await new Promise(r => setTimeout(r, 1000)); continue; }
+          if (!fs.existsSync(dest) && fs.existsSync(old)) await fs.promises.rename(old, dest);
+          throw e;
+        }
+      }
     }
     pointShortcuts(path.join(dest, 'GHMusic.exe'), first);
     registerLinks();
