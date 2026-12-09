@@ -69,7 +69,7 @@
   [data-font=mono] h1 { letter-spacing:-.04em; }
   /* As entrelinhas e espaçamentos negativos dos títulos foram feitos para a Georgia. Fontes mais altas/largas
      (Syne, Space Grotesk, Moderna, Máquina) precisam de mais ar para letras e linhas não se encostarem. */
-  :is([data-font=sans],[data-font=grotesk],[data-font=syne],[data-font=mono],[data-font=fraunces]) :is(h1, .hrw h2, .hbig, .rwbig, .rwmid, dialog h2, #djp h2, .nhead h2, .hsec h3) { line-height:1.04; padding-bottom:.04em; }
+  :is([data-font=sans],[data-font=grotesk],[data-font=syne],[data-font=mono],[data-font=fraunces]) :is(h1, .hrw h2, .hbig, .rwbig, .rwmid, dialog h2, #djp h2, .nhead h2, .hsec h3) { line-height:1.12; padding-bottom:.04em; }
   [data-font=syne] :is(h1, h2, h3, .t, .logo, .hbig, .rwbig, .rwmid, #ntitle, #nptitle) { letter-spacing:0; }
   [data-font=syne] .t { line-height:1.34; }
   [data-font=syne] :is(.rplay .t, .info .t, .mini .t) { line-height:1.3; }
@@ -289,7 +289,7 @@
   /* clip aqui (e não só no body): o que sai do lado, como a música sendo arrastada, não alarga a página no celular */
   main { max-width:1280px; margin:0 auto; padding:40px; overflow-x:clip; }
   .head { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-bottom:32px; border-bottom:3px solid var(--ink); padding-bottom:14px; }
-  h1 { font:400 clamp(44px,8vw,104px)/.9 var(--serif); letter-spacing:-.04em; overflow-wrap:anywhere; }
+  h1 { font:400 clamp(44px,8vw,104px)/1.12 var(--serif); letter-spacing:-.04em; overflow-wrap:anywhere; }
   h1 em { color:var(--hot); }
   .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; min-width:0; max-width:100%; }
   .bar input[type=search] { width:min(420px,100%); padding:12px 0; border:0; border-bottom:2px solid var(--ink); background:none; font:italic 22px var(--serif); color:var(--ink); }
@@ -1014,8 +1014,9 @@
   .hcount { position:relative; overflow:hidden; border-radius:24px; padding:30px 32px; background:var(--card); border:1px solid var(--line); isolation:isolate; }
   .hcount::before { content:''; position:absolute; z-index:-1; right:-90px; top:-140px; width:380px; height:380px; border-radius:50%; background:radial-gradient(closest-side, color-mix(in srgb,var(--hot) 42%,transparent), transparent); animation:floaty 9s ease-in-out infinite alternate; }
   @keyframes floaty { to { transform:translate(-60px,50px) scale(1.2); } }
-  .hbig { font:400 clamp(40px,7.2vw,88px)/1 var(--serif); letter-spacing:-.03em; margin:12px 0 16px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .hbig { font:400 clamp(40px,7.2vw,88px)/1.12 var(--serif); letter-spacing:-.03em; margin:12px 0 16px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
   .hbig em { color:var(--hot); }
+  [data-font]:not([data-font=serif]):not([data-font=fraunces]) .hbig em { margin-right:.1em; } /* itálico forçado não encosta na palavra ao lado */
   .hsub { display:flex; flex-wrap:wrap; gap:8px; }
   .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--paper); border:1px solid var(--line); font-size:13px; font-weight:600; }
   .pill b { color:var(--hot); }
@@ -1026,7 +1027,7 @@
   .hrw i:nth-child(3) { width:45%; aspect-ratio:1; left:30%; bottom:-60%; background:#ff2f8e; animation-duration:18s; }
   @keyframes blob { 50% { transform:translate(12%,18%) scale(1.15); } to { transform:translate(-8%,6%) scale(.9); } }
   .hrw .kicker { color:#ffffffc0; }
-  .hrw h2 { font:400 clamp(40px,7.5vw,92px)/.9 var(--serif); letter-spacing:-.04em; margin-top:6px; }
+  .hrw h2 { font:400 clamp(40px,7.5vw,92px)/1.12 var(--serif); letter-spacing:-.04em; margin-top:6px; }
   .hrw p { margin-top:8px; color:#ffffffd0; font-size:14px; }
   .hrw .go { opacity:1; transform:none; width:58px; height:58px; right:24px; bottom:24px; background:#fff; color:#000; }
   .hrw.soon { background:var(--card); color:var(--ink); border:1px dashed var(--line); min-height:0; }
@@ -1078,7 +1079,7 @@
   [data-anim=off] .rwin > * { opacity:1; transform:none; filter:none; }
   .rwk { font-size:13px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; opacity:.8; }
   .rwbig { font:400 clamp(72px,17vw,240px)/.82 var(--serif); letter-spacing:-.05em; overflow-wrap:anywhere; padding-bottom:.08em; }
-  .rwmid { font:400 clamp(40px,7.5vw,104px)/.92 var(--serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .rwmid { font:400 clamp(40px,7.5vw,104px)/1.12 var(--serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
   /* Títulos grandes nunca quebram uma palavra no meio: o app diminui a fonte (fitTitles). Só uma palavra gigante, que não cabe nem no tamanho mínimo, pode quebrar. */
   :is(h1, .hrw h2, .hbig, .rwbig, .rwmid) { overflow-wrap:normal; word-break:normal; max-width:100%; min-width:0; }
   :is(h1, .hrw h2, .hbig, .rwbig, .rwmid).fitbreak { overflow-wrap:anywhere; }
@@ -1659,7 +1660,7 @@ const I18N = {
     ytKey: 'Chave da API do YouTube', saveKey: 'Salvar chave', howKey: 'Como criar a chave ↗',
     loading: 'Colocando a agulha no disco…', offlineNet: 'Sem conexão. Verifique a internet e tente de novo.', noTrend: 'Nada em alta agora.', searching: 'Procurando nos dois catálogos…', noResults: 'Nenhum resultado.',
     searchPh: 'músicas, artistas…', searchHint: 'Digite para buscar no catálogo gratuito.', queueEmpty: 'A fila está vazia. Use o ＋ de um disco, ou no celular deslize a música para a direita.',
-    files: 'Arquivos', folder: 'Pasta', localEmpty: 'Adicione músicas do seu aparelho. Elas ficam guardadas no app e tocam sem internet. Nada é enviado.', localArtist: 'Arquivo local', noSpace: 'Sem espaço para guardar ({0})',
+    files: 'Arquivos', folder: 'Pasta', localEmpty: 'Adicione músicas do seu aparelho. Elas ficam guardadas no app e tocam sem internet. Nada é enviado.', localArtist: 'Arquivo local', noSpace: 'Sem espaço para guardar ({0})', noRead: 'Não consegui ler {0} arquivo(s). Se estão no celular ou na nuvem, copie para o PC', noKeep: 'Não consegui guardar {0} música(s): {1}. Feche o app, abra e tente de novo',
     offSummary: '{0} música(s) · {1} MB no aparelho', dlFavs: 'Baixar favoritas', offEmpty: 'Nada baixado ainda. Toque em “Baixar” num disco do Audius (Em alta / Buscar) para ouvir sem internet.',
     favsEmpty: 'Toque no coração de um disco para guardar aqui.', badgeOff: 'OFFLINE', badgeFull: 'COMPLETA', badgePrev: 'PRÉVIA 30s', badgeNoPrev: 'SEM PRÉVIA',
     enableFull: 'Ativar música completa', download: 'Baixar', downloading: 'Baixando…', offlineOk: 'Offline', saveFile: 'Salvar arquivo', addTo: 'Adicionar à fila ou playlist', fav: 'Favoritar',
@@ -1730,7 +1731,7 @@ const I18N = {
     ytKey: 'YouTube API key', saveKey: 'Save key', howKey: 'How to create the key ↗',
     loading: 'Dropping the needle…', offlineNet: 'No connection. Check the internet and try again.', noTrend: 'Nothing trending right now.', searching: 'Searching both catalogs…', noResults: 'No results.',
     searchPh: 'songs, artists…', searchHint: 'Type to search the free catalog.', queueEmpty: 'The queue is empty. Use a record’s ＋, or on the phone swipe a song to the right.',
-    files: 'Files', folder: 'Folder', localEmpty: 'Add songs from your device. They stay in the app and play offline. Nothing is uploaded.', localArtist: 'Local file', noSpace: 'No space to keep ({0})',
+    files: 'Files', folder: 'Folder', localEmpty: 'Add songs from your device. They stay in the app and play offline. Nothing is uploaded.', localArtist: 'Local file', noSpace: 'No space to keep ({0})', noRead: 'Could not read {0} file(s). If they are on your phone or cloud, copy them to this device', noKeep: 'Could not save {0} song(s): {1}. Close the app, reopen and try again',
     offSummary: '{0} song(s) · {1} MB on device', dlFavs: 'Download liked', offEmpty: 'Nothing downloaded yet. Tap “Download” on an Audius record (Trending / Search) to listen offline.',
     favsEmpty: 'Tap a record’s heart to keep it here.', badgeOff: 'OFFLINE', badgeFull: 'FULL', badgePrev: '30s PREVIEW', badgeNoPrev: 'NO PREVIEW',
     enableFull: 'Enable full song', download: 'Download', downloading: 'Downloading…', offlineOk: 'Offline', saveFile: 'Save file', addTo: 'Add to queue or playlist', fav: 'Like',
@@ -1801,7 +1802,7 @@ const I18N = {
     ytKey: 'Clave de la API de YouTube', saveKey: 'Guardar clave', howKey: 'Cómo crear la clave ↗',
     loading: 'Poniendo la aguja en el disco…', offlineNet: 'Sin conexión. Revisa internet e inténtalo de nuevo.', noTrend: 'Nada en tendencia ahora.', searching: 'Buscando en los dos catálogos…', noResults: 'Sin resultados.',
     searchPh: 'canciones, artistas…', searchHint: 'Escribe para buscar en el catálogo gratuito.', queueEmpty: 'La cola está vacía. Usa el ＋ de un disco, o en el móvil desliza la canción a la derecha.',
-    files: 'Archivos', folder: 'Carpeta', localEmpty: 'Añade canciones de tu equipo. Se guardan en la app y suenan sin internet. No se envía nada.', localArtist: 'Archivo local', noSpace: 'Sin espacio para guardar ({0})',
+    files: 'Archivos', folder: 'Carpeta', localEmpty: 'Añade canciones de tu equipo. Se guardan en la app y suenan sin internet. No se envía nada.', localArtist: 'Archivo local', noSpace: 'Sin espacio para guardar ({0})', noRead: 'No pude leer {0} archivo(s). Si están en el móvil o en la nube, cópialos a este equipo', noKeep: 'No pude guardar {0} canción(es): {1}. Cierra la app, ábrela y prueba otra vez',
     offSummary: '{0} canción(es) · {1} MB en el equipo', dlFavs: 'Descargar favoritas', offEmpty: 'Nada descargado aún. Toca “Descargar” en un disco de Audius (Tendencias / Buscar) para escuchar sin internet.',
     favsEmpty: 'Toca el corazón de un disco para guardarlo aquí.', badgeOff: 'OFFLINE', badgeFull: 'COMPLETA', badgePrev: 'AVANCE 30s', badgeNoPrev: 'SIN AVANCE',
     enableFull: 'Activar canción completa', download: 'Descargar', downloading: 'Descargando…', offlineOk: 'Offline', saveFile: 'Guardar archivo', addTo: 'Añadir a la cola o playlist', fav: 'Favorita',
@@ -2162,9 +2163,15 @@ const idb = (() => {
   const db = () => dbp ||= new Promise((res, rej) => {
     const r = indexedDB.open('ghmusic', 2);
     r.onupgradeneeded = () => { for (const n of ['songs', 'kv']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => { r.result.onclose = () => dbp = null; res(r.result); }; r.onerror = () => rej(r.error);
   });
-  const tx = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); }); };
+  const once = async (p, store, mode, fn) => { const d = await p; return new Promise((res, rej) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q.result); t.onerror = t.onabort = () => rej(t.error); }); };
+  // a conexão pode cair (ou nem abrir) com o app aberto há dias: reabre e tenta mais uma vez
+  const tx = (store, mode, fn) => { const used = db(); return once(used, store, mode, fn).catch(e => {
+    if (e?.name === 'QuotaExceededError') throw e;
+    if (dbp === used) { dbp = null; used.then(d => d.close(), () => {}); }
+    return once(db(), store, mode, fn);
+  }); };
   return { get: k => tx('songs', 'readonly', s => s.get(k)), put: (k, v) => tx('songs', 'readwrite', s => s.put(v, k)), del: k => tx('songs', 'readwrite', s => s.delete(k)), all: () => tx('songs', 'readonly', s => s.getAll()),
     kvGet: k => tx('kv', 'readonly', s => s.get(k)), kvPut: (k, v) => tx('kv', 'readwrite', s => s.put(v, k)),
     kvCovers: async () => { const r = IDBKeyRange.bound('cv:', 'cv:\uffff'), [k, v] = await Promise.all([tx('kv', 'readonly', s => s.getAllKeys(r)), tx('kv', 'readonly', s => s.getAll(r))]); return k.map((key, i) => [key.slice(3), v[i]]); } };
@@ -2352,7 +2359,7 @@ function paintPlDl(p) {
   const { can, done } = dlCount(p.tracks), all = can > 0 && done === can;
   const total = p.tracks.length;
   // conta sobre a playlist inteira: "Baixada" só quando todas tocam sem internet
-  m.textContent = !can ? T('dlPlNone') : (done === total ? '✓ ' + T('dlPlDone') : done ? '↓ ' + T('dlOffOf', done, total) : T('dlPlCan', can)) + (downloading.size ? T('dlBusy') : '');
+  m.textContent = !total ? '' : !can ? T('dlPlNone') : (done === total ? '✓ ' + T('dlPlDone') : done ? '↓ ' + T('dlOffOf', done, total) : T('dlPlCan', can)) + (downloading.size ? T('dlBusy') : '');
   m.classList.toggle('full', all);
   if (b) { b.classList.toggle('done', all); b.innerHTML = ic(all ? 'dlDone' : 'dl'); b.title = all ? T('dlAll') : T('dlPl'); }
 }
@@ -2431,13 +2438,16 @@ async function importFiles(fileList) {
   const files = [...fileList].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|flac|ogg|wav|opus|aac)$/i.test(f.name));
   if (!files.length) return;
   const p = localPlaylist(), got = [];
-  let n = 0, fail = 0;
+  let n = 0, fail = 0, why = '';
   await pool(files, 3, async f => {
     const id = 'local:' + f.name + f.size;
     let t = offline.get(id);
     if (!t) {
-      const d = await describeFile(f, id, f.name), cover = d._cover; delete d._cover;
-      try { await idb.put(id, { track: d, blob: f, size: f.size, cover: cover || null, at: Date.now() }); } catch { fail++; return; }
+      let blob;
+      // lê tudo agora: arquivo do celular ou da nuvem só chega quando é lido
+      try { blob = new Blob([await f.arrayBuffer()], { type: f.type }); } catch { fail++; why = 'read'; return; }
+      const d = await describeFile(blob, id, f.name), cover = d._cover; delete d._cover;
+      try { await idb.put(id, { track: d, blob, size: f.size, cover: cover || null, at: Date.now() }); } catch (e) { fail++; why = e?.name || 'Error'; return; }
       offline.set(id, d); offSize.set(id, f.size); if (cover) localCover.set(id, URL.createObjectURL(cover));
       t = d;
     }
@@ -2447,7 +2457,7 @@ async function importFiles(fileList) {
   const order = new Map(files.map((f, i) => ['local:' + f.name + f.size, i]));
   got.sort((a, b) => order.get(a.id) - order.get(b.id));
   const added = addTracks(p, got);
-  toast(fail ? T('noSpace', fail) : T('filesAdded', added, p.name));
+  toast(!fail ? T('filesAdded', added, p.name) : why === 'read' ? T('noRead', fail) : why === 'QuotaExceededError' ? T('noSpace', fail) : T('noKeep', fail, why));
   showPlaylist(p);
 }
 function filePickers() {
@@ -2663,7 +2673,7 @@ function toast(msg) {
   t.textContent = msg;
   try { t.showPopover(); } catch {}
   // com popover o texto fica (o aviso ainda está saindo); WebView antigo não tem popover e só some se esvaziar
-  toastT = setTimeout(() => { try { t.hidePopover(); } catch { t.textContent = ''; } }, 2600);
+  toastT = setTimeout(() => { try { t.hidePopover(); } catch { t.textContent = ''; } }, Math.max(2600, String(msg).length * 70));
 }
 
 // ---------- Telas ----------
@@ -2881,7 +2891,7 @@ function showPlaylist(p) {
   fillArt(h.querySelector('.art'), p);
   if (!p.localPl) h.querySelector('[data-a=add]').before(shareBtn(() => sharePl(p)));
   h.querySelector('.kicker').textContent = p.localPl ? T('fromDevicePl') : p.spotify ? T('fromSpotify') : T('fromGh');
-  if (p.localPl) h.querySelector('[data-a=dl]').remove(); // tudo aqui já está no aparelho
+  if (p.localPl) h.querySelectorAll('[data-a=dl], .dlmeta').forEach(e => e.remove()); // tudo aqui já está no aparelho
   h.querySelector('h1').textContent = p.name;
   const total = p.tracks.reduce((s, t) => s + (t.duration || 0), 0);
   h.querySelector('.meta').innerHTML = `${p.owner ? '<b></b> · ' : ''}${nMus(p.tracks.length)}${total ? ', ' + fmtLong(total) : ''}`;
@@ -8090,7 +8100,7 @@ idb.all().then(async recs => {
 }).catch(() => {});
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.6.5', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.6.6', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
