@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.5",
- "body": "## 2.6.5\n\n- **PC: o ícone fixado na barra de tarefas continua funcionando depois das atualizações.** O app se instalava numa pasta diferente a cada versão; agora usa sempre a mesma. Não é preciso fixar de novo: esta atualização ajusta o ícone que você já fixou. Se mesmo assim o Windows mostrar \"Problema no Atalho\", desafixe e fixe uma única vez.\n- No celular não muda nada.\n",
+ "tag_name": "v2.6.6",
+ "body": "## 2.6.6\n\n- **Importar músicas do aparelho ficou mais resistente.** Cada arquivo agora é lido por inteiro antes de ser guardado, e o app reabre o armazenamento se a conexão tiver caído.\n- **O aviso agora diz o motivo real.** \"Sem espaço\" só aparece quando falta espaço mesmo. Se não der para ler o arquivo ou para guardar, o aviso explica qual foi o caso e fica mais tempo na tela.\n- **Textos sobrepostos:** os acentos dos títulos grandes não invadem mais a linha de cima (como em \"Músicas baixadas\"), e o número em destaque na Home não encosta mais na palavra ao lado.\n- A playlist \"Músicas baixadas\" e as playlists vazias não mostram mais a frase \"Nenhuma música desta playlist pode ser baixada\".\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.5.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.5/GHMusic-2.6.5.exe",
-   "size": 120700724,
-   "digest": "sha256:b834e1e61c81ca0b284fe29eecf9fc281b75fe458e9cb8e0351df3cea6674d29"
+   "name": "GHMusic-2.6.6.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.6/GHMusic-2.6.6.exe",
+   "size": 120702650,
+   "digest": "sha256:8c7d8e4c036a13e9e3eecb5711b1906bc9e37c6698d4d5837a6a01d91ed912fa"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.5/GHMusic.apk",
-   "size": 5638532,
-   "digest": "sha256:4d48c552b262b68fa6255a386bdca3f1d8b67761c89465cd5fad78a56e1c074e"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.6/GHMusic.apk",
+   "size": 5929896,
+   "digest": "sha256:65f079f8dfc21eae9d822c36f608ae457643b103747c2bc3327343716503e1a0"
   }
  ]
 }
