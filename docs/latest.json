@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.6",
- "body": "## 2.6.6\n\n- **Importar músicas do aparelho ficou mais resistente.** Cada arquivo agora é lido por inteiro antes de ser guardado, e o app reabre o armazenamento se a conexão tiver caído.\n- **O aviso agora diz o motivo real.** \"Sem espaço\" só aparece quando falta espaço mesmo. Se não der para ler o arquivo ou para guardar, o aviso explica qual foi o caso e fica mais tempo na tela.\n- **Textos sobrepostos:** os acentos dos títulos grandes não invadem mais a linha de cima (como em \"Músicas baixadas\"), e o número em destaque na Home não encosta mais na palavra ao lado.\n- A playlist \"Músicas baixadas\" e as playlists vazias não mostram mais a frase \"Nenhuma música desta playlist pode ser baixada\".\n",
+ "tag_name": "v2.6.7",
+ "body": "## 2.6.7\n\n- **A música não para mais quando o celular fecha o app em segundo plano.** Alguns celulares (Xiaomi/POCO e outros) encerram o app ou a página dele para economizar memória. Agora:\n  - se o sistema encerrar só a página, o app a recria e a música volta a tocar sozinha do mesmo ponto;\n  - se fechar o app inteiro e você abrir de novo logo depois, ele continua a música de onde estava.\n- **A velocidade escolhida fica salva.** Acelerada ou desacelerada, ela não volta mais para a normal ao reabrir o app.\n- Na primeira música, o app pede uma vez, pelo aviso do próprio Android, para não ser restringido pela economia de bateria. Aceite: é o que impede o celular de fechar o app.\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.6.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.6/GHMusic-2.6.6.exe",
-   "size": 120702650,
-   "digest": "sha256:8c7d8e4c036a13e9e3eecb5711b1906bc9e37c6698d4d5837a6a01d91ed912fa"
+   "name": "GHMusic-2.6.7.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.7/GHMusic-2.6.7.exe",
+   "size": 120704275,
+   "digest": "sha256:6ce1b1f28727f585e51024ee11d061a7dafdb7719909d41940ef1dfd6f504bae"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.6/GHMusic.apk",
-   "size": 5929896,
-   "digest": "sha256:65f079f8dfc21eae9d822c36f608ae457643b103747c2bc3327343716503e1a0"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.7/GHMusic.apk",
+   "size": 5640560,
+   "digest": "sha256:04930a1036dd0d6c6309d92c061a115a8ce781ec47473fb3a95b2a03929faad0"
   }
  ]
 }
