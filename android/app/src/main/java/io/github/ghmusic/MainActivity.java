@@ -2,16 +2,19 @@ package io.github.ghmusic;
 
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
     static MainActivity current;
     private static final String SC_RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 1; const seen = new Set(); const fix = a => { if (a.playbackRate !== rate) a.playbackRate = rate; a.preservesPitch = false; }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!seen.has(this)) { seen.add(this); this.addEventListener('ratechange', () => fix(this)); } fix(this); return play.apply(this, arguments); }; addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
     private boolean stopped = false;
+    private static long rebuiltAt = 0;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -28,6 +31,18 @@ public class MainActivity extends BridgeActivity {
         // O mesmo no SoundCloud: o player deles não tem velocidade; o gancho muda o áudio de dentro dele e só aceita pedido da página do app.
         if (getBridge() != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
             WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(), SC_RATE_JS, java.util.Collections.singleton("https://w.soundcloud.com"));
+        // O sistema pode encerrar só a parte que desenha a página (comum em segundo plano no Xiaomi). O padrão seria fechar o app:
+        // recria a tela, e a página retoma a música (ghm-rp). Uma vez a cada 30 s, para não entrar em ciclo se a página travar sempre.
+        if (getBridge() != null) getBridge().addWebViewListener(new WebViewListener() {
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (rebuiltAt != 0 && now - rebuiltAt < 30000) return false;
+                rebuiltAt = now;
+                runOnUiThread(MainActivity.this::recreate);
+                return true;
+            }
+        });
         // Botão Voltar: a página fecha o que está aberto por cima ou volta para a tela anterior.
         // Se a página não responder (ainda carregando), faz o padrão do Android.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
