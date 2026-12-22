@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.6.7",
- "body": "## 2.6.7\n\n- **A música não para mais quando o celular fecha o app em segundo plano.** Alguns celulares (Xiaomi/POCO e outros) encerram o app ou a página dele para economizar memória. Agora:\n  - se o sistema encerrar só a página, o app a recria e a música volta a tocar sozinha do mesmo ponto;\n  - se fechar o app inteiro e você abrir de novo logo depois, ele continua a música de onde estava.\n- **A velocidade escolhida fica salva.** Acelerada ou desacelerada, ela não volta mais para a normal ao reabrir o app.\n- Na primeira música, o app pede uma vez, pelo aviso do próprio Android, para não ser restringido pela economia de bateria. Aceite: é o que impede o celular de fechar o app.\n",
+ "tag_name": "v2.6.8",
+ "body": "## 2.6.8\n\n- **Agora dá para editar o nome, o artista e a capa de uma música.** Abra o menu da música (os três pontos, ou o ＋ no disco) e toque em **Editar música**. A capa pode vir da galeria no celular ou das pastas do Windows no PC.\n- **Voltar ao original** desfaz tudo quando você quiser.\n- Renomear não muda qual música toca: a busca do áudio e da letra continua usando o nome de origem.\n- A edição fica guardada no aparelho onde foi feita. O nome novo acompanha as playlists sincronizadas; a capa escolhida não.\n",
  "assets": [
   {
-   "name": "GHMusic-2.6.7.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.7/GHMusic-2.6.7.exe",
-   "size": 120704275,
-   "digest": "sha256:6ce1b1f28727f585e51024ee11d061a7dafdb7719909d41940ef1dfd6f504bae"
+   "name": "GHMusic-2.6.8.exe",
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.8/GHMusic-2.6.8.exe",
+   "size": 120702137,
+   "digest": "sha256:0b421dfc9a97b2b0ae9099d53c7e5dee3a05e9fb5b8974b2fe66a3e19e97c006"
   },
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.7/GHMusic.apk",
-   "size": 5640560,
-   "digest": "sha256:04930a1036dd0d6c6309d92c061a115a8ce781ec47473fb3a95b2a03929faad0"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.6.8/GHMusic.apk",
+   "size": 5642988,
+   "digest": "sha256:616caead02ed26d55a15567269c342e443f370d212e7b39f76fa612bea342016"
   }
  ]
 }
