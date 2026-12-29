@@ -3,6 +3,7 @@
 ## 2.7.1 (2026-12-29)
 
 - Segurança no Windows: só a página do app usa as funções sensíveis, a atualização só aceita arquivos deste repositório, a janela não abre outros arquivos, as permissões ficaram só as que o app usa e da área de transferência só sai chave do Google ou link de playlist.
+- Corrigido: a chave do YouTube copiada agora é mesmo apagada da área de transferência depois de salva.
 - Novo documento de segurança (SECURITY.md).
 - Código reorganizado, sem mudança na tela.
 

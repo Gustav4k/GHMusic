@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.7.0",
- "body": "## O que mudou\n\n- Apresentação curta na primeira abertura (a janela da chave do YouTube não abre mais sozinha).\n- Quando uma música não toca, o app agora avisa em vez de ficar parado.\n- Redes lentas: buscas e sincronização desistem depois de um tempo, com mensagem.\n- Mais segurança: só o código do app roda na tela; o APK não permite mais depuração pelo cabo.\n- App menor: Windows de 120 para 113 MB, Android de 5,6 para 4,6 MB.\n\nInstale por cima da versão que você já tem: playlists, favoritas e músicas baixadas continuam.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n",
+ "tag_name": "v2.7.1",
+ "body": "## O que mudou\n\n- **Segurança no Windows:** só a página do app usa as funções sensíveis, a atualização só aceita arquivos deste repositório, a janela não abre outros arquivos, as permissões ficaram só as que o app usa e da área de transferência só sai chave do Google ou link de playlist.\n- **Corrigido:** a chave do YouTube copiada agora é mesmo apagada da área de transferência depois de salva.\n- Novo documento de segurança: [SECURITY.md](https://github.com/Gustav4k/GHMusic/blob/main/SECURITY.md).\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.0/GHMusic.apk",
-   "size": 4580192,
-   "digest": "sha256:a98dd96eb0e7cea8deee6093a34f7651f6fccaf85e70c8389cd25a6be1c946a8"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.1/GHMusic.apk",
+   "size": 4580696,
+   "digest": "sha256:3889ec616d79be01b5e256aef533a8485b35d82c1aae0ccaf145b32265e9eb2e"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.0/GHMusic.exe",
-   "size": 113266881,
-   "digest": "sha256:b8718754bfc9753d8ccc40839cf24cb3513b7854f6364c26c22d35d236ab057f"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.1/GHMusic.exe",
+   "size": 113268188,
+   "digest": "sha256:08c3530d29a22883770b966a70c18ad925e7a87fe2cfc1ba799c0973b10835da"
   }
  ]
 }
