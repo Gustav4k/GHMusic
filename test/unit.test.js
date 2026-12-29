@@ -15,6 +15,7 @@ test('a versão é a mesma no app, no package.json e no Android', () => {
 test('cada arquivo de js/ e css/ tem no máximo 800 linhas e o JavaScript junto é válido', () => {
   for (const f of [...parts.map(f => 'js/' + f), ...fs.readdirSync(path.join(root, 'css')).map(f => 'css/' + f)])
     assert(read(f).split('\n').length <= 800, f + ' passou de 800 linhas: divida por assunto');
+  for (const f of parts) assert(read('js/' + f).length <= 70000, f + ' passou de 70 KB: divida por assunto'); // linhas longas escondem o tamanho
   new (require('vm').Script)(parts.map(f => read('js/' + f)).join('')); // erro de sintaxe ou nome repetido entre arquivos
 });
 

@@ -2,6 +2,8 @@ name: Encontrei um problema
 description: Algo não funciona como deveria
 labels: [bug]
 body:
+  - type: markdown
+    attributes: { value: "**Não cole chaves de API, códigos de sincronização, cookies nem dados pessoais.** Falha de segurança? Veja o [SECURITY.md](https://github.com/Gustav4k/GHMusic/blob/main/SECURITY.md)." }
   - type: textarea
     attributes: { label: O que aconteceu, description: Diga o que você fez, o que esperava e o que apareceu. }
     validations: { required: true }

@@ -2,8 +2,10 @@
 <html lang="pt-BR" data-theme="dark" data-anim="full" data-font="serif" data-lyfx="fill">
 <head>
 <meta charset="utf-8">
-<!-- Só o código do próprio app roda (mais o player do YouTube). Capas, áudio e APIs vêm de muitos servidores, por isso https: neles. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Só o código do próprio app roda (mais o player do YouTube).
+     img-src, media-src e connect-src aceitam qualquer https: de propósito: as capas e o áudio do Audius vêm de dezenas de
+     servidores independentes (mais de 60 só nas 40 músicas em alta em 29/12/2026), e essa lista muda sem aviso. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https:; font-src 'self' data:; worker-src 'self' blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GHMusic</title>
 <link rel="icon" href="icon.png">

@@ -1,11 +1,20 @@
 const { app, BrowserWindow, shell, ipcMain, net, session, Menu, clipboard, safeStorage, webFrameMain } = require('electron');
 const path = require('path');
 
-// Só a página principal do app (index.html local) pode usar as funções sensíveis; a janela do Google e o mini player não.
-const fromApp = e => { const u = e.senderFrame?.url || ''; return u.startsWith('file://') && /\/index\.html$/.test(u.split(/[?#]/)[0]); };
-ipcMain.handle('readClipboard', e => fromApp(e) ? clipboard.readText() : '');
+// Só a página do próprio app (o index.html desta instalação, não qualquer um do disco) usa as funções sensíveis.
+const APP_PAGE = path.join(__dirname, 'index.html').toLowerCase();
+function isAppUrl(u) {
+  try { const x = new URL(u); return x.protocol === 'file:' && !x.host && path.resolve(require('url').fileURLToPath(x)).toLowerCase() === APP_PAGE; } catch { return false; }
+}
+const fromApp = e => isAppUrl(e.senderFrame?.url);
+// A página só lê da área de transferência o que ela sabe usar: chave do Google ou link de playlist. O resto fica de fora.
+const PASTEABLE = /^AIza[A-Za-z0-9_-]{30,50}$|(spotify(\.com|\.link|\.app\.link)\/|spotify:|soundcloud\.com\/)/i;
+ipcMain.handle('readClipboard', async e => {
+  const t = fromApp(e) ? (await clipboard.readText()).trim() : '';
+  return t.length <= 2000 && PASTEABLE.test(t) ? t : '';
+});
 // Depois de salvar a chave, tira ela da área de transferência (só se ainda for a mesma)
-ipcMain.handle('clearClipboardIf', (e, v) => { if (fromApp(e) && typeof v === 'string' && v && clipboard.readText() === v) clipboard.clear(); });
+ipcMain.handle('clearClipboardIf', async (e, v) => { if (fromApp(e) && typeof v === 'string' && v && await clipboard.readText() === v) clipboard.clear(); });
 
 // ---------- Chaves dos usuários (YouTube e Claude) guardadas com a proteção do Windows (DPAPI) ----------
 // Ficam criptografadas no disco, presas a este usuário do Windows; a página nunca grava a chave em texto aberto.
@@ -80,17 +89,22 @@ ipcMain.handle('openGoogle', (e, which) => {
 });
 // Atualização: baixa o .exe novo do GitHub ao lado do app, abre e fecha o atual (o .exe em uso não pode ser sobrescrito).
 const UPDATE_REPO = require('./package.json').updateRepo || '';
+// O endereço é conferido depois de resolvido: um ".." (mesmo escrito como %2e%2e) sairia deste repositório.
+const UPDATE_PATH = new RegExp(`^/${UPDATE_REPO}/releases/download/[\\w.-]+/[\\w.-]+\\.exe$`);
+function updateUrl(u) {
+  try { const x = new URL(u); return x.origin === 'https://github.com' && !x.username && !x.search && UPDATE_PATH.test(x.pathname) ? x.href : ''; } catch { return ''; }
+}
 // O GitHub publica a impressão digital (SHA-256) de cada arquivo: o .exe baixado só é usado se bater com ela.
 ipcMain.handle('update', async (e, url, ver, digest) => {
-  const ok = fromApp(e) && UPDATE_REPO && typeof url === 'string' && url.startsWith(`https://github.com/${UPDATE_REPO}/releases/download/`) && /^\d+\.\d+\.\d+$/.test(ver) && /^sha256:[0-9a-f]{64}$/.test(digest || '');
-  if (!ok) throw new Error('endereço de atualização não permitido');
+  const safe = fromApp(e) && UPDATE_REPO && typeof url === 'string' ? updateUrl(url) : '';
+  if (!safe || !/^\d+(\.\d+){2,3}$/.test(ver) || !/^sha256:[0-9a-f]{64}$/.test(digest || '')) throw new Error('endereço de atualização não permitido');
   const hash = require('crypto').createHash('sha256');
   const fs = require('fs'), { spawn } = require('child_process');
   // portátil: ao lado do .exe aberto; instalado: numa pasta de downloads que o app limpa depois
   const dir = isInstalled() ? path.join(INSTALL_ROOT, 'updates') : path.dirname(process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe'));
   fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(dir, `GHMusic-${ver}.exe`), tmp = dest + '.part';
-  const r = await net.fetch(url);
+  const r = await net.fetch(safe);
   if (!r.ok) throw new Error(String(r.status));
   const total = +r.headers.get('content-length') || 0, out = fs.createWriteStream(tmp), reader = r.body.getReader();
   let got = 0, last = -1;
@@ -161,7 +175,7 @@ ipcMain.on('titleBar', (e, light) => fromApp(e) && BrowserWindow.fromWebContents
 // spclient: lista completa de músicas de uma playlist (o embed só traz 100), com o token anônimo que o próprio embed fornece.
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 ipcMain.handle('getText', async (_e, url, token) => {
-  if (!fromApp(_e)) throw new Error('não permitido');
+  if (!fromApp(_e) || typeof url !== 'string') throw new Error('não permitido');
   const list = /^https:\/\/spclient\.wg\.spotify\.com\/(playlist\/v2\/playlist\/[A-Za-z0-9]{22}(\?from=\d+&length=\d+)?|metadata\/4\/track\/[0-9a-f]{32}\?market=from_token)$/.test(url);
   // music.163.com (NetEase): letras com tempo quando a LRCLIB não tem.
   const lyr = /^https:\/\/music\.163\.com\/api\/(search\/get\?s=[^&\s]{1,300}&type=1&limit=\d{1,2}|cloudsearch\/pc\?s=[^&\s]{1,300}&type=1006&limit=\d{1,2}|song\/lyric\?id=\d{1,20}&lv=1)$/.test(url);
@@ -287,7 +301,11 @@ app.whenReady().then(() => {
   });
   win.once('ready-to-show', () => win.show());
   setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
-  win.webContents.on('will-navigate', (ev, u) => { if (!u.startsWith('file://')) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
+  win.webContents.on('will-navigate', (ev, u) => { if (!isAppUrl(u)) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
+  // Sem isto o Electron libera qualquer permissão. A página do app usa microfone, captura do próprio som, copiar, manter a tela ligada e tela cheia;
+  // os quadros do YouTube e do SoundCloud só podem tela cheia.
+  const PERMS = new Set(['media', 'display-capture', 'clipboard-sanitized-write', 'screen-wake-lock', 'fullscreen']);
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, d) => cb(wc === win.webContents && (d.isMainFrame ? PERMS.has(perm) : perm === 'fullscreen')));
   mainWin = win;
   win.webContents.once('did-finish-load', () => { if (firstLink) { win.webContents.send('openLink', firstLink); firstLink = null; } });
   win.loadFile('index.html');

@@ -3,7 +3,6 @@
 [![Versão](https://img.shields.io/github/v/release/Gustav4k/GHMusic?label=vers%C3%A3o)](https://github.com/Gustav4k/GHMusic/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Gustav4k/GHMusic/total?label=downloads)](https://github.com/Gustav4k/GHMusic/releases)
 [![Build](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml/badge.svg)](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 ![Plataformas](https://img.shields.io/badge/Windows%20%7C%20Android-333)
 
 Player de música grátis e de código aberto para Windows e Android. Sem conta e sem anúncio do app.
@@ -57,6 +56,8 @@ A cota grátis permite cerca de 100 músicas novas por dia. Cada música encontr
 - **Sincronização:** o pacote sai do aparelho já cifrado com uma chave que só existe no seu código de pareamento; o servidor não consegue ler. Limite de 2,5 MB por código (milhares de músicas em playlists). Arquivos de música e capas escolhidas por você **não** são enviados.
 - **Com quem o app fala:** os catálogos e bases de letra acima, o YouTube, o SoundCloud, o GitHub (atualizações), o servidor de sincronização e, se você ligar, a sua IA.
 - **Permissões no Android:** microfone e captura de áudio só quando você usa o reconhecimento de música ou a sincronia da letra; notificações, tocar com a tela apagada e ignorar a economia de bateria para a música não parar; alarmes exatos para o despertador; Bluetooth para mostrar onde está tocando; instalar pacotes para se atualizar.
+
+Onde ficam as chaves, o que o app aceita e como relatar uma falha: [SECURITY.md](SECURITY.md).
 
 ## Atualizações
 

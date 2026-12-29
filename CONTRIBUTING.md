@@ -9,7 +9,8 @@
 
 | Arquivo | Assunto |
 |---|---|
-| `js/01-base.js` | ícones, textos (pt, en, es), configurações, perfil, buscas no Audius e iTunes |
+| `js/00-icons.js`, `00-text-*.js` | ícones; textos da tela (um arquivo por idioma) |
+| `js/01-base.js` | configurações, perfil, buscas no Audius e iTunes |
 | `js/02-catalog.js` | Spotify, SoundCloud, banco local, capas |
 | `js/03-library.js` | playlists, edição, offline, arquivos do aparelho |
 | `js/04-screens.js` | desenho das listas, fila, telas |
@@ -27,7 +28,8 @@ Os arquivos de `js/` viram um script só, na ordem do nome: eles compartilham as
 
 ## Regras
 
-- Nenhum arquivo de `js/` ou `css/` passa de 800 linhas.
+- Nenhum arquivo de `js/` ou `css/` passa de 800 linhas, nem de 70 KB nos de `js/`.
+- Pedido novo da página ao `main.js` precisa de teste de recusa em `test/ipc.test.js` (veja [SECURITY.md](SECURITY.md)).
 - Texto novo entra em português, inglês e espanhol.
 - Nada de baixar música comercial nem de fontes sem permissão.
 - Nada de métrica ou rastreamento.

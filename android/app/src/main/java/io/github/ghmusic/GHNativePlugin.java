@@ -376,7 +376,7 @@ public class GHNativePlugin extends Plugin {
     @PluginMethod
     public void installApk(PluginCall call) {
         String url = call.getString("url", ""), digest = call.getString("digest", "");
-        if (!url.startsWith(UPDATE_PREFIX) || !url.endsWith(".apk") || url.contains("..")) { call.reject("endereço não permitido"); return; }
+        if (!url.matches(java.util.regex.Pattern.quote(UPDATE_PREFIX) + "[\\w.-]+/[\\w.-]+\\.apk") || url.contains("..")) { call.reject("endereço não permitido"); return; }
         // impressão digital publicada pelo GitHub: o APK baixado só é instalado se o SHA-256 bater
         if (digest == null || !digest.matches("sha256:[0-9a-f]{64}")) { call.reject("sem impressão digital"); return; }
         Context ctx = getContext();

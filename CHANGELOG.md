@@ -1,5 +1,11 @@
 # O que mudou em cada versão
 
+## 2.7.1 (2026-12-29)
+
+- Segurança no Windows: só a página do app usa as funções sensíveis, a atualização só aceita arquivos deste repositório, a janela não abre outros arquivos, as permissões ficaram só as que o app usa e da área de transferência só sai chave do Google ou link de playlist.
+- Novo documento de segurança (SECURITY.md).
+- Código reorganizado, sem mudança na tela.
+
 ## 2.7.0 (2026-12-28)
 
 - Apresentação curta na primeira abertura (a janela da chave do YouTube não abre mais sozinha).

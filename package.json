@@ -1,13 +1,13 @@
 {
   "name": "ghmusic",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
     "prestart": "node build-app.js",
     "start": "electron .",
-    "test": "node build-app.js && node --test test/unit.test.js && node test/e2e.js",
+    "test": "node build-app.js && node --test test/unit.test.js test/ipc.test.js && node test/e2e.js",
     "e2e": "node build-app.js && node test/e2e.js",
     "dist": "node build-tts.js && electron-builder --win portable",
     "apk": "node build-apk.js",
