@@ -1,8 +1,8 @@
 {
   "name": "ghmusic",
   "version": "2.7.1",
-  "description": "Player de música open source e grátis",
-  "license": "MIT",
+  "description": "Player de música grátis",
+  "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "prestart": "node build-app.js",

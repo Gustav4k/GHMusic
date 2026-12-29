@@ -5,7 +5,7 @@
 [![Build](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml/badge.svg)](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml)
 ![Plataformas](https://img.shields.io/badge/Windows%20%7C%20Android-333)
 
-Player de música grátis e de código aberto para Windows e Android. Sem conta e sem anúncio do app.
+Player de música grátis para Windows e Android, com o código público. Sem conta e sem anúncio do app.
 
 ### [⬇ Baixar para Windows](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.exe) · [⬇ Baixar para Android](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.apk)
 
@@ -84,4 +84,4 @@ O código da tela está em `js/` (um assunto por arquivo, juntados em `app.js`) 
 
 ## Licença
 
-MIT, veja [LICENSE](LICENSE).
+Todos os direitos reservados: o código fica público para consulta. As versões publicadas até a 2.7.1 saíram sob a licença MIT, e quem as recebeu continua com essa permissão. As fontes e bibliotecas incluídas têm licenças próprias (por exemplo, [fonts/LICENSE.txt](fonts/LICENSE.txt)).
