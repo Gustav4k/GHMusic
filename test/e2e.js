@@ -1,0 +1,92 @@
+// npm run e2e — sobe o app de verdade (perfil temporário, mudo) e confere os fluxos que não podem quebrar.
+// Sem dependência nova: fala com o app pelo protocolo de depuração do próprio Chromium.
+const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
+require('../build-app.js');
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ghm-test-')), port = 9200 + Math.floor(Math.random() * 700);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const app = spawn(require('electron'), ['.', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio',
+  '--autoplay-policy=no-user-gesture-required', '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+  { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
+const gone = new Promise(r => app.on('exit', r));
+
+let ws, seq = 0;
+const waiting = new Map(), errors = [];
+const send = (method, params = {}) => new Promise((res, rej) => { waiting.set(++seq, { res, rej }); ws.send(JSON.stringify({ id: seq, method, params })); });
+async function ev(expression) {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result.value;
+}
+async function until(expression, what, ms = 15000) {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(150)) if (await ev(expression).catch(() => false)) return;
+  throw new Error('tempo esgotado: ' + what);
+}
+async function connect() {
+  for (let i = 0; i < 150; i++, await sleep(200)) {
+    const list = await fetch(`http://127.0.0.1:${port}/json`).then(r => r.json()).catch(() => []);
+    const page = list.find(t => t.type === 'page' && /index\.html/.test(t.url));
+    if (!page) continue;
+    ws = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+    ws.onmessage = ({ data }) => {
+      const m = JSON.parse(data);
+      if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); return m.error ? w?.rej(new Error(m.error.message)) : w?.res(m.result); }
+      if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+      // console.assert são os autotestes do próprio app; erros da política de segurança (CSP) também contam
+      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'assert') errors.push('assert: ' + m.params.args.map(a => a.value).join(' '));
+      if (m.method === 'Log.entryAdded' && /Content Security Policy/i.test(m.params.entry.text)) errors.push(m.params.entry.text);
+    };
+    return;
+  }
+  throw new Error('o app não abriu');
+}
+const reload = async () => { await ev('window.__old = 1'); await send('Page.reload'); await until('!window.__old && document.readyState === "complete" && typeof mergeDoc === "function"', 'recarregar'); await sleep(600); };
+
+// dois tons curtos em WAV, criados dentro da página (nada de música de terceiros no teste)
+const WAV = `const wav = sec => { const rate = 8000, n = rate * sec, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i / 3) * 3000, true); return b; };`;
+const STUB = `window.fetch = async url => new Response(JSON.stringify(String(url).includes('entity=song')
+  ? { results: [{ trackId: 1, trackName: 'Faixa de teste', artistName: 'Ninguém', trackTimeMillis: 30000, previewUrl: 'https://example.invalid/a.m4a', artworkUrl100: '' }] }
+  : { results: [], data: [] }))`;
+const playing = '!audio.paused && audio.currentTime > 0.2';
+
+(async () => {
+  await connect();
+  for (const d of ['Runtime', 'Page', 'Log']) await send(d + '.enable');
+  await until('typeof mergeDoc === "function"', 'abrir o app');
+  const ok = name => console.log('  ok', name);
+  await until(`$('intro').open`, 'apresentação na primeira abertura');
+  await ev(`$('introskip').click()`); await reload(); await sleep(1500);
+  assert.strictEqual(await ev(`$('intro').open`), false); ok('apresentação aparece só na primeira vez');
+
+  assert(await ev(`document.querySelector('nav [data-view=home]').textContent.trim().length > 0`)); ok('abre com o menu');
+
+  await ev(`(async () => { ${WAV} await importFiles([new File([wav(20)], 'Teste Um.wav', { type: 'audio/wav' }), new File([wav(21)], 'Teste Dois.wav', { type: 'audio/wav' })]); })()`);
+  assert.strictEqual(await ev('localPlaylist().tracks.length'), 2); ok('importa arquivos do aparelho');
+
+  await ev('playFrom(localPlaylist().tracks, 0)'); await until(playing, 'tocar'); ok('toca');
+  await ev('toggle()'); await until('audio.paused', 'pausar'); ok('pausa');
+  await ev('toggle()'); await until(playing, 'voltar a tocar'); ok('volta a tocar');
+  await ev('next()'); await until(`queue[idx].title === 'Teste Dois' && ${playing}`, 'próxima da fila'); ok('passa para a próxima');
+
+  await ev(`${STUB}; show('trend'); search('teste')`);
+  await until(`$('list').textContent.includes('Faixa de teste')`, 'resultado da busca'); ok('busca e mostra o resultado');
+  await ev(`$('list').querySelector('.fav').click()`);
+  assert.strictEqual(await ev('favs.length'), 1); ok('favorita');
+
+  assert.strictEqual(await ev(`spotifyId('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=x', 'playlist')`), '37i9dQZF1DXcBWIGoYBM5M'); ok('lê link de playlist do Spotify');
+  assert(await ev(`mergeDoc(syncDoc(), { fav: { z: { at: Date.now() + 1, on: true, t: { id: 'z' } } } }).fav.z.on === true`)); ok('sincronização mescla favoritas');
+
+  await reload();
+  assert.deepStrictEqual(await ev('[favs.length, localPlaylist().tracks.length]'), [1, 2]); ok('continua depois de reabrir');
+
+  assert.deepStrictEqual(await ev(`['en', 'es'].flatMap(l => Object.keys(I18N.pt).filter(k => !(k in I18N[l])).map(k => l + ':' + k))`), []); ok('textos completos em pt, en e es');
+  assert.deepStrictEqual(errors, []); ok('nenhum erro na página');
+})().then(() => console.log('e2e: tudo certo'), e => { console.error('e2e FALHOU:', e.message, errors.length ? '\n' + errors.join('\n') : ''); process.exitCode = 1; })
+  .finally(async () => {
+    ev('window.close()').catch(() => {}); // fecha como a pessoa fecharia (assim o app encerra os próprios ajudantes)
+    if (await Promise.race([gone.then(() => false), sleep(8000).then(() => true)])) app.kill();
+    ws?.close();
+    await sleep(500); fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  });

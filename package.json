@@ -1,11 +1,14 @@
 {
   "name": "ghmusic",
-  "version": "2.6.8",
+  "version": "2.7.0",
   "description": "Player de música open source e grátis",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
+    "prestart": "node build-app.js",
     "start": "electron .",
+    "test": "node build-app.js && node --test test/unit.test.js && node test/e2e.js",
+    "e2e": "node build-app.js && node test/e2e.js",
     "dist": "node build-tts.js && electron-builder --win portable",
     "apk": "node build-apk.js",
     "sdk": "esbuild anthropic-entry.js --bundle --minify --format=iife --platform=browser --target=chrome110 --outfile=anthropic.js",
@@ -14,8 +17,16 @@
   "build": {
     "appId": "io.github.ghmusic",
     "productName": "GHMusic",
+    "beforePack": "./build-app.js",
+    "electronLanguages": [
+      "pt-BR",
+      "en-US",
+      "es"
+    ],
     "files": [
       "anthropic.js",
+      "app.js",
+      "css/**",
       "fonts/**",
       "icon.ico",
       "icon.png",

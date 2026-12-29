@@ -1,0 +1,14 @@
+name: Encontrei um problema
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: O que aconteceu, description: Diga o que você fez, o que esperava e o que apareceu. }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Onde, options: [Windows, Android, Os dois] }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Versão do app, description: Aparece em Configurações. }
+  - type: input
+    attributes: { label: Aparelho, description: "Ex.: POCO X6 Pro, Windows 11" }

@@ -155,7 +155,7 @@ function watchOtherMedia(win) {
   app.on('before-quit', () => p.kill());
 }
 // Botões de minimizar/maximizar/fechar desenhados sobre o app: fundo transparente, cor do símbolo conforme o tema.
-ipcMain.on('titleBar', (e, light) => BrowserWindow.fromWebContents(e.sender)?.setTitleBarOverlay({ color: '#00000000', symbolColor: light ? '#0b0b0b' : '#ffffff', height: 40 }));
+ipcMain.on('titleBar', (e, light) => fromApp(e) && BrowserWindow.fromWebContents(e.sender)?.setTitleBarOverlay({ color: '#00000000', symbolColor: light ? '#0b0b0b' : '#ffffff', height: 40 }));
 
 // Lê páginas públicas do Spotify sem CORS: embed e links curtos do celular (spotify.link). Só esses, para não virar proxy aberto.
 // spclient: lista completa de músicas de uma playlist (o embed só traz 100), com o token anônimo que o próprio embed fornece.
@@ -174,7 +174,8 @@ ipcMain.handle('getText', async (_e, url, token) => {
     || /^https:\/\/(soundcloud\.com\/[A-Za-z0-9_-]{1,100}\/(sets\/)?[A-Za-z0-9_-]{1,200}|soundcloud\.com\/discover|on\.soundcloud\.com\/[A-Za-z0-9]{1,40}|a-v2\.sndcdn\.com\/assets\/[0-9a-z-]{1,60}\.js|api-v2\.soundcloud\.com\/tracks\?ids=\d{1,15}(,\d{1,15}){0,49}&client_id=[A-Za-z0-9]{16,64})$/.test(url);
   if (!list && !lyr && !lyr2 && !/^https:\/\/(open\.spotify\.com\/embed\/(playlist|track)\/[A-Za-z0-9]{22}|spotify\.link\/[A-Za-z0-9]+|spotify\.app\.link\/[A-Za-z0-9?=&_-]+)$/.test(url)) throw new Error('URL não permitida');
   if (list && !/^[A-Za-z0-9_-]{20,400}$/.test(token || '')) throw new Error('token inválido');
-  const r = await net.fetch(url, list ? { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } } : lyr2 ? { headers: { 'User-Agent': UA } } : {});
+  const opt = list ? { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } } : lyr2 ? { headers: { 'User-Agent': UA } } : {};
+  const r = await net.fetch(url, { ...opt, signal: AbortSignal.timeout(20000) }); // rede parada não deixa a tela esperando para sempre
   if (!r.ok) throw new Error(String(r.status));
   return r.url + '\n' + await r.text(); // a URL final (depois de redirecionar) também pode ter o ID
 });
@@ -262,7 +263,7 @@ app.whenReady().then(() => {
     // Sem a barra de título branca do Windows: o próprio app vira a barra (arrastável) e os botões ficam por cima.
     titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#ffffff', height: 40 },
     // backgroundThrottling: false mantém a música tocando com a janela minimizada.
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
     // "Baixar" abre a janela Salvar como; outros links abrem no navegador.

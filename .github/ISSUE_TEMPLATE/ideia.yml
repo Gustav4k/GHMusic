@@ -1,0 +1,7 @@
+name: Tenho uma ideia
+description: Sugerir uma melhoria
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: A ideia, description: O que você gostaria de fazer no app e hoje não consegue? }
+    validations: { required: true }

@@ -1,8 +1,16 @@
 // Copia o app para www/, sincroniza com o projeto Android e gera GHMusic.apk.
 const fs = require('fs'), { execSync } = require('child_process');
 fs.mkdirSync('www', { recursive: true });
-for (const f of ['index.html', 'icon.png', 'anthropic.js', 'tts.js', 'asr.js']) fs.copyFileSync(f, 'www/' + f); // voz do DJ e ouvido de letras (o resto é baixado e conferido no aparelho)
+require('./build-app.js'); // js/*.js -> app.js
+for (const f of ['index.html', 'app.js', 'icon.png', 'anthropic.js', 'tts.js', 'asr.js']) fs.copyFileSync(f, 'www/' + f); // voz do DJ e ouvido de letras (o resto é baixado e conferido no aparelho)
 fs.cpSync('fonts', 'www/fonts', { recursive: true });
+fs.cpSync('css', 'www/css', { recursive: true });
+// Só no Android: em WebView antigo o Capacitor injeta a ponte nativa como script embutido, e a regra do PC a bloquearia.
+{
+  const page = fs.readFileSync('www/index.html', 'utf8'), from = "script-src 'self' blob:";
+  if (!page.includes(from)) throw new Error('CSP mudou: revise o build-apk.js');
+  fs.writeFileSync('www/index.html', page.replace(from, "script-src 'self' 'unsafe-inline' blob:"));
+}
 
 // Correção no plugin de mídia: um botão de fone apertado com o app parado abria o serviço sem notificação
 // e o Android fechava o app à força. Agora o serviço cumpre a regra (notificação) e se encerra.

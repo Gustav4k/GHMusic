@@ -1,40 +1,85 @@
 # GHMusic
 
-Player de música open source e grátis para Windows e Android. Sem conta e sem anúncio.
+[![Versão](https://img.shields.io/github/v/release/Gustav4k/GHMusic?label=vers%C3%A3o)](https://github.com/Gustav4k/GHMusic/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Gustav4k/GHMusic/total?label=downloads)](https://github.com/Gustav4k/GHMusic/releases)
+[![Build](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml/badge.svg)](https://github.com/Gustav4k/GHMusic/actions/workflows/build.yml)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+![Plataformas](https://img.shields.io/badge/Windows%20%7C%20Android-333)
 
-- **Em alta / Buscar:** busca ao mesmo tempo no catálogo aberto do [Audius](https://audius.org) (músicas completas, publicadas de graça pelos próprios artistas) e no catálogo comercial do iTunes.
-- **Músicas completas no app:** as faixas comerciais tocam inteiras pelo player oficial do YouTube, dentro do GHMusic. Para isso, cole uma chave gratuita da YouTube Data API em ⇄ Sincronizar → 3. Sem a chave, elas tocam uma prévia de 30s.
-- **Playlists:** cole o link de uma playlist pública do Spotify para importá-la.
-- **Fila:** o ＋ de cada disco coloca a música para tocar em seguida.
-- **Baixar:** aparece nas faixas do Audius cujo artista liberou o download.
-- **No aparelho:** toca MP3, FLAC, M4A, OGG e WAV do seu PC ou celular. Nada é enviado para a internet.
-- **Favoritas e Sincronizar:** um código leva favoritas, playlists e a chave do YouTube de um aparelho para o outro.
+Player de música grátis e de código aberto para Windows e Android. Sem conta e sem anúncio do app.
 
-- **Letras:** ao tocar uma música abre a tela "Tocando agora" com a letra acompanhando o tempo (base aberta [LRCLIB](https://lrclib.net)). Os botões − / + ajustam se a letra estiver adiantada ou atrasada.
-- **Offline:** músicas do Audius e arquivos do aparelho podem ser baixados e tocam sem internet (aba Baixadas). Músicas comerciais não podem ser baixadas.
-- **Configurações** (engrenagem): tema claro/escuro, cor de destaque, fonte, tamanho do texto, animações, idioma (português, inglês, espanhol), volume e mais.
+### [⬇ Baixar para Windows](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.exe) · [⬇ Baixar para Android](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.apk)
+
+![Buscar, tocar e acompanhar a letra](docs/img/demo.gif)
+
+| Tocando agora, com a letra | Sua playlist | No celular |
+|---|---|---|
+| ![Letra sincronizada](docs/img/tocando.png) | ![Playlist](docs/img/playlist.png) | ![Celular](docs/img/celular.png) |
+
+<sub>Músicas, artistas, capas e letras das imagens são inventados, só para demonstração.</sub>
+
+## O que precisa do quê
+
+| Recurso | Grátis | Precisa de chave | Funciona sem internet |
+|---|:-:|:-:|:-:|
+| Músicas do Audius (completas) | sim | não | se você baixar |
+| Arquivos do seu aparelho | sim | não | sim |
+| Catálogo comercial: trecho de 30 s | sim | não | não |
+| Catálogo comercial: música inteira (player do YouTube) | sim | chave gratuita do YouTube | não |
+| Letras sincronizadas | sim | não | as já abertas |
+| Sincronizar favoritas e playlists | sim | não | não |
+| DJ e tradução com IA | o app é; a IA pode cobrar | chave da IA escolhida | não |
+
+## O que ele faz
+
+- **Buscar:** procura no catálogo aberto do [Audius](https://audius.org), no iTunes, no Deezer e, por link, no Spotify e no SoundCloud.
+- **Playlists e fila:** cole o link de uma playlist pública do Spotify ou do SoundCloud para importar; o ＋ de cada disco põe a música na fila.
+- **Letras:** acompanhando o tempo ([LRCLIB](https://lrclib.net) e outras bases), com ajuste de atraso e tradução.
+- **Offline:** baixe músicas do Audius (quando o artista libera) e toque arquivos MP3, FLAC, M4A, OGG e WAV. Músicas comerciais não podem ser baixadas.
+- **Sua cara:** temas, cores, fontes, tamanho do texto, português, inglês, espanhol e outros idiomas.
+- **Extras:** despertador, timer para dormir, reconhecimento de música, widgets no Android e mini player no PC.
 
 ## Como criar a chave do YouTube (grátis, uma vez)
 
-1. Abra o [Google Cloud Console](https://console.cloud.google.com/) e crie um projeto.
+O próprio app guia você em **⇄ Sincronizar → ativar música completa**, abre as páginas certas e confere a chave. À mão:
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto.
 2. Em *APIs e serviços → Biblioteca*, ative a **YouTube Data API v3**.
 3. Em *Credenciais → Criar credenciais → Chave de API*, copie a chave (começa com `AIza`).
-4. No GHMusic, abra ⇄ Sincronizar, cole a chave no passo 3 e clique em Salvar.
+4. Cole no app.
 
-A cota grátis permite cerca de 100 músicas novas por dia. Cada música fica guardada no app, então tocar de novo não gasta cota.
+A cota grátis permite cerca de 100 músicas novas por dia. Cada música encontrada fica guardada, então tocar de novo não gasta cota.
 
-## Como usar
+## Privacidade, armazenamento e permissões
 
-- **Windows:** dê dois cliques em `dist/GHMusic.exe` (portátil, não precisa instalar).
-- **Android:** instale `GHMusic.apk` (permita "instalar apps desconhecidos" quando o Android pedir).
+- **Onde ficam seus dados:** no próprio aparelho (IndexedDB e armazenamento local do app). Não há conta, métrica nem rastreador.
+- **Chaves (YouTube, IA):** cifradas no Windows (DPAPI) e no Android (Keystore).
+- **Sincronização:** o pacote sai do aparelho já cifrado com uma chave que só existe no seu código de pareamento; o servidor não consegue ler. Limite de 2,5 MB por código (milhares de músicas em playlists). Arquivos de música e capas escolhidas por você **não** são enviados.
+- **Com quem o app fala:** os catálogos e bases de letra acima, o YouTube, o SoundCloud, o GitHub (atualizações), o servidor de sincronização e, se você ligar, a sua IA.
+- **Permissões no Android:** microfone e captura de áudio só quando você usa o reconhecimento de música ou a sincronia da letra; notificações, tocar com a tela apagada e ignorar a economia de bateria para a música não parar; alarmes exatos para o despertador; Bluetooth para mostrar onde está tocando; instalar pacotes para se atualizar.
 
-## Como gerar de novo
+## Atualizações
+
+O app avisa quando há versão nova e instala por cima, sem perder nada. O Windows ou o Android podem mostrar um alerta de origem desconhecida: os arquivos não têm certificado pago de assinatura.
+
+## Gerar a partir do código
+
+Precisa de Node 24; para o Android, também JDK 21 e o Android SDK (`JAVA_HOME` e `ANDROID_HOME`).
 
 ```
-npm install
-npm run dist   # gera dist/GHMusic.exe
-npm run apk    # gera GHMusic.apk (precisa do JDK 21 e do Android SDK; veja JAVA_HOME/ANDROID_HOME)
+npm ci
+npm test        # conferências rápidas e o app de verdade sendo usado
+npm start       # abre o app
+npm run dist    # dist/GHMusic.exe
+npm run tts     # voz do DJ (antes do APK)
+npm run apk     # GHMusic.apk
 ```
+
+O código da tela está em `js/` (um assunto por arquivo, juntados em `app.js`) e `css/`. Veja [CONTRIBUTING.md](CONTRIBUTING.md), [o que mudou em cada versão](CHANGELOG.md) e [como as versões são assinadas](docs/assinatura.md).
+
+## Problemas e ideias
+
+[Abra uma issue](https://github.com/Gustav4k/GHMusic/issues/new/choose).
 
 ## Licença
 

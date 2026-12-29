@@ -1,0 +1,35 @@
+# Roda os testes e gera o .exe e o .apk a cada envio. Os arquivos daqui servem para CONFERIR que o projeto compila:
+# o APK sai assinado com uma chave descartável (não atualiza por cima do oficial). As versões publicadas continuam
+# saindo do computador do autor, onde está a chave de assinatura.
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: GHMusic-windows-teste, path: dist/GHMusic.exe, retention-days: 7 }
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: chmod +x android/gradlew
+      - run: npm run tts && npm run apk
+      - uses: actions/upload-artifact@v4
+        with: { name: GHMusic-android-teste, path: GHMusic.apk, retention-days: 7 }
