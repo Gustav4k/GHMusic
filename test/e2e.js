@@ -87,6 +87,17 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   assert.strictEqual(await ev(`relText('## O que mudou\\n- Oi\\n\\n## English\\n\\n- Hi')`), '- Hi');
   await ev(`document.querySelector('.langbig [lang=pt]').click()`);
   assert.deepStrictEqual(await ev(`[set.lang, $('sett').textContent, relText('- Oi\\n\\n## English\\n\\n- Hi'), relText('- Só isto')]`), ['pt', 'Configurações', '- Oi', '- Só isto']); ok('aba Idioma troca o app inteiro na hora');
+  // selo honesto: "COMPLETA" só com a música achada; não achada = prévia, e procura de novo depois de uma semana
+  assert.deepStrictEqual(await ev(`(async () => {
+    const t = { id: 'dz_1', title: 'Fighter', artist: 'Kuyuri', duration: 228, preview: true, src: 'x' }, old = ytKey, f = window.fetch, out = []; let buscas = 0, sec = 109;
+    ytKey = 'teste'; out.push(badge(t));
+    window.fetch = async u => { u = String(u); if (u.includes('/search?')) buscas++; return new Response(JSON.stringify({ items: u.includes('/search?') ? [{ id: { videoId: 'v1' } }] : [{ id: 'v1', snippet: { title: 'Fighter', channelTitle: 'Gravadora', description: 'Vocal: Kuyuri' }, contentDetails: { duration: 'PT' + sec + 'S' } }] })); };
+    await ytIds(t); out.push(badge(t)); const n = buscas; await ytIds(t); out.push(buscas === n);
+    ytNone.dz_1 -= 8 * 864e5; sec = 229; await ytIds(t); out.push(badge(t));
+    out.push(ytScore({ snippet: { title: 'Fighter', channelTitle: 'Outro', description: '' }, contentDetails: { duration: 'PT229S' } }, t) === Infinity);
+    out.push(ytScore({ snippet: { title: '【#038】 Fighter', channelTitle: 'Outro', description: 'Copyright (C) 2018 Trial & Error/Souichi Sakagami' }, contentDetails: { duration: 'PT3M48S' } }, { ...t, album: 'Trial & Error / Souichi Sakagami Vocal Collection 2024 vol.1' }) < Infinity);
+    out.push(badge({ id: 'sc_1', preview: true, src: '' }), badge({ id: 'sc_1', preview: true, src: '', duration: 100, snip: true }));
+    ytKey = ''; out.push(badge(t)); ytKey = old; window.fetch = f; return out; })()`), ['3:48', 'PRÉVIA 30s', true, 'COMPLETA', true, true, 'COMPLETA', '1:40', 'PRÉVIA 30s']); ok('selo de música completa só quando ela toca inteira');
   assert.deepStrictEqual(errors, []); ok('nenhum erro na página');
 })().then(() => console.log('e2e: tudo certo'), e => { console.error('e2e FALHOU:', e.message, errors.length ? '\n' + errors.join('\n') : ''); process.exitCode = 1; })
   .finally(async () => {

@@ -245,7 +245,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.7.2', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.7.3', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;

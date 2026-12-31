@@ -21,7 +21,13 @@ function fillArt(box, t) {
 // A mesma música pode estar em várias listas: espalha a capa encontrada.
 function syncCover(t) { for (const p of playlists) for (const x of p.tracks) if (x.id === t.id && !x.cover) x.cover = t.cover; for (const x of favs) if (x.id === t.id && !x.cover) x.cover = t.cover; }
 
-const badge = t => isOff(t) ? T('badgeOff') + ' ✓' : !t.preview ? fmt(t.duration) : ytKey ? T('badgeFull') : t.src ? T('badgePrev') : T('badgeNoPrev');
+// "COMPLETA" só quando o app já achou a música inteira; ainda não procurada mostra a duração, sem prometer nada
+const badge = t => {
+  if (isOff(t)) return T('badgeOff') + ' ✓';
+  if (!t.preview) return fmt(t.duration);
+  if ((t.id.startsWith('sc_') && !t.snip) || (ytKey && ytCache[t.id]?.length)) return T('badgeFull');
+  return ytKey && !ytCache[t.id] ? fmt(t.duration) : T(t.src || t.snip ? 'badgePrev' : 'badgeNoPrev');
+};
 const isFav = t => favs.some(f => f.id === t.id);
 function favBtn(b, t, after) {
   const paint = () => { b.innerHTML = ic(isFav(t) ? 'heartF' : 'heart'); b.setAttribute('aria-pressed', isFav(t)); b.setAttribute('aria-label', T('fav')); };

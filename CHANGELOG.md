@@ -1,5 +1,13 @@
 # O que mudou em cada versão
 
+## 2.7.3 (2026-12-31)
+
+- O selo COMPLETA só aparece quando o app já achou a música inteira. Quando só existe a prévia, ele diz PRÉVIA 30s; música ainda não procurada mostra a duração.
+- Mais músicas tocam inteiras: o app reconhece vídeos publicados pela gravadora ou pelo compositor quando a duração bate e o artista ou o álbum está nos créditos, e a busca não esconde mais músicas com palavrão.
+- Música não encontrada é procurada de novo depois de uma semana; antes ficava na prévia para sempre.
+- Músicas do SoundCloud que só liberam 30 segundos usam a versão inteira do YouTube, quando existe.
+- A tela da música avisa quando está tocando só a prévia.
+
 ## 2.7.2 (2026-12-30)
 
 - O app agora tem uma aba Idioma nas configurações: inglês, português ou espanhol com um toque, e a lista completa logo abaixo.

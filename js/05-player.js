@@ -30,13 +30,17 @@ function ytScore(v, t) {
   const topic = / - topic$/.test(ch), chName = ch.replace(/ - topic$/, '');
   // tem que ser do artista: o canal é dele (inclusive "ArtistaVEVO" e "Artista - Topic") ou o nome dele está no título
   const art = plain((t.artist || '').split(/,|&|\bfeat\b|\bft\b/i)[0]), chOk = artistLike(chName, t.artist) || (!!art && ch.replace(/[^a-z0-9]/g, '').includes(art.replace(/ /g, '')));
-  if (art && !chOk && !` ${plain(title)} `.includes(` ${art} `)) return Infinity; // outro artista
+  if (art && !chOk && !` ${plain(title)} `.includes(` ${art} `)) { // outro artista… ou canal da gravadora/do compositor:
+    // vale se a duração é a mesma e os créditos do vídeo citam o artista ou o álbum (nome de álbum com 2 palavras ou mais)
+    const desc = ` ${plain(v.snippet?.description)} `, credits = [art, ...(t.album || '').split(/[/([:]/).map(plain).filter(x => x.includes(' '))];
+    if (!(t.duration > 40 && Math.abs(dur - t.duration) <= 2 && credits.some(x => desc.includes(` ${x} `)))) return Infinity;
+  }
   if (chOk) s -= topic ? 90 : 60; // "Artista - Topic" é o áudio oficial
   return s;
 }
 console.assert(ytBad('Karaokê - Rap do Zoro', { title: 'Rap do Zoro', artist: '7 Minutoz' }) && !ytBad('Rap do Zoro (Official Audio)', { title: 'Rap do Zoro', artist: '7 Minutoz' }) && !ytBad('Billy Joel - Piano Man', { title: 'Piano Man', artist: 'Billy Joel' }) && ytBad('Blinding Lights (Instrumental)', { title: 'Blinding Lights', artist: 'The Weeknd' }) && ytBad('ANC NIGHTCORE', { title: 'x', artist: 'y' }) && mainTitle('Rap do Zoro: O Maior Espadachim do Mundo (Nerd Hits)') === 'rap do zoro' && mainTitle('Get Lucky (feat. Pharrell)') === 'get lucky', 'ytBad');
 async function ytSearch(t, q) {
-  const r = await fetchT(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoEmbeddable=true&maxResults=10&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`);
+  const r = await fetchT(`https://www.googleapis.com/youtube/v3/search?part=id&type=video&videoEmbeddable=true&safeSearch=none&maxResults=10&q=${encodeURIComponent(q)}&key=${encodeURIComponent(ytKey)}`);
   if (!r.ok) throw new Error(r.status);
   return (await r.json()).items.map(i => i.id.videoId).filter(Boolean);
 }
@@ -53,16 +57,23 @@ async function ytVet(t, ids) {
     return items.map(v => [v.id, ytScore(v, t)]).filter(([, s]) => s < Infinity).sort((a, b) => a[1] - b[1]).map(([id]) => id);
   } catch { return null; }
 }
+// "não achei" vale por uma semana: depois procura de novo (antes ficava na prévia para sempre)
+const ytNone = JSON.parse(localStorage.getItem('ghm-ytn') || '{}'), ytWait = 7 * 864e5;
+function ytSave(t, ids) {
+  ytCache[t.id] = ids; localStorage.setItem('ghm-yt', JSON.stringify(ytCache));
+  if (ids.length) delete ytNone[t.id]; else ytNone[t.id] = Date.now();
+  localStorage.setItem('ghm-ytn', JSON.stringify(ytNone));
+  markTrack(t.id);
+}
 async function ytIds(t) {
   let ids = ytCache[t.id];
-  if (ids && ytChecked.has(t.id)) return ids;
+  if (ids && ytChecked.has(t.id) && (ids.length || Date.now() - (ytNone[t.id] || 0) < ytWait)) return ids;
   let good = ids ? await ytVet(t, ids) : [];
   // nada salvo, ou os salvos eram karaokê etc.: busca (a segunda forma só se a primeira não trouxer a música certa)
   for (const q of ytQueries(t)) { if (good === null || good.length) break; ids = await ytSearch(t, q); good = await ytVet(t, ids); } // null: sem rede para conferir, não gasta outra busca
   if (good) { ids = good; ytChecked.add(t.id); localStorage.setItem('ghm-ytv', JSON.stringify([...ytChecked])); }
   else ids = ids.filter(id => id); // sem conferir (rede): usa, mas confere de novo na próxima vez
-  ytCache[t.id] = ids;
-  localStorage.setItem('ghm-yt', JSON.stringify(ytCache));
+  ytSave(t, ids);
   return ids;
 }
 // ---------- SoundCloud: toca a própria música no player oficial deles ----------
@@ -113,7 +124,7 @@ const pausePlayer = () => mode === 'audio' ? audio.pause() : emb()?.pauseVideo?.
 let chosenSeq = 0;
 function cantPlay(msg) {
   const seq = playSeq, chosen = chosenSeq === seq, slept = sleptSeq === seq && !wantPlay; // timer já disparou: fica parado
-  $('nartist').textContent = `${queue[idx].artist} · ${msg}`;
+  $('nartist').textContent = $('npartist').textContent = `${queue[idx].artist} · ${msg}`;
   switching = false; wantPlay = false; playingUI(false);
   if (!chosen && !slept && queue.length > 1) setTimeout(() => seq === playSeq && next(), 2500);
 }
@@ -124,11 +135,12 @@ function ytState(e) {
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
 }
-function ytError() { // vídeo bloqueado para players embutidos: tenta o próximo resultado, senão toca a prévia
+function ytError(e) { // vídeo bloqueado para players embutidos: tenta o próximo resultado, senão toca a prévia
   const t = queue[idx], ids = ytCache[t.id] || [];
   if (mode !== 'yt' || switching) return; // erro atrasado de um vídeo antigo
   t.ytTry = (t.ytTry || 0) + 1;
-  if (ids[t.ytTry]) ytLoad(ids[t.ytTry], sbCache.get(ids[t.ytTry])); else playAudio(t, T('noFull'));
+  if (ids[t.ytTry]) ytLoad(ids[t.ytTry], sbCache.get(ids[t.ytTry]));
+  else { if ([100, 101, 150].includes(e?.data)) ytSave(t, []); playAudio(t, T('noFull')); } // nenhum toca aqui dentro
 }
 async function playAudio(t, note) {
   mode = 'audio'; $('ytbox').hidden = true; $('vidbtn').hidden = true; yt?.stopVideo?.(); scw.stopVideo();
@@ -153,7 +165,7 @@ async function playAudio(t, note) {
     audio.removeAttribute('src');
     return cantPlay(T(t.id.startsWith('sc_') ? 'scNoPlay' : 'noPrevMsg'));
   }
-  if (note) $('nartist').textContent = `${t.artist} · ${note}`;
+  if (note) $('nartist').textContent = $('npartist').textContent = `${t.artist} · ${note}`; // também na tela da música
   switching = false; audio.src = t.src; audio.play().catch(() => {}); // só agora a música nova está no player
   lySynced();
 }
@@ -195,7 +207,12 @@ async function start(i, byUser) {
     $('ytbox').hidden = $('vidbtn').hidden = false; $('ytbox').classList.add('sc');
     const ok = await scw.load(t.id.slice(3));
     if (seq !== playSeq) return;
-    if (ok) {
+    // o SoundCloud libera só 30 s de algumas: prefere a versão inteira do YouTube, se houver
+    const teaser = ok && scw.dur > 29 && scw.dur < 31;
+    if (teaser) t.snip = true;
+    const whole = teaser && ytKey ? await ytIds(t).catch(() => []) : [];
+    if (seq !== playSeq) return;
+    if (ok && !whole.length) {
       mode = 'sc'; ytSkip = []; ytVid = ''; switching = false; audio.pause();
       $('nartist').textContent = `${t.artist} · SoundCloud`;
       scw.setVolume(audio.volume * 100); scw.playVideo(); lySynced(); return;

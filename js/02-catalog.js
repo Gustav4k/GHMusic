@@ -97,7 +97,7 @@ function fromSc(v) {
   const lc = x => String(x || '').toLowerCase().trim();
   if (m && (!meta || lc(m[1]).includes(lc(meta)) || lc(meta).includes(lc(m[1])))) { artist = meta || m[1]; title = m[2]; }
   const art = (v.artwork_url || v.user?.avatar_url || '').replace(/-large\./, '-t500x500.');
-  return { id: 'sc_' + v.id, title: title.trim(), artist: artist.trim(), duration: (v.duration || v.full_duration || 0) / 1000, preview: true, cover: /^https:\/\//.test(art) ? art : '', src: '' };
+  return { id: 'sc_' + v.id, title: title.trim(), artist: artist.trim(), duration: (v.full_duration || v.duration || 0) / 1000, preview: true, ...(v.policy === 'SNIP' && { snip: true }), cover: /^https:\/\//.test(art) ? art : '', src: '' };
 }
 console.assert(fromSc({ id: 1, title: 'Drake - Hotline Bling', user: { username: 'uploader' }, duration: 1000 }).artist === 'Drake' && fromSc({ id: 2, title: 'Flickermood', user: { username: 'Forss' }, publisher_metadata: { artist: 'Forss' }, duration: 2000 }).title === 'Flickermood', 'fromSc');
 const scHydration = html => { const m = html.match(/window\.__sc_hydration\s*=\s*(\[.*?\]);\s*<\/script>/s); return m ? JSON.parse(m[1]) : []; };
