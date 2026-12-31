@@ -175,6 +175,12 @@ function renderSettings() {
     row('voiceTest', tb);
   }
   h3('sLang');
+  // os três idiomas escritos à mão, cada um no próprio idioma: quem não lê o idioma atual também acha o seu
+  const lb = el('div', 'langbig');
+  for (const [l, sub] of [['en', 'The whole app in English'], ['pt', 'O app todo em português'], ['es', 'Toda la app en español']]) {
+    const b = el('button', null, langOwn(l)); b.lang = l; b.append(el('small', null, sub)); b.setAttribute('aria-pressed', !set.langAuto && set.lang === l); b.onclick = () => setLang(l); lb.append(b);
+  }
+  cur.append(lb);
   const ls = pickField(el('button', 'langsel'), v => setLang(v, true)); ls.dataset.title = T('sLang');
   const geo = localStorage.getItem('ghm-geo') ? JSON.parse(localStorage.getItem('ghm-geo')).c : '';
   const opts = [], op = (v, label) => opts.push([v, label]);
@@ -206,12 +212,12 @@ function renderSettings() {
   const cats = SET_CATS.filter(([c]) => box[c].childElementCount);
   if (!cats.some(([c]) => c === setCat)) setCat = cats[0][0];
   const tabs = $('settabs');
-  tabs.replaceChildren(...cats.map(([c, k]) => { const b = el('button', null, T(k)); b.setAttribute('role', 'tab'); b.dataset.cat = c; b.onclick = () => setCatShow(c, true); return b; }));
+  tabs.replaceChildren(...cats.map(([c, k]) => { const b = el('button', null, T(k) + (c === 'lang' && set.lang !== 'en' ? ' · Language' : '')); b.setAttribute('role', 'tab'); b.dataset.cat = c; b.onclick = () => setCatShow(c, true); return b; }));
   body.replaceChildren(...cats.map(([c]) => box[c]));
   setCatShow(setCat);
 }
-const SET_CATS = [['acc', 'scAccount'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
-const SET_OF = { sProfile: 'acc', sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'gen', sNotes: 'gen', sAbout: 'upd' };
+const SET_CATS = [['acc', 'scAccount'], ['lang', 'sLang'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
+const SET_OF = { sProfile: 'acc', sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'lang', sNotes: 'gen', sAbout: 'upd' };
 const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlRec', 4], ['hlQuiz', 2], ['hlRadio', 2], ['hlTime', 2], ['hlFocus', 2], ['hlNight', 2], ['hlSpeed', 2], ['hlDup', 2], ['hlFind', 2], ['hlOrg', 3], ['hlBlk', 2], ['hlRest', 2], ['hlAlm', 3], ['hlBd', 2], ['hlMore', 3]]; // [chave, quantos itens]
 console.assert(HELP.every(([k, n]) => ['pt', 'en', 'es'].every(l => I18N[l][k + 'T'] && I18N[l][k + n] && !I18N[l][k + (n + 1)])), 'ajuda: textos');
 let setCat = 'acc';

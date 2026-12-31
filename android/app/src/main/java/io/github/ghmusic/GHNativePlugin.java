@@ -362,6 +362,18 @@ public class GHNativePlugin extends Plugin {
         if (getActivity() != null) getActivity().setIntent(new Intent(getActivity(), MainActivity.class)); // não abre de novo
         o.put("url", u == null ? "" : u); call.resolve(o);
     }
+    // Idioma escolhido no app para os textos do sistema (avisos, widget, atalho). Vazio = o do celular.
+    @PluginMethod
+    public void setLang(PluginCall call) {
+        String lang = call.getString("lang", "");
+        if (!lang.matches("([A-Za-z]{2,3}(-[A-Za-z]{2,4})?)?")) { call.reject("pedido inválido"); return; }
+        if (Build.VERSION.SDK_INT >= 33) {
+            android.app.LocaleManager lm = getContext().getSystemService(android.app.LocaleManager.class);
+            android.os.LocaleList l = lang.isEmpty() ? android.os.LocaleList.getEmptyLocaleList() : android.os.LocaleList.forLanguageTags(lang);
+            if (!lm.getApplicationLocales().equals(l)) lm.setApplicationLocales(l);
+        }
+        call.resolve();
+    }
     @PluginMethod
     public void share(PluginCall call) { // menu de compartilhar do Android (WhatsApp, copiar link…)
         String text = clip(call.getString("text", ""), 30000), title = clip(call.getString("title", "GHMusic"), 200);

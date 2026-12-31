@@ -82,6 +82,11 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   assert.deepStrictEqual(await ev('[favs.length, localPlaylist().tracks.length]'), [1, 2]); ok('continua depois de reabrir');
 
   assert.deepStrictEqual(await ev(`['en', 'es'].flatMap(l => Object.keys(I18N.pt).filter(k => !(k in I18N[l])).map(k => l + ':' + k))`), []); ok('textos completos em pt, en e es');
+  await ev(`renderSettings(); $('settings').showModal(); document.querySelector('#settabs [data-cat=lang]').click(); document.querySelector('.langbig [lang=en]').click()`);
+  assert.deepStrictEqual(await ev(`[set.lang, set.langAuto, document.documentElement.lang, document.querySelector('.langbig [aria-pressed=true]').lang, $('sett').textContent]`), ['en', false, 'en-US', 'en', 'Settings']);
+  assert.strictEqual(await ev(`relText('## O que mudou\\n- Oi\\n\\n## English\\n\\n- Hi')`), '- Hi');
+  await ev(`document.querySelector('.langbig [lang=pt]').click()`);
+  assert.deepStrictEqual(await ev(`[set.lang, $('sett').textContent, relText('- Oi\\n\\n## English\\n\\n- Hi'), relText('- Só isto')]`), ['pt', 'Configurações', '- Oi', '- Só isto']); ok('aba Idioma troca o app inteiro na hora');
   assert.deepStrictEqual(errors, []); ok('nenhum erro na página');
 })().then(() => console.log('e2e: tudo certo'), e => { console.error('e2e FALHOU:', e.message, errors.length ? '\n' + errors.join('\n') : ''); process.exitCode = 1; })
   .finally(async () => {

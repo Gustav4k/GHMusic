@@ -75,6 +75,8 @@ window.mini.onState(s => {
   root.toggle('pale', pale(s.hot || '#ff5a1f'));
   $('prog').hidden = p.prog === false;
   $('opts').title = s.menu?.custom || ''; $('opts').setAttribute('aria-label', s.menu?.custom || '');
+  for (const [id, k] of [['prev', 'aPrev'], ['next', 'aNext'], ['play', s.playing ? 'aPause' : 'aPlay'], ['fav', 'aFav'], ['x', 'aClose']]) if (s.menu?.[k]) $(id).setAttribute('aria-label', s.menu[k]);
+  $('x').title = s.menu?.aClose || '';
   paintPanel(s);
   document.documentElement.dataset.anim = s.anim || 'full';
   if ($('t').textContent !== (s.title || 'GHMusic')) for (const e of [$('t'), $('a'), $('img')]) { e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); } // música nova

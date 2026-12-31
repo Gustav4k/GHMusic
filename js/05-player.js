@@ -437,7 +437,7 @@ async function widgetPush() {
     light: isLight(), anim: set.anim, hot: getComputedStyle(h).getPropertyValue('--hot').trim() || '#ff5a1f', mono: !!MONO[h.dataset.theme], idle: T('wgIdle'), open: T('wgOpen') };
   if (window.ghm?.mini) { // PC: textos e cores para o painel de personalizar do mini player
     const css = getComputedStyle(h);
-    st.menu = Object.fromEntries(Object.entries({ custom: 'mnCustom', title: 'mnTitle', shape: 'mnShape', bar: 'mnBar', pill: 'mnPill', card: 'mnCard', compact: 'mnCompact', bg: 'mnBg', app: 'mnApp', dark: 'thDark', light: 'thLight', accent: 'mnAccent', opacity: 'mnOpacity', prog: 'mnProg', fav: 'mnFav' }).map(([k, v]) => [k, T(v)]));
+    st.menu = Object.fromEntries(Object.entries({ custom: 'mnCustom', title: 'mnTitle', shape: 'mnShape', bar: 'mnBar', pill: 'mnPill', card: 'mnCard', compact: 'mnCompact', bg: 'mnBg', app: 'mnApp', dark: 'thDark', light: 'thLight', accent: 'mnAccent', opacity: 'mnOpacity', prog: 'mnProg', fav: 'mnFav', aPrev: 'prev', aNext: 'next', aPlay: 'play', aPause: 'pause', aFav: 'fav', aClose: 'close' }).map(([k, v]) => [k, T(v)]));
     st.theme = Object.fromEntries(['card', 'paper', 'ink', 'dim', 'line', 'hot', 'onhot', 'serif', 'sans'].map(k => [k, css.getPropertyValue('--' + k).trim()]));
     st.theme.sharp = h.dataset.corners === 'sharp';
   }

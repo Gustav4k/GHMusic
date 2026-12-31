@@ -24,4 +24,6 @@
     <string name="rec_alert">Resultado do reconhecimento</string>
     <string name="rec_tap">Toque para ver</string>
     <string name="rec_denied">Sem a permissão de áudio não dá para ouvir a música.</string>
+    <string name="sync_name">Sincronia da letra</string>
+    <string name="sync_text">Acertando o tempo das letras (nada é gravado)</string>
 </resources>

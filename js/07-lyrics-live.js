@@ -506,11 +506,14 @@ function relang() { // redesenha tudo no idioma novo
   applySettings(); show(view === 'pl' ? 'playlists' : view); paintIdle(); playingUI(idx >= 0 && !isPaused());
   if (idx >= 0) loadLyrics(queue[idx]);
   if ($('settings').open) renderSettings();
-  wgLast = ''; widgetPush();
+  applyLyOn(); wgLast = ''; widgetPush(); nativeLang();
 }
+// Android 13+: avisos, widget e atalho (textos do sistema) no idioma escolhido no app; no automático, o do celular
+const nativeLang = () => GHN?.setLang?.({ lang: set.langAuto ? '' : locale() })?.catch?.(() => {});
 async function setLang(v, fresh) { // fresh: a pessoa escolheu "Automático" agora: detecta de novo
   set.langAuto = v === 'auto';
   const lang = set.langAuto ? await geoLang(fresh) : LANGS.includes(v) ? v : 'en';
+  if (v === 'auto' && !set.langAuto) return; // a pessoa escolheu um idioma enquanto o país era descoberto
   const changed = set.lang !== lang;
   set.lang = lang; saveSet(); if (changed || $('settings').open) relang();
   const built = await ensureLang(lang).catch(() => false);

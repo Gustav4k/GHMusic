@@ -207,6 +207,8 @@ $('noteall').onclick = () => { notes.forEach(n => n.read = true); saveNotes(); }
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#notep, #bellbtn')) closeNotes(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotes(); });
 const mdText = s => String(s || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
+// Novidades: em português primeiro e, depois do título "English", em inglês
+const relText = s => { const [pt, en] = String(s || '').split(/^## English\s*$/m); return mdText(set.lang === 'pt' || !en ? pt : en); };
 
 // ---------- Capa: cor de destaque e fundo ----------
 function coverAccent(src) {

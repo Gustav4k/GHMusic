@@ -20,4 +20,6 @@
     <string name="rec_alert">Resultado del reconocimiento</string>
     <string name="rec_tap">Toca para ver</string>
     <string name="rec_denied">Sin permiso de audio no se puede oír la canción.</string>
+    <string name="sync_name">Sincronía de la letra</string>
+    <string name="sync_text">Ajustando el tiempo de las letras (no se graba nada)</string>
 </resources>

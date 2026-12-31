@@ -1,5 +1,12 @@
 # O que mudou em cada versão
 
+## 2.7.2 (2026-12-30)
+
+- O app agora tem uma aba Idioma nas configurações: inglês, português ou espanhol com um toque, e a lista completa logo abaixo.
+- Em inglês, tudo fica em inglês: também o mini player do PC e, no Android 13 ou mais novo, os avisos, o widget e o atalho do sistema.
+- As novidades de cada versão passam a sair em português e em inglês.
+- Corrigido: escolher um idioma logo na primeira abertura podia ser desfeito pela detecção automática do país.
+
 ## 2.7.1 (2026-12-29)
 
 - Segurança no Windows: só a página do app usa as funções sensíveis, a atualização só aceita arquivos deste repositório, a janela não abre outros arquivos, as permissões ficaram só as que o app usa e da área de transferência só sai chave do Google ou link de playlist.

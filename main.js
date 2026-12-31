@@ -264,7 +264,7 @@ const PITCH_JS = "(() => { const fix = v => { v.preservesPitch = false }; docume
 app.whenReady().then(() => {
   if (!gotLock) return;
   // Menu (escondido) com Editar: garante Ctrl+C / Ctrl+V / Ctrl+A nos campos.
-  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'editMenu', label: 'Editar' }]));
+  Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'editMenu', label: 'GHMusic' }]));
   // O player do YouTube recusa páginas sem Referer (file://, erro 153): identifica o app com um endereço próprio.
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://www.youtube.com/*'] }, (d, cb) => {
     if (!d.requestHeaders.Referer) d.requestHeaders.Referer = 'https://ghmusic.app/';
@@ -366,7 +366,7 @@ function setupMini(win) {
     has: !!s?.has, playing: !!s?.playing, fav: !!s?.fav, canFav: !!s?.canFav, light: !!s?.light,
     title: str(s?.title, 300), artist: str(s?.artist, 300), idle: str(s?.idle, 80), open: str(s?.open, 80),
     hot: /^#[0-9a-f]{6}$/i.test(s?.hot || '') ? s.hot : '#ff5a1f',
-    menu: Object.fromEntries(['custom', 'title', 'shape', 'bar', 'pill', 'card', 'compact', 'bg', 'app', 'dark', 'light', 'accent', 'opacity', 'prog', 'fav'].map(k => [k, str(s?.menu?.[k], 60)])),
+    menu: Object.fromEntries(['custom', 'title', 'shape', 'bar', 'pill', 'card', 'compact', 'bg', 'app', 'dark', 'light', 'accent', 'opacity', 'prog', 'fav', 'aPrev', 'aNext', 'aPlay', 'aPause', 'aFav', 'aClose'].map(k => [k, str(s?.menu?.[k], 60)])),
     theme: Object.fromEntries([ // só cores e nomes de fonte (o painel do mini usa as mesmas do app)
       ...['card', 'paper', 'ink', 'dim', 'line', 'hot', 'onhot'].map(k => [k, /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d.,%\s/]+\))$/i.test(s?.theme?.[k] || '') ? s.theme[k] : '']),
       ...['serif', 'sans'].map(k => [k, /^[\w\s'",-]{1,160}$/.test(s?.theme?.[k] || '') ? s.theme[k] : '']),

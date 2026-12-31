@@ -245,7 +245,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.7.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.7.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
@@ -265,12 +265,12 @@ async function checkUpdate(manual) {
     const want = window.Capacitor ? /\.apk$/i : /\.exe$/i;
     const asset = (rel.assets || []).find(a => want.test(a.name));
     if (!asset) return;
-    addNote('upd', [ver], mdText(rel.body).split('\n').filter(Boolean).slice(0, 6).join('\n')); // fica no sino mesmo se tocar em "Agora não"
+    addNote('upd', [ver], relText(rel.body).split('\n').filter(Boolean).slice(0, 6).join('\n')); // fica no sino mesmo se tocar em "Agora não"
     if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
     updInfo = { ver, url: asset.browser_download_url, size: asset.size, digest: asset.digest || '' };
     $('updt').textContent = T('updTitle');
     $('updver').textContent = T('updVer', ver, APP_VERSION);
-    $('updnotes').textContent = mdText(rel.body);
+    $('updnotes').textContent = relText(rel.body);
     $('updmsg').textContent = ''; $('updgo').disabled = false;
     if (!$('upd').open) $('upd').showModal();
     if (!manual && set.autoUpd) installUpdate();
@@ -331,8 +331,8 @@ document.fonts?.ready.then(() => { document.querySelectorAll(FIT_SEL).forEach(e 
 document.fonts?.addEventListener?.('loadingdone', () => { document.querySelectorAll(FIT_SEL).forEach(e => e._fit = ''); fitTitles(); });
 fitTitles();
 // Idioma pelo país: instalação nova (ou "Automático" nas configurações) confere o país pelo IP ao abrir.
-if (set.langAuto) setTimeout(() => setLang('auto'), 300);
-else if (!I18N[set.lang]) ensureLang(set.lang).then(b => b && relang()).catch(() => {});
+if (set.langAuto) setTimeout(() => set.langAuto && setLang('auto'), 300);
+else { nativeLang(); if (!I18N[set.lang]) ensureLang(set.lang).then(b => b && relang()).catch(() => {}); }
 setInterval(updTick, 15 * 60e3);
 document.addEventListener('visibilitychange', () => !document.hidden && updTick());
 addEventListener('focus', updTick); // PC: a janela fica aberta o dia todo; procura também quando você volta para ela
@@ -344,7 +344,7 @@ notes = notes.filter(n => n.k !== 'upd' || newer(String(n.p[0]), APP_VERSION));
     localStorage.setItem('ghm-ver', APP_VERSION);
     if (last || hist.length || favs.length) // quem já usava o app (não numa instalação nova)
       fetchT(`https://api.github.com/repos/${UPDATE_REPO}/releases/tags/v${APP_VERSION}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : {})
-        .then(rel => addNote('updated', [APP_VERSION], mdText(rel.body))).catch(() => addNote('updated', [APP_VERSION]));
+        .then(rel => addNote('updated', [APP_VERSION], relText(rel.body))).catch(() => addNote('updated', [APP_VERSION]));
   }
 }
 rwCheck(); setInterval(rwCheck, 3600e3);

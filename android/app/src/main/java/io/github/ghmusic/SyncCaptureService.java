@@ -33,11 +33,11 @@ public class SyncCaptureService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || running) return START_NOT_STICKY;
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (Build.VERSION.SDK_INT >= 26 && nm != null) nm.createNotificationChannel(new NotificationChannel("ghm_sync", "Sincronia da letra", NotificationManager.IMPORTANCE_LOW));
+        if (Build.VERSION.SDK_INT >= 26 && nm != null) nm.createNotificationChannel(new NotificationChannel("ghm_sync", getString(R.string.sync_name), NotificationManager.IMPORTANCE_LOW));
         Notification n = new NotificationCompat.Builder(this, "ghm_sync")
             .setSmallIcon(getApplicationInfo().icon)
             .setContentTitle("GHMusic")
-            .setContentText("Acertando o tempo das letras (nada é gravado)")
+            .setContentText(getString(R.string.sync_text))
             .setOngoing(true).setSilent(true).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(4242, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
         else startForeground(4242, n);
