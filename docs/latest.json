@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.7.1",
- "body": "## O que mudou\n\n- **Segurança no Windows:** só a página do app usa as funções sensíveis, a atualização só aceita arquivos deste repositório, a janela não abre outros arquivos, as permissões ficaram só as que o app usa e da área de transferência só sai chave do Google ou link de playlist.\n- **Corrigido:** a chave do YouTube copiada agora é mesmo apagada da área de transferência depois de salva.\n- Novo documento de segurança: [SECURITY.md](https://github.com/Gustav4k/GHMusic/blob/main/SECURITY.md).\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n",
+ "tag_name": "v2.7.2",
+ "body": "## O que mudou\n\n- **GHMusic em inglês, numa aba só para isso:** em Configurações → **Idioma**, escolha inglês, português ou espanhol com um toque. A lista com os outros idiomas fica logo abaixo.\n- **Tudo acompanha:** o mini player do PC e, no Android 13 ou mais novo, os avisos, o widget e o atalho do sistema também mudam. A música não para na troca.\n- As novidades de cada versão agora saem em português e em inglês.\n- **Corrigido:** escolher um idioma logo na primeira abertura podia ser desfeito pela detecção automática do país.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **GHMusic in English, with its own tab:** go to Settings → **Language** and pick English, Portuguese or Spanish with one tap. The full list of languages is right below.\n- **Everything follows:** the desktop mini player and, on Android 13 or newer, notifications, the widget and the system shortcut switch too. The music keeps playing.\n- Release notes now come in Portuguese and English.\n- **Fixed:** picking a language on the very first launch could be undone by the automatic country detection.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.1/GHMusic.apk",
-   "size": 4580696,
-   "digest": "sha256:3889ec616d79be01b5e256aef533a8485b35d82c1aae0ccaf145b32265e9eb2e"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.2/GHMusic.apk",
+   "size": 4582400,
+   "digest": "sha256:b01c6d64179ad3c8723b5b666cb1ea7fde9fd6163e9f8bf214e71f5f495e2c8f"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.1/GHMusic.exe",
-   "size": 113268188,
-   "digest": "sha256:08c3530d29a22883770b966a70c18ad925e7a87fe2cfc1ba799c0973b10835da"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.2/GHMusic.exe",
+   "size": 113270010,
+   "digest": "sha256:3abc476f648a7946f6bec4ae6925faac6835e0450040c9af014b48db58f308d5"
   }
  ]
 }
