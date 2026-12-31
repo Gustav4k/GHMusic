@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.7.2",
- "body": "## O que mudou\n\n- **GHMusic em inglês, numa aba só para isso:** em Configurações → **Idioma**, escolha inglês, português ou espanhol com um toque. A lista com os outros idiomas fica logo abaixo.\n- **Tudo acompanha:** o mini player do PC e, no Android 13 ou mais novo, os avisos, o widget e o atalho do sistema também mudam. A música não para na troca.\n- As novidades de cada versão agora saem em português e em inglês.\n- **Corrigido:** escolher um idioma logo na primeira abertura podia ser desfeito pela detecção automática do país.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **GHMusic in English, with its own tab:** go to Settings → **Language** and pick English, Portuguese or Spanish with one tap. The full list of languages is right below.\n- **Everything follows:** the desktop mini player and, on Android 13 or newer, notifications, the widget and the system shortcut switch too. The music keeps playing.\n- Release notes now come in Portuguese and English.\n- **Fixed:** picking a language on the very first launch could be undone by the automatic country detection.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
+ "tag_name": "v2.7.3",
+ "body": "## O que mudou\n\n- **O selo COMPLETA agora diz a verdade:** ele só aparece quando o app já achou a música inteira. Se só existe a prévia, aparece PRÉVIA 30s; se a música ainda não foi procurada, aparece a duração dela.\n- **Mais músicas tocam inteiras:** o app passou a reconhecer vídeos publicados pela gravadora ou pelo compositor, quando a duração bate e o artista ou o álbum está nos créditos. A busca também não esconde mais músicas com palavrão.\n- **Nada fica preso na prévia:** música não encontrada é procurada de novo depois de uma semana.\n- **SoundCloud:** quando ele só libera 30 segundos, o app usa a versão inteira do YouTube, se existir.\n- A tela da música avisa quando está tocando só a prévia.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **The FULL badge now tells the truth:** it only shows up once the app has found the whole song. If there is only a preview it says 30s PREVIEW; if the song hasn't been looked up yet, you see its length.\n- **More songs play in full:** the app now recognizes videos posted by the label or the composer when the length matches and the artist or album is in the credits. Search no longer hides songs with explicit lyrics.\n- **Nothing gets stuck on the preview:** songs that weren't found are looked up again after a week.\n- **SoundCloud:** when it only allows 30 seconds, the app uses the full YouTube version if there is one.\n- The song screen tells you when only the preview is playing.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.2/GHMusic.apk",
-   "size": 4582400,
-   "digest": "sha256:b01c6d64179ad3c8723b5b666cb1ea7fde9fd6163e9f8bf214e71f5f495e2c8f"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.3/GHMusic.apk",
+   "size": 4583056,
+   "digest": "sha256:1faa87a14d9d6992e8583d133346aa7004322d614ad11219a28bae4c2d299ba7"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.2/GHMusic.exe",
-   "size": 113270010,
-   "digest": "sha256:3abc476f648a7946f6bec4ae6925faac6835e0450040c9af014b48db58f308d5"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.3/GHMusic.exe",
+   "size": 113268804,
+   "digest": "sha256:2eb2f1f9d5710e133317fd77c6ee45195316d0bde3df9ee1b0aca3d785c37050"
   }
  ]
 }
