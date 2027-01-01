@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.7.3",
- "body": "## O que mudou\n\n- **O selo COMPLETA agora diz a verdade:** ele só aparece quando o app já achou a música inteira. Se só existe a prévia, aparece PRÉVIA 30s; se a música ainda não foi procurada, aparece a duração dela.\n- **Mais músicas tocam inteiras:** o app passou a reconhecer vídeos publicados pela gravadora ou pelo compositor, quando a duração bate e o artista ou o álbum está nos créditos. A busca também não esconde mais músicas com palavrão.\n- **Nada fica preso na prévia:** música não encontrada é procurada de novo depois de uma semana.\n- **SoundCloud:** quando ele só libera 30 segundos, o app usa a versão inteira do YouTube, se existir.\n- A tela da música avisa quando está tocando só a prévia.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **The FULL badge now tells the truth:** it only shows up once the app has found the whole song. If there is only a preview it says 30s PREVIEW; if the song hasn't been looked up yet, you see its length.\n- **More songs play in full:** the app now recognizes videos posted by the label or the composer when the length matches and the artist or album is in the credits. Search no longer hides songs with explicit lyrics.\n- **Nothing gets stuck on the preview:** songs that weren't found are looked up again after a week.\n- **SoundCloud:** when it only allows 30 seconds, the app uses the full YouTube version if there is one.\n- The song screen tells you when only the preview is playing.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
+ "tag_name": "v2.7.4",
+ "body": "## O que mudou\n\n- **Troque o áudio de uma música pela versão que você preferir:** abra o menu da música, toque em **Editar música → Trocar o áudio** e escolha um arquivo do aparelho. O nome, a capa e o lugar nas playlists continuam os mesmos, e ela toca sem internet.\n- A letra é procurada de novo para a duração da versão nova.\n- **Voltar ao original** desfaz a troca quando você quiser.\n\nO arquivo escolhido fica só no aparelho onde você fez a troca: ele não vai junto na sincronização.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **Swap a song's audio for the version you like better:** open the song menu, tap **Edit song → Replace audio** and pick a file from your device. The name, cover and place in your playlists stay the same, and it plays offline.\n- Lyrics are looked up again for the new version's length.\n- **Restore original** undoes the swap whenever you want.\n\nThe file stays on the device where you made the change: it is not synced.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.3/GHMusic.apk",
-   "size": 4583056,
-   "digest": "sha256:1faa87a14d9d6992e8583d133346aa7004322d614ad11219a28bae4c2d299ba7"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.4/GHMusic.apk",
+   "size": 4583896,
+   "digest": "sha256:32d64b462662022047b9414958b30ccc31bc142e065f75aebd488dd3889b2d8d"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.3/GHMusic.exe",
-   "size": 113268804,
-   "digest": "sha256:2eb2f1f9d5710e133317fd77c6ee45195316d0bde3df9ee1b0aca3d785c37050"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.4/GHMusic.exe",
+   "size": 113269926,
+   "digest": "sha256:514f73819672c8d68d858735b80172ce83cf764249d25920464b2b4f40b7b5fc"
   }
  ]
 }
