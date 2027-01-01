@@ -1,5 +1,11 @@
 # O que mudou em cada versão
 
+## 2.7.4 (2027-01-01)
+
+- Dá para trocar o áudio de uma música pelo arquivo que você preferir: no menu da música, **Editar música → Trocar o áudio**. O nome, a capa e o lugar nas playlists continuam os mesmos.
+- A letra é procurada de novo para a duração da versão nova.
+- **Voltar ao original** desfaz a troca.
+
 ## 2.7.3 (2026-12-31)
 
 - O selo COMPLETA só aparece quando o app já achou a música inteira. Quando só existe a prévia, ele diz PRÉVIA 30s; música ainda não procurada mostra a duração.

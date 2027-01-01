@@ -144,11 +144,10 @@ function ytError(e) { // vídeo bloqueado para players embutidos: tenta o próxi
 }
 async function playAudio(t, note) {
   mode = 'audio'; $('ytbox').hidden = true; $('vidbtn').hidden = true; yt?.stopVideo?.(); scw.stopVideo();
-  const off = offline.has(t.id) ? t : localFor(t);
-  if (off) { // baixada ou arquivo seu: toca do aparelho, sem internet
-    const seq = playSeq, rec = await idb.get(off.id).catch(() => null);
+  if (isOff(t)) { // baixada ou arquivo seu: toca do aparelho, sem internet
+    const seq = playSeq, blob = await audioBlob(t);
     if (seq !== playSeq) return;
-    if (rec?.blob) { if (offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(rec.blob); switching = false; audio.src = offUrl; audio.play().catch(() => {}); $('nartist').textContent = `${t.artist} · ↓ ${T('fromDevice')}`; lySynced(); return; }
+    if (blob) { if (offUrl) URL.revokeObjectURL(offUrl); offUrl = URL.createObjectURL(blob); switching = false; audio.src = offUrl; audio.play().catch(() => {}); $('nartist').textContent = `${t.artist} · ↓ ${T('fromDevice')}`; lySynced(); return; }
   }
   if (t.id.startsWith('dz_') && canFetch() && Date.now() - (t.srcAt || 0) > 6e5) { // a prévia do Deezer expira: pega um endereço novo
     const seq = playSeq;

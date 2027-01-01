@@ -44,7 +44,7 @@ console.assert(titleFits('Song - Remastered 2011', 'Song') && titleFits('Song (A
 async function findLyrics(t) {
   t = real(t);
   const enc = encodeURIComponent, title = cleanTitle(t.title), artist = firstArtist(t.artist);
-  const dur = t.duration && !(t.preview && t.duration === 30) ? t.duration : 0;
+  const dur = edits[t.id]?.d || (t.duration && !(t.preview && t.duration === 30) ? t.duration : 0); // áudio trocado: a letra segue a versão nova
   const app = canFetch(); // fontes sem liberação para navegador: só pelo app (PC/celular)
   let net = false; // alguma fonte respondeu: "não achou" é de verdade, não falta de internet
   const ask = async url => { const r = await fetchT(url); if (r.ok || r.status === 404) net = true; if (!r.ok) throw new Error(r.status); return r.json(); };
@@ -316,9 +316,8 @@ Rules:
 }
 async function aiTranscribe(t) {
   if (!canHear() || !canFetch() || !navigator.onLine) return null;
-  let blob = null;
-  if (offline.has(t.id) || t.local) blob = (await idb.get(t.id).catch(() => null))?.blob || null;
-  else if (/^https:\/\//.test(t.src || '') && !t.id.startsWith('it_') && !t.id.startsWith('dz_') && !t.id.startsWith('sp_')) { // Audius: música inteira
+  let blob = await audioBlob(t);
+  if (!blob && /^https:\/\//.test(t.src || '') && !t.id.startsWith('it_') && !t.id.startsWith('dz_') && !t.id.startsWith('sp_')) { // Audius: música inteira
     const r = await fetchT(t.src, {}, 60000).catch(() => null); if (r?.ok) blob = await r.blob();
   }
   if (!blob || blob.size < 2e4 || blob.size > 24e6) return null; // limite das IAs: 25 MB

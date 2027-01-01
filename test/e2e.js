@@ -98,6 +98,17 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
     out.push(ytScore({ snippet: { title: '【#038】 Fighter', channelTitle: 'Outro', description: 'Copyright (C) 2018 Trial & Error/Souichi Sakagami' }, contentDetails: { duration: 'PT3M48S' } }, { ...t, album: 'Trial & Error / Souichi Sakagami Vocal Collection 2024 vol.1' }) < Infinity);
     out.push(badge({ id: 'sc_1', preview: true, src: '' }), badge({ id: 'sc_1', preview: true, src: '', duration: 100, snip: true }));
     ytKey = ''; out.push(badge(t)); ytKey = old; window.fetch = f; return out; })()`), ['3:48', 'PRÉVIA 30s', true, 'COMPLETA', true, true, 'COMPLETA', '1:40', 'PRÉVIA 30s']); ok('selo de música completa só quando ela toca inteira');
+  // trocar o áudio de uma música pelo seu arquivo, e voltar ao original
+  await ev(`(async () => { ${WAV}
+    window.tr = { id: 'dz_9', title: 'Outra', artist: 'Alguém', duration: 200, preview: true, src: 'https://example.invalid/a.m4a' };
+    openEdit(tr); const dt = new DataTransfer(); dt.items.add(new File([wav(7)], 'minha versao.wav', { type: 'audio/wav' }));
+    $('edaudiofile').files = dt.files; $('edaudiofile').onchange(); })()`);
+  await until(`!$('edsave').disabled && $('edaudionow').textContent.includes('minha versao.wav')`, 'ler o arquivo escolhido');
+  await ev(`$('edsave').click()`); await until(`edits.dz_9?.f === 'minha versao.wav'`, 'salvar o áudio novo');
+  await ev('playFrom([tr], 0)'); await until(`audio.src.startsWith('blob:') && Math.round(audio.duration) === 7 && ${playing}`, 'tocar o arquivo escolhido');
+  assert.deepStrictEqual(await ev('[isOff(tr), edits.dz_9.d]'), [true, 7]); ok('troca o áudio da música');
+  await ev(`openEdit(tr); $('edreset').click(); $('edsave').click()`); await until(`!edits.dz_9 && audio.src === tr.src`, 'voltar ao áudio original');
+  assert.strictEqual(await ev(`(async () => !!(await idb.kvGet('ea:dz_9')))()`), false); ok('volta ao áudio original');
   assert.deepStrictEqual(errors, []); ok('nenhum erro na página');
 })().then(() => console.log('e2e: tudo certo'), e => { console.error('e2e FALHOU:', e.message, errors.length ? '\n' + errors.join('\n') : ''); process.exitCode = 1; })
   .finally(async () => {

@@ -243,7 +243,8 @@
     <div class="edcov"><img id="edimg" alt=""><div class="edbtns"><button type="button" class="btn" id="edpick" data-i18n="edCover"></button><button type="button" class="btn" id="edreset" data-i18n="edReset"></button></div><input type="file" id="edfile" accept="image/*" hidden></div>
     <label><span data-i18n="edName"></span><input class="field" id="edtitle" maxlength="150" autocomplete="off"></label>
     <label><span data-i18n="edArtist"></span><input class="field" id="edartist" maxlength="150" autocomplete="off"></label>
-    <div style="display:flex;gap:10px"><button class="btn hot" value="ok" data-i18n="save"></button><button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button></div>
+    <div><button type="button" class="btn" id="edaudio" data-i18n="edAudio"></button><input type="file" id="edaudiofile" accept="audio/*" hidden><p class="a" id="edaudionow" role="status" style="margin-top:8px"></p></div>
+    <div style="display:flex;gap:10px"><button class="btn hot" id="edsave" value="ok" data-i18n="save"></button><button class="btn" value="cancel" formnovalidate data-i18n="cancel"></button></div>
   </form>
 </dialog>
 

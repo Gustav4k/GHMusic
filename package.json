@@ -1,6 +1,6 @@
 {
   "name": "ghmusic",
-  "version": "2.7.3",
+  "version": "2.7.4",
   "description": "Player de música grátis",
   "license": "UNLICENSED",
   "main": "main.js",

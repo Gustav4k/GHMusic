@@ -62,8 +62,8 @@ const qzA = new Audio();
 let qz = null, qzBlob = '', qzResume = null;
 
 async function qzSound(t) { // { url, random } ou null; random: arquivo inteiro, começa num ponto qualquer
-  const l = offline.has(t.id) ? t : localFor(t);
-  if (l) { const blob = (await idb.get(l.id).catch(() => null))?.blob; if (blob) return { url: URL.createObjectURL(blob), random: true }; }
+  const blob = await audioBlob(t);
+  if (blob) return { url: URL.createObjectURL(blob), random: true };
   if (t.id.startsWith('it_') && t.src) return { url: t.src };
   if (t.id.startsWith('dz_') && t.src && Date.now() - t.srcAt < 6e5) return { url: t.src }; // prévia do Deezer vence logo
   if (canOffline(t)) return { url: t.src, random: true }; // Audius: música inteira

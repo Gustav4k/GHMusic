@@ -111,7 +111,13 @@ function localMatch(l, title, artist) {
   const rest = name.replace(` ${artist} `, ' ').trim();
   return title.length >= .7 * Math.max(lt.length, 1) || title.length >= .7 * rest.length;
 }
-const isOff = t => offline.has(t.id) || !!localFor(t);
+const isOff = t => !!edits[t.id]?.f || offline.has(t.id) || !!localFor(t);
+// áudio guardado no aparelho para esta música: o arquivo que você escolheu no lugar vale mais que o baixado
+async function audioBlob(t) {
+  if (edits[t.id]?.f) { const b = await idb.kvGet('ea:' + t.id).catch(() => null); if (b) return b; }
+  const l = offline.has(t.id) ? t : localFor(t);
+  return l ? (await idb.get(l.id).catch(() => null))?.blob || null : null;
+}
 const webFetch = window.CapacitorWebFetch || fetch; // no Android, o fetch nativo do WebView baixa o áudio direto
 const downloading = new Set();
 async function saveOffline(t, quiet) {
@@ -170,7 +176,7 @@ async function saveMany(list) {
 async function removeOffline(t) {
   await idb.del(t.id).catch(() => {});
   offline.delete(t.id); offSize.delete(t.id);
-  if (t.local) { localCover.delete(t.id); for (const p of playlists) p.tracks = p.tracks.filter(x => x.id !== t.id); savePls(); }
+  if (t.local) { delete edits[t.id]; edSave(); idb.kvDel('ea:' + t.id).catch(() => {}); localCover.delete(t.id); for (const p of playlists) p.tracks = p.tracks.filter(x => x.id !== t.id); savePls(); }
   refreshView();
 }
 function refreshView() { if (view === 'folder') showFolder(openFolder); else if (view === 'pl') showPlaylist(playlists.find(p => p.id === openPl)); else if (['offline', 'local', 'playlists'].includes(view)) show(view); else render(shown, ''); }

@@ -192,18 +192,33 @@ function edPrev() {
   const src = ED.cover instanceof Blob ? ED.url : ED.cover === null ? orig : coverOf(t);
   $('edimg').src = src || letterArt(t);
 }
+const edAudioPaint = () => { const name = ED.audio === undefined ? edits[ED.t.id]?.f : ED.audio?.name; $('edaudionow').textContent = name ? T('edAudioNow', name) : T('edAudioHint'); };
 function openEdit(t) {
-  ED = { t, cover: undefined, url: '' };
+  ED = { t, cover: undefined, audio: undefined, url: '' };
+  $('edsave').disabled = false;
   $('editdlg').returnValue = ''; // o valor de um fechamento anterior ('ok') não pode valer para um cancelamento
   $('edtitle').value = t.title; $('edartist').value = t.artist;
-  edPrev(); $('editdlg').showModal();
+  edPrev(); edAudioPaint(); $('editdlg').showModal();
 }
 $('edpick').onclick = () => $('edfile').click();
 $('edfile').onchange = async () => {
   const f = $('edfile').files[0]; $('edfile').value = '';
   try { const b = await edCoverBlob(f); if (ED.url) URL.revokeObjectURL(ED.url); ED.cover = b; ED.url = URL.createObjectURL(b); edPrev(); } catch { toast(T('edBad')); }
 };
-$('edreset').onclick = () => { const o = real(ED.t); $('edtitle').value = o.title; $('edartist').value = o.artist; ED.cover = null; edPrev(); };
+$('edaudio').onclick = () => $('edaudiofile').click();
+$('edaudiofile').onchange = async () => {
+  const f = $('edaudiofile').files[0], d = ED; $('edaudiofile').value = '';
+  if (!f || !d) return;
+  $('edsave').disabled = true; // o arquivo do celular ou da nuvem só chega quando é lido
+  try {
+    if (!f.type.startsWith('audio/') && !/\.(mp3|m4a|flac|ogg|wav|opus|aac)$/i.test(f.name)) throw new Error('tipo');
+    const blob = new Blob([await f.arrayBuffer()], { type: f.type }), dur = await audioDuration(blob);
+    if (!dur) throw new Error('áudio');
+    d.audio = { blob, name: f.name, dur };
+  } catch { toast(T('edAudioBad')); }
+  if (ED === d) { $('edsave').disabled = false; edAudioPaint(); }
+};
+$('edreset').onclick = () => { const o = real(ED.t); $('edtitle').value = o.title; $('edartist').value = o.artist; ED.cover = null; ED.audio = null; edPrev(); edAudioPaint(); };
 $('editdlg').onclose = async () => {
   const d = ED; ED = null;
   if (!d || $('editdlg').returnValue !== 'ok') { if (d?.url) URL.revokeObjectURL(d.url); return; }
@@ -215,10 +230,19 @@ $('editdlg').onclose = async () => {
     else if (d.cover === null) { await idb.kvDel('ec:' + id).catch(() => {}); URL.revokeObjectURL(edCovers.get(id) || ''); edCovers.delete(id); }
     else if (edits[id]?.c) e.c = 1;
   } catch { toast(T('edBad')); }
+  const old = edits[id]?.f;
+  let swapped = d.audio === null && !!old; // voltou ao original
+  if (old && d.audio !== null) { e.f = old; e.d = edits[id].d; }
+  if (d.audio) try { await idb.kvPut('ea:' + id, d.audio.blob); e.f = d.audio.name; e.d = d.audio.dur; swapped = true; } catch { toast(T('noSpace', 1)); }
   if (Object.keys(e).length) edits[id] = e; else delete edits[id];
   edSave(); edEach(id, edUndo); edEach(id, edApply);
+  if (swapped) { // outra versão tem outro tempo: a letra e o ajuste guardados não valem mais
+    if (!e.f) await idb.kvDel('ea:' + id).catch(() => {});
+    await idb.kvDel('ly:' + id).catch(() => {}); lyMem.delete(id);
+    delete lyOffs[id]; localStorage.setItem('ghm-lyoff', JSON.stringify(lyOffs)); delete lyAuto[id]; saveAuto();
+  }
   savePls(); refreshView();
-  if (queue[idx]?.id === id) { paintNow(); mediaMeta(queue[idx]); document.title = `${queue[idx].title} · GHMusic`; }
+  if (queue[idx]?.id === id) { paintNow(); mediaMeta(queue[idx]); document.title = `${queue[idx].title} · GHMusic`; if (swapped) start(idx); } // já toca a versão escolhida
   toast(T('edDone'));
 };
 const edAll = () => edEach(null, edApply);
@@ -245,7 +269,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.7.3', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '2.7.4', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
