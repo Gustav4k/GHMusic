@@ -1,18 +1,18 @@
 {
- "tag_name": "v2.7.4",
- "body": "## O que mudou\n\n- **Troque o áudio de uma música pela versão que você preferir:** abra o menu da música, toque em **Editar música → Trocar o áudio** e escolha um arquivo do aparelho. O nome, a capa e o lugar nas playlists continuam os mesmos, e ela toca sem internet.\n- A letra é procurada de novo para a duração da versão nova.\n- **Voltar ao original** desfaz a troca quando você quiser.\n\nO arquivo escolhido fica só no aparelho onde você fez a troca: ele não vai junto na sincronização.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **Swap a song's audio for the version you like better:** open the song menu, tap **Edit song → Replace audio** and pick a file from your device. The name, cover and place in your playlists stay the same, and it plays offline.\n- Lyrics are looked up again for the new version's length.\n- **Restore original** undoes the swap whenever you want.\n\nThe file stays on the device where you made the change: it is not synced.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
+ "tag_name": "v3.0.0",
+ "body": "## O GHMusic está de cara nova\r\n\r\n- **Visual todo novo:** o app abre no estilo **Imersivo**. A capa toma a tela e o que está tocando vira o destaque da Home, com a letra ao lado.\r\n- **Telas cheias de música sua:** listas prontas com o que você mais ouve, seus artistas, sua semana em gráfico, gêneros para explorar e músicas liberadas para baixar.\r\n- **Oito estilos novos:** Trilho (menu fino na lateral e o que toca num painel ao lado), Vidro, Galeria, Galeria noturna, Museu, Polaroid, Cor viva e Jornal, com suas capas numa parede. Troque em **Configurações → Aparência**.\r\n- **Tela da música com a capa gigante**, sumindo no fundo.\r\n- **DJ mais completo:** mostra o que está tocando, o que vem a seguir e rádios dos seus artistas.\r\n- **Configurações mais fáceis:** assuntos em lista, todos os idiomas à vista e um menu rápido no seu perfil.\r\n- **No celular**, a barra do player ficou só com o essencial. Os outros controles estão na tela da música, a um toque.\r\n- **Menos memória no PC:** cerca de 60 MB a menos logo ao abrir.\r\n- **Atualizações:** barra de progresso e botão para cancelar o download.\r\n\r\nSuas playlists, favoritas e configurações continuam iguais. Se você nunca mexeu na aparência, o Imersivo entra sozinho; se escolheu tema, cor ou fonte, a sua escolha fica. Prefere a fonte e o fundo antigos? **Configurações → Aparência → Clássico**.\r\n\r\nInstale por cima da versão que você já tem: nada se perde.\r\n\r\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\r\n\r\n## English\r\n\r\n## GHMusic has a new look\r\n\r\n- **All-new design:** the app opens in the **Immersive** style. The cover fills the screen and what's playing becomes the highlight of Home, with the lyrics beside it.\r\n- **Screens full of your music:** ready-made lists of what you play most, your artists, your week in a chart, genres to browse and songs cleared for download.\r\n- **Eight new styles:** Rail (slim side menu with a now-playing panel), Glass, Gallery, Night gallery, Museum, Polaroid, Vivid color and Newspaper, with your covers on a wall. Switch in **Settings → Appearance**.\r\n- **A song screen with a giant cover** that fades into the background.\r\n- **A fuller DJ:** see what's playing, what's next and radios from your artists.\r\n- **Easier settings:** topics in a list, every language in view and a quick menu on your profile.\r\n- **On phones**, the player bar keeps only the essentials. Everything else is on the song screen, one tap away.\r\n- **Less memory on PC:** about 60 MB less right after opening.\r\n- **Updates:** a progress bar and a button to cancel the download.\r\n\r\nYour playlists, favorites and settings stay the same. If you never changed the appearance, Immersive applies by itself; if you picked a theme, color or font, your choice stays. Prefer the old font and background? **Settings → Appearance → Classic**.\r\n\r\nInstall it over the version you have: nothing is lost.\r\n\r\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\r\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.4/GHMusic.apk",
-   "size": 4583896,
-   "digest": "sha256:32d64b462662022047b9414958b30ccc31bc142e065f75aebd488dd3889b2d8d"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.0/GHMusic.apk",
+   "size": 4666781,
+   "digest": "sha256:04bdab3c30ae7aa478583f4e9d898d670464eb8a7f22ecb821efc4f073e72012"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v2.7.4/GHMusic.exe",
-   "size": 113269926,
-   "digest": "sha256:514f73819672c8d68d858735b80172ce83cf764249d25920464b2b4f40b7b5fc"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.0/GHMusic.exe",
+   "size": 113341367,
+   "digest": "sha256:09dbd83b40128267810f99cae41be00d046eb8112f6b0252b90ba8ff8245d8f9"
   }
  ]
 }
