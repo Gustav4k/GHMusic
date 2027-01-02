@@ -1,18 +1,18 @@
 {
- "tag_name": "v3.0.1",
- "body": "## O que mudou\n\n- **Reorganize a fila:** abra a fila e arraste as músicas pela alça à esquerda. No teclado, use as setas. Se o aleatório estiver ligado, ele é desligado para valer a sua ordem.\n- **Letra ao lado:** no quadro \"Tocando agora\", a letra acompanha a música mesmo com a tela dela fechada. Toque numa linha para ir até lá.\n- **Capas brancas:** o texto da tela da música fica legível com qualquer capa.\n- **Menus mais sólidos:** janelas e menus quase opacos em todos os estilos, e todos com animação ao abrir e fechar.\n- **Corrigido no PC:** no estilo Imersivo, os botões do menu do topo não respondiam ao clique.\n- **Corrigido:** a Home do Imersivo podia abrir já rolada, um aviso cobria o quadro do Trilho e o menu de velocidade aparecia cortado.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **Reorder the queue:** open the queue and drag songs by the handle on the left. On a keyboard, use the arrow keys. If shuffle is on, it turns off so your order counts.\n- **Lyrics on the side:** in the \"Now playing\" panel, lyrics follow the song even with its screen closed. Tap a line to jump there.\n- **White covers:** text on the song screen is readable over any cover.\n- **Solid menus:** windows and menus are almost opaque in every style, and all of them animate when opening and closing.\n- **Fixed on PC:** in the Immersive style, the top menu buttons didn't respond to clicks.\n- **Fixed:** Immersive's Home could open already scrolled, a notice covered the Rail panel, and the speed menu was cut off.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
+ "tag_name": "v3.0.2",
+ "body": "## O que mudou\n\n- **A velocidade fica:** acelerada ou desacelerada, a música não volta mais ao normal quando você sai do app, apaga a tela ou passa para a próxima. Vale também no YouTube e no SoundCloud.\n- **Abas sem fantasmas:** trocar de aba não mostra mais a tela antiga por cima da nova, e o player não some no meio.\n- **Atualização mais firme no celular:** se a internet cair, o download tenta de novo sozinho e continua de onde parou. Se o aparelho barrar a instalação, o app pede a confirmação normal do Android.\n- **Novidades com imagem:** a janela de atualização mostra uma imagem do que há de novo em cada versão.\n- **Corrigido:** o menu de velocidade ficava encostado na borda de baixo.\n\nInstale por cima da versão que você já tem: nada se perde.\n\n**Downloads:** `GHMusic.apk` (Android) e `GHMusic.exe` (Windows, portátil).\n\n## English\n\n- **Your speed stays:** sped up or slowed down, music no longer goes back to normal when you leave the app, turn the screen off or move to the next song. YouTube and SoundCloud included.\n- **Cleaner tab switching:** changing tabs no longer shows the old screen on top of the new one, and the player doesn't vanish halfway.\n- **Steadier updates on phones:** if the connection drops, the download retries by itself and resumes where it stopped. If the device blocks the installation, the app asks for Android's usual confirmation.\n- **What's new, in pictures:** the update window shows an image of what's new in each version.\n- **Fixed:** the speed menu touched the bottom edge.\n\nInstall it over the version you have: nothing is lost.\n\n**Downloads:** `GHMusic.apk` (Android) and `GHMusic.exe` (Windows, portable).\n",
  "assets": [
   {
    "name": "GHMusic.apk",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.1/GHMusic.apk",
-   "size": 4669233,
-   "digest": "sha256:300f21ed08b4a2f6263fd24f3cb74976608a8c08ce404db102e8ea1510246901"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.2/GHMusic.apk",
+   "size": 4670525,
+   "digest": "sha256:c17d3444562dc16f112e05d165eddb6daad0c09e9ab6ed90c8b51ad6b10e0b04"
   },
   {
    "name": "GHMusic.exe",
-   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.1/GHMusic.exe",
-   "size": 113344154,
-   "digest": "sha256:f44ce7f4bec6ab35f6291f385636c1624cd813a1e0c4eca93a866dc14d587760"
+   "browser_download_url": "https://github.com/Gustav4k/GHMusic/releases/download/v3.0.2/GHMusic.exe",
+   "size": 113343073,
+   "digest": "sha256:935108f7d435f5489178fff9fc8c6399538f72531f5e73acfaa48b9a25f7f845"
   }
  ]
 }
