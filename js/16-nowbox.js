@@ -12,11 +12,17 @@ function nowPaint() {
     b.onclick = () => { const u = upNext.indexOf(t); if (u >= 0) { upNext.splice(u, 1); queue.splice(idx + 1, 0, t); } const k = queue.indexOf(t, idx + 1); if (k > 0) start(k, true); }; return b; }));
   nowLy();
 }
+// A tela da música só acompanha a letra enquanto está aberta; o quadro tem a própria conta.
+let nbI = -2, nbLines = null;
 function nowLy() {
-  const box = $('nbly'); if (!box) return;
-  const mine = lyFor && lyFor === queue[idx]?.id, i = Math.max(lyIdx, 0), from = Math.max(0, i - 1);
-  box.replaceChildren(...(mine ? lyLines.slice(from, from + 4).map((l, j) => el('p', from + j === lyIdx ? 'on' : null, l.el.firstChild?.textContent || l.el.textContent)) : []));
+  const t = queue[idx], lines = t && lyFor === t.id && !follow ? lyLines : [];
+  const at = ytInAd() ? -1 : (curTime() || 0) + lyOff + LY_LEAD * playRate();
+  let i = -1; while (i + 1 < lines.length && lines[i + 1].t <= at) i++;
+  if (i === nbI && lines === nbLines) return;
+  nbI = i; nbLines = lines; const from = Math.max(0, i - 1);
+  $('nbly').replaceChildren(...lines.slice(from, from + 4).map((l, j) => { const b = el('button', from + j === i ? 'on' : null, l.text); b.onclick = () => { l.el.onclick(); nowLy(); }; return b; })); // tocar na linha leva a música até ela
 }
+setInterval(() => { if (!document.hidden && $('nowbox').getClientRects().length && !$('np').classList.contains('open')) nowLy(); }, 200);
 $('nbplay').onclick = () => queue[idx] ? toggle() : nbT && playFrom([nbT], 0);
 $('nbart').onclick = () => queue[idx] ? tryOpenNp() : nbT && playFrom([nbT], 0);
 $('nbqueue').onclick = () => qpOpen(true);

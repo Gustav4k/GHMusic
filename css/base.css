@@ -265,7 +265,7 @@
   .desk header { -webkit-app-region:drag; padding-right:150px; min-height:56px; }
   /* janela no mínimo: sem isto a engrenagem caía sozinha para a linha de baixo */
   @media (max-width:460px) { html .desk header, html.desk header { padding-left:10px; column-gap:2px; } html .desk header .ib, html.desk header .ib { width:34px; } }
-  .desk header button, .desk header nav, .desk dialog, .desk footer { -webkit-app-region:no-drag; }
+  .desk header button, .desk nav, .desk dialog, .desk footer { -webkit-app-region:no-drag; }
   .desk #np { -webkit-app-region:no-drag; padding-top:0; }
   .desk .npbar { -webkit-app-region:drag; padding-right:150px; min-height:40px; }
   .desk .npbar button { -webkit-app-region:no-drag; }

@@ -1,5 +1,15 @@
 # O que mudou em cada versão
 
+## 3.0.1 (2027-01-02)
+
+- A fila pode ser reorganizada: arraste pela alça à esquerda de cada música, ou use as setas do teclado nela. Se o aleatório estiver ligado, ele é desligado para valer a sua ordem.
+- No quadro "Tocando agora" a letra acompanha a música com a tela dela fechada, e tocar numa linha leva até lá.
+- Texto legível com qualquer capa, até toda branca.
+- Janelas e menus quase opacos em todos os estilos, e todos com animação ao abrir e fechar.
+- Corrigido: no Imersivo, a Home podia abrir já rolada, escondendo o destaque.
+- Corrigido: o aviso do aparelho cobria o quadro do Trilho, e o menu de velocidade aparecia cortado.
+- Corrigido no PC: no estilo Imersivo, os botões do menu do topo (Home, Em alta, Playlists…) não respondiam ao clique.
+
 ## 3.0.0 (2027-01-02)
 
 - Visual todo novo, aberto no estilo Imersivo; o estilo Vidro traz os menus embaixo, ao lado do player.

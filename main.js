@@ -321,7 +321,7 @@ app.whenReady().then(() => {
   refreshIcon(win);
   selfInstall(win);
   registerLinks();
-  watchOtherMedia(win);
+  if (!bg) watchOtherMedia(win); // o teste não para quando a pessoa ouve música
   if (!bg) setupMini(win); // o mini player fica sempre por cima
 });
 

@@ -61,19 +61,38 @@ function qpRow(t, play, on, remove) {
   const mb = r.querySelector('.qpmore'); mb.setAttribute('aria-label', T('moreOpts')); mb.onclick = () => openAddTo(t);
   return r;
 }
+let qpMoves = 0; // muda a cada troca de ordem (o Android guarda a fila de novo)
+// nova ordem da parte mostrada; se a fila mudou enquanto a pessoa arrastava, não mexe
+function qpReorder(arr, from, was, now) {
+  if (was.length !== now.length || was.some((t, k) => arr[from + k] !== t)) return false;
+  arr.splice(from, now.length, ...now); return true;
+}
+console.assert((a => qpReorder(a, 1, ['b', 'c'], ['c', 'b']) && a.join('') === 'acbd' && !qpReorder(a, 1, ['b', 'c'], ['c', 'b']))(['a', 'b', 'c', 'd']), 'qpReorder');
 function qpPaint() {
   nowPaint();
-  const p = $('qp'); if (!p || p.hidden) return;
+  const p = $('qp'); if (!p || p.hidden || p.querySelector('.lifted')) return; // arrastando: redesenha ao soltar
   $('qptq').setAttribute('aria-selected', qpTab === 'q'); $('qptr').setAttribute('aria-selected', qpTab === 'r');
-  const out = [], h = txt => el('h3', null, txt), cur = queue[idx];
+  const out = [], more = [], h = txt => el('h3', null, txt), cur = queue[idx];
+  // parte da fila que dá para reordenar; save recebe a ordem de antes e a nova
+  const sortable = (tracks, rows, save) => {
+    const w = el('div', 'qplist');
+    rows.forEach((r, k) => { r._t = tracks[k]; const g = el('button', 'qpgrip'); g.innerHTML = ic('grip'); g.setAttribute('aria-label', T('plMove', r._t.title)); g.title = T('plMove', r._t.title); r.prepend(g);
+      rowDrag(g, r, w, () => { const now = [...w.children].map(x => x._t); if (save(tracks, now)) { tracks = now; qpMoves++; nowPaint(); } else qpPaint(); }, $('qpbody')); });
+    w.append(...rows.slice(0, 24)); if (rows.length > 24) more.push([w, rows.slice(24)]);
+    return w;
+  };
   if (qpTab === 'q') {
     if (cur) {
       out.push(h(T('qpNow')), qpRow(cur, () => { toggle(); setTimeout(qpPaint, 80); }, true));
       // cada música da fila tem o X para tirar; "Limpar" esvazia a parte toda (a que está tocando continua)
       const head = (txt, clear) => { const d = el('div', 'qpsec'); d.append(h(txt)); const b = el('button', 'qpclear', T('qpClear')); b.onclick = () => { clear(); toast(T('qpCleared')); qpPaint(); }; d.append(b); return d; };
-      if (upNext.length) out.push(head(T('qpNext'), () => { upNext = []; }), ...upNext.map((t, j) => qpRow(t, () => { const u = upNext.indexOf(t); if (u < 0) return qpPaint(); upNext.splice(u, 1); queue.splice(idx + 1, 0, t); start(idx + 1, true); }, false, () => upNext.splice(upNext.indexOf(t), 1))));
+      if (upNext.length) out.push(head(T('qpNext'), () => { upNext = []; }), sortable([...upNext], upNext.map((t, j) => qpRow(t, () => { const u = upNext.indexOf(t); if (u < 0) return qpPaint(); upNext.splice(u, 1); queue.splice(idx + 1, 0, t); start(idx + 1, true); }, false, () => upNext.splice(upNext.indexOf(t), 1))), (was, now) => was.length === upNext.length && qpReorder(upNext, 0, was, now)));
       const rest = queue.slice(idx + 1, idx + 201), at = idx;
-      if (rest.length) out.push(head(qFrom ? T('qpFrom', qFrom) : T('qpLater'), () => { queue = [queue[idx]]; idx = 0; qStop = true; }), ...rest.map((t, j) => qpRow(t, () => { const k = queue.indexOf(t, idx + 1); if (k < 0) return qpPaint(); start(k, true); }, false, () => { const k = queue.indexOf(t, idx + 1); if (k > idx) queue.splice(k, 1); if (idx >= queue.length - 1) qStop = true; })));
+      if (rest.length) out.push(head(qFrom ? T('qpFrom', qFrom) : T('qpLater'), () => { queue = [queue[idx]]; idx = 0; qStop = true; }), sortable(rest, rest.map((t, j) => qpRow(t, () => { const k = queue.indexOf(t, idx + 1); if (k < 0) return qpPaint(); start(k, true); }, false, () => { const k = queue.indexOf(t, idx + 1); if (k > idx) queue.splice(k, 1); if (idx >= queue.length - 1) qStop = true; })), (was, now) => {
+        if (idx !== at || !qpReorder(queue, at + 1, was, now)) return false;
+        if (shuffle) { setShuffle(false); toast(T('qpShufOff')); } // no aleatório a ordem escolhida não valeria
+        return true;
+      }));
     }
     if (out.length < 3) out.push(el('p', 'qpempty', T('queueEmpty')));
   } else {
@@ -83,7 +102,7 @@ function qpPaint() {
   // primeiro só o que cabe na tela; o resto entra quando a animação de abrir já terminou (quadros leves = 60 fps)
   const seq = ++qpSeq, first = out.slice(0, 24), later = out.slice(24);
   $('qpbody').replaceChildren(...first);
-  if (later.length) setTimeout(() => { if (seq === qpSeq) $('qpbody').append(...later); }, 360);
+  if (later.length || more.length) setTimeout(() => { if (seq === qpSeq) { $('qpbody').append(...later); more.forEach(([w, r]) => w.append(...r)); } }, 360);
 }
 let qpSeq = 0;
 let qpTimer = 0;
@@ -502,6 +521,41 @@ function slideRows(list, change, still) {
     if (dy) r._slide = r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
 }
+// Alça que muda a linha de lugar, com o dedo, o mouse ou as setas. box: a caixa que rola (sem ela, a página).
+function rowDrag(g, row, list, save, box) {
+  g.onkeydown = e => {
+    const other = e.key === 'ArrowUp' ? row.previousSibling : e.key === 'ArrowDown' ? row.nextSibling : null;
+    if (!other) return;
+    e.preventDefault(); slideRows(list, () => list.insertBefore(other, e.key === 'ArrowUp' ? row.nextSibling : row)); save(); g.scrollIntoView({ block: 'nearest' });
+  };
+  g.onpointerdown = e => {
+    if (e.button) return;
+    e.preventDefault(); row._slide?.cancel();
+    let y = e.clientY;
+    const hold = y - row.getBoundingClientRect().top; // onde o dedo segurou a linha
+    row.classList.add('lifted');
+    // a linha acompanha o dedo, sem sair da lista (offsetTop é o lugar dela sem o transform)
+    const follow = () => { const to = Math.max(0, Math.min(list.offsetHeight - row.offsetHeight, y - hold - list.getBoundingClientRect().top)); row.style.transform = `translateY(${to - row.offsetTop}px)`; };
+    const place = () => { // os vizinhos deslizam para o outro lado; a linha arrastada não sai do lugar no documento
+      const rows = [...list.children], at = rows.indexOf(row), inList = y - list.getBoundingClientRect().top;
+      let to = rows.findIndex(r => inList < r.offsetTop + r.offsetHeight); if (to < 0) to = rows.length - 1;
+      if (to !== at) slideRows(list, () => {
+        for (let k = at; k < to; k++) list.insertBefore(row.nextSibling, row);
+        for (let k = at; k > to; k--) list.insertBefore(row.previousSibling, row.nextSibling);
+      }, row);
+      follow();
+    };
+    const move = ev => { if (ev.pointerId === e.pointerId) { y = ev.clientY; place(); } }; // um segundo dedo não puxa a linha
+    const edge = setInterval(() => { const q = box?.getBoundingClientRect(), v = y > (q ? q.bottom - 50 : innerHeight - 170) ? 10 : y < (q ? q.top + 50 : 90) ? -10 : 0; if (v) { (box || window).scrollBy({ top: v, behavior: 'instant' }); place(); } }, 16);
+    const end = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      clearInterval(edge); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      slideRows(list, () => { row.style.transform = ''; row.classList.remove('lifted'); }); // encaixa no lugar
+      if (row.isConnected) save();
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  };
+}
 function renderSort(p) {
   const list = $('list'); list.className = 'rows sorting';
   const save = () => { p.tracks = [...list.children].map(r => r._t); p.ordered = true; savePls(); [...list.children].forEach((r, i) => r.querySelector('.n').textContent = i + 1); };
@@ -512,38 +566,7 @@ function renderSort(p) {
     row.querySelector('.t').textContent = t.title; row.querySelector('.a').textContent = t.artist;
     fillArt(row.querySelector('.art'), t);
     const g = row.querySelector('.grip'); g.setAttribute('aria-label', T('plMove', t.title)); g.title = T('plMove', t.title);
-    g.onkeydown = e => {
-      const other = e.key === 'ArrowUp' ? row.previousSibling : e.key === 'ArrowDown' ? row.nextSibling : null;
-      if (!other) return;
-      e.preventDefault(); slideRows(list, () => list.insertBefore(other, e.key === 'ArrowUp' ? row.nextSibling : row)); save(); g.scrollIntoView({ block: 'nearest' });
-    };
-    g.onpointerdown = e => {
-      if (e.button) return;
-      e.preventDefault(); row._slide?.cancel();
-      let y = e.clientY;
-      const hold = y - row.getBoundingClientRect().top; // onde o dedo segurou a linha
-      row.classList.add('lifted');
-      // a linha acompanha o dedo, sem sair da lista (offsetTop é o lugar dela sem o transform)
-      const follow = () => { const to = Math.max(0, Math.min(list.offsetHeight - row.offsetHeight, y - hold - list.getBoundingClientRect().top)); row.style.transform = `translateY(${to - row.offsetTop}px)`; };
-      const place = () => { // os vizinhos deslizam para o outro lado; a linha arrastada não sai do lugar no documento
-        const rows = [...list.children], at = rows.indexOf(row), inList = y - list.getBoundingClientRect().top;
-        let to = rows.findIndex(r => inList < r.offsetTop + r.offsetHeight); if (to < 0) to = rows.length - 1;
-        if (to !== at) slideRows(list, () => {
-          for (let k = at; k < to; k++) list.insertBefore(row.nextSibling, row);
-          for (let k = at; k > to; k--) list.insertBefore(row.previousSibling, row.nextSibling);
-        }, row);
-        follow();
-      };
-      const move = ev => { if (ev.pointerId === e.pointerId) { y = ev.clientY; place(); } }; // um segundo dedo não puxa a linha
-      const edge = setInterval(() => { const v = y > innerHeight - 170 ? 10 : y < 90 ? -10 : 0; if (v) { scrollBy({ top: v, behavior: 'instant' }); place(); } }, 16);
-      const end = ev => {
-        if (ev.pointerId !== e.pointerId) return;
-        clearInterval(edge); removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
-        slideRows(list, () => { row.style.transform = ''; row.classList.remove('lifted'); }); // encaixa no lugar
-        if (row.isConnected) save();
-      };
-      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
-    };
+    rowDrag(g, row, list, save);
     return row;
   }));
 }

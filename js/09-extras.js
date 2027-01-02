@@ -241,7 +241,7 @@ $('colset').onclick = () => { $('colordlg').close(); COL.done?.(COL.hex); };
 // PC: menu do botão direito (recortar, copiar, colar) no estilo do app
 if (window.ghm?.edit) { // shortcut: sem navegação por setas no menu; Ctrl+X/C/V/A seguem valendo
   const menu = el('div'); menu.id = 'ctxmenu'; menu.setAttribute('role', 'menu'); menu.popover = 'manual';
-  const close = () => { if (menu.isConnected) menu.remove(); };
+  const isOpen = () => menu.matches(':popover-open'), close = () => { if (isOpen()) menu.hidePopover(); }; // continua na página, para a saída animar
   menu.onpointerdown = e => e.preventDefault(); // o campo continua com o foco e a seleção
   document.addEventListener('contextmenu', e => {
     close();
@@ -258,12 +258,11 @@ if (window.ghm?.edit) { // shortcut: sem navegação por setas no menu; Ctrl+X/C
     }));
     (e.target.closest('dialog') || document.body).append(menu); // dentro do diálogo aberto, senão fica sem clique
     menu.showPopover();
-    const r = menu.getBoundingClientRect();
-    menu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - r.width - 8)) + 'px';
-    menu.style.top = Math.max(8, Math.min(e.clientY, innerHeight - r.height - 8)) + 'px';
+    menu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(e.clientY, innerHeight - menu.offsetHeight - 8)) + 'px';
   });
   document.addEventListener('pointerdown', e => { if (!menu.contains(e.target)) close(); }, true);
-  document.addEventListener('keydown', e => { if (menu.isConnected && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (!['Control', 'Shift', 'Alt'].includes(e.key)) close(); }, true);
+  document.addEventListener('keydown', e => { if (isOpen() && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (!['Control', 'Shift', 'Alt'].includes(e.key)) close(); }, true);
   addEventListener('blur', close); addEventListener('resize', close);
   document.addEventListener('scroll', close, true);
 }

@@ -183,7 +183,7 @@ function setLyActive(i) {
   $('ly').style.setProperty('--lsp', playRate());
   const cur = lyLines[i];
   if (cur) cur.el.classList.add('on', 'fill');
-  lyPlace(); nowLy();
+  lyPlace();
 }
 // Centraliza a linha atual com transform (animado pela GPU, 60 fps+).
 function lyPlace() {

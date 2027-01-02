@@ -4,8 +4,8 @@ const { spawn } = require('child_process'), fs = require('fs'), os = require('os
 require('../build-app.js');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ghm-test-')), port = 9200 + Math.floor(Math.random() * 700);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const app = spawn(require('electron'), ['.', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio',
-  '--autoplay-policy=no-user-gesture-required', '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+const app = spawn(require('electron'), ['.', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio', '--disable-features=CalculateNativeWinOcclusion,HardwareMediaKeyHandling,MediaSessionService', // sem sessão de mídia: o teste não pausa a música de quem usa o PC
+  '--autoplay-policy=no-user-gesture-required', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
   { cwd: path.join(__dirname, '..'), stdio: 'ignore', env: { ...process.env, GHM_BG: '1' } });
 const gone = new Promise(r => app.on('exit', r));
 
@@ -58,7 +58,7 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   await until('typeof mergeDoc === "function"', 'abrir o app');
   const ok = name => console.log('  ok', name);
   await until(`$('intro').open`, 'apresentação na primeira abertura');
-  await ev(`$('introskip').click()`); await reload(); await sleep(1500);
+  await ev(`$('introskip').click(); set.aiLive = set.lySync = false; saveSet()`); await reload(); await sleep(1500); // sem baixar o ouvido de letras (~80 MB) a cada rodada
   assert.strictEqual(await ev(`$('intro').open`), false); ok('apresentação aparece só na primeira vez');
 
   assert(await ev(`document.querySelector('nav [data-view=home]').textContent.trim().length > 0`)); ok('abre com o menu');
@@ -153,6 +153,17 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
     await ev(`Object.assign(set, LOOK_DEF, PRESETS.${p}); saveSet()`); await sleep(120);
     assert.deepStrictEqual(await ev(`['nav [data-view=playlists]', 'footer [data-ctl=play]', '#srchbtn', '#mebtn', '#djorb'].filter(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })`), [], 'coberto no estilo ' + p);
   }
+  // área de arrastar a janela: nela o Windows engole o clique, e o clique de teste (feito por dentro do app) não percebe. Vale a última área que cobre o ponto
+  const DRAG = `(() => { const R = [...document.querySelectorAll('*')].map(e => [e, getComputedStyle(e).getPropertyValue('-webkit-app-region')]).filter(([e, v]) => /drag/.test(v) && e.getClientRects().length).map(([e, v]) => [e.getBoundingClientRect(), v]);
+    return [R.length, [...document.querySelectorAll('button, a, input')].filter(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return r.width && e.contains(document.elementFromPoint(x, y)) && R.filter(([q]) => x >= q.left && x < q.right && y >= q.top && y < q.bottom).at(-1)?.[1] === 'drag'; }).map(e => e.id || e.textContent.trim().slice(0, 20))]; })()`, stuck = [];
+  for (const [w, h] of [[1440, 900], [1280, 800], [900, 700]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    for (const p of await ev('Object.keys(PRESETS)')) for (const go of [`show('home')`, `$('mebtn').click()`, `tryOpenNp()`]) {
+      await ev(`meOpen(false); if ($('np').classList.contains('open')) closeNp(); Object.assign(set, LOOK_DEF, PRESETS.${p}, { anim: 'off' }); saveSet(); ${go}`); await sleep(go === 'tryOpenNp()' ? 200 : 60);
+      const [n, bad] = await ev(DRAG); assert(n > 2, 'sem área de arrastar'); if (bad.length) stuck.push(`${w} ${p} ${go}: ${bad}`);
+    }
+  }
+  await ev(`meOpen(false); closeNp()`); assert.deepStrictEqual(stuck, []); ok('nenhum botão preso na área de arrastar a janela');
   await ev(`Object.assign(set, LOOK_DEF); saveSet()`); await send('Emulation.clearDeviceMetricsOverride'); ok('todos os estilos deixam o menu e o player à mão');
   // nada por cima de nada: telas x tamanhos de janela x estilos x tamanho do texto x idioma
   const OVER = require('./overlap.js'), over = [];
@@ -173,6 +184,65 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   assert.deepStrictEqual(over, []); ok('nada fica por cima de nada (210 telas)');
   await ev(`closeNp(); Object.assign(set, LOOK_DEF, { size: 'm', lang: 'pt', anim: 'full' }); saveSet(); show('home')`); await send('Emulation.clearDeviceMetricsOverride');
   await ev(`favs = [tr, { ...tr, id: 'dz_10', title: 'B' }, { ...tr, id: 'dz_11', title: 'C' }]; openMade('favs')`); assert.strictEqual(await ev(`document.querySelectorAll('#list .row').length`), 3); ok('listas prontas abrem');
+  // fila: arrastar pela alça e pelas setas muda a ordem de verdade
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await ev(`Object.assign(set, LOOK_DEF, PRESETS.prRail); saveSet(); queue = ['a','b','c','d','e'].map(x => ({ id: 'q' + x, title: x, artist: 'z', duration: 60, src: '' })); upNext = []; idx = 0; setShuffle(true); qpOpen(true)`); await sleep(600);
+  const order = () => ev(`queue.map(t => t.title).join('')`), drag = async (a, b, fy) => {
+    const [x0, y0] = await mid(`.qplist .qprow:nth-child(${a}) .qpgrip`, .5, .5), [x1, y1] = await mid(`.qplist .qprow:nth-child(${b}) .qpgrip`, .5, fy);
+    await mouse('mouseMoved', x0, y0); await mouse('mousePressed', x0, y0); for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); await sleep(30); } await mouse('mouseReleased', x1, y1); await sleep(300);
+  };
+  await drag(1, 3, .7); assert.strictEqual(await order(), 'acdbe'); await drag(4, 1, .3); assert.strictEqual(await order(), 'aecdb');
+  assert.deepStrictEqual(await ev(`[shuffle, [...document.querySelectorAll('.qplist b')].map(b => b.textContent).join('')]`), [false, 'ecdb']);
+  await ev(`document.querySelector('.qplist .qprow .qpgrip').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))`); assert.strictEqual(await order(), 'acedb');
+  await ev(`queue = Array.from({ length: 61 }, (_, i) => ({ id: 'n' + i, title: 't' + i, artist: '', src: '' })); idx = 0; upNext = [queue[9], queue[8]]; qpPaint()`); await sleep(500);
+  assert.deepStrictEqual(await ev(`[...document.querySelectorAll('.qplist')].map(l => l.children.length)`), [2, 60]); await drag(1, 2, .7);
+  assert.deepStrictEqual(await ev(`[upNext.map(t => t.title).join(), queue.length]`), ['t8,t9', 61]); await ev('upNext = []; qpOpen(false)'); ok('reorganiza a fila arrastando e pelo teclado');
+  // letra do quadro "Tocando agora": anda com a tela da música fechada e leva a música até a linha tocada
+  await ev('playFrom(localPlaylist().tracks, 0)'); await until(playing, 'tocar para a letra').catch(async e => { throw new Error(e.message + ' ' + await ev(`JSON.stringify([queue[idx]?.title, mode, audio.src.slice(0, 20), audio.paused, audio.currentTime, wantPlay, !!follow, localPlaylist().tracks.length, offline.size, $('nartist').textContent])`)); }); await ev('closeNp()'); await sleep(500);
+  await ev(`lyFor = queue[idx].id; lyOff = 0; audio.currentTime = 0; lyLines = ['um','dois','três','quatro'].map((text, i) => { const p = el('p', null, text), l = { t: i * 1.5, text, el: p }; p.onclick = () => seekTo(l.t); return l; })`);
+  for (const w of ['um', 'dois', 'três']) await until(`!$('np').classList.contains('open') && document.querySelector('#nbly .on')?.textContent === '${w}'`, 'letra do quadro em "' + w + '"', 6000);
+  { const [x, y] = await mid('#nbly button', .1, .5), t = await ev(`document.querySelector('#nbly button').textContent`); await mouse('mousePressed', x, y); await mouse('mouseReleased', x, y); await until(`audio.currentTime < 2.5 && document.querySelector('#nbly .on')?.textContent === '${t}'`, 'tocar na linha da letra'); }
+  for (const h of [700, 820, 900, 1080]) { // nada cortado nem coberto pelo aviso do aparelho
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(150);
+    assert.deepStrictEqual(await ev(`(() => { $('onchip').hidden = false; $('onchip').textContent = 'Tocando em GHComputer'; nowPaint(); const q = e => e.getBoundingClientRect(), n = q($('nowbox')); return [q($('onchip')).top >= n.bottom, [...$('nowbox').children].every(e => q(e).bottom <= n.bottom + 1), q($('nbly')).height > 40]; })()`), [true, true, true], 'quadro com ' + h + ' de altura');
+  }
+  await ev(`toggle()`); await send('Emulation.clearDeviceMetricsOverride'); ok('letra do quadro acompanha a música e é clicável');
+  // capa toda branca: todo texto sobre ela continua legível (mede o que está atrás de cada um)
+  const seen = [];
+  await ev(`window.__w = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="#fff" d="M0 0h9v9H0z"/></svg>'); queue = [0, 1, 2, 3, 4, 5].map(i => ({ id: 'w' + i, title: 'Música ' + i, artist: 'Alguém', duration: 60, src: '', cover: __w })); idx = 0; recent = [...queue]; favs = [...queue]; hist = queue.map(t => ({ id: t.id, at: Date.now() })); 1`);
+  for (const [w, h] of [[1440, 900], [390, 844]]) for (const p of ['prGlass', 'prRail', 'prImmersive', 'prNight', 'prClassic']) for (const scr of ['home', 'letra', 'sem letra']) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    await ev(`if ($('np').classList.contains('open')) closeNp(); Object.assign(set, LOOK_DEF, PRESETS.${p}, { anim: 'off', lyrics: ${scr !== 'sem letra'} }); saveSet(); applyLyOn(); show('home'); paintNow(); coverLook()`); await sleep(300); if (scr !== 'home') { await ev('tryOpenNp()'); await sleep(600); }
+    if (scr === 'letra') await ev(`$('ly').classList.remove('plain'); $('lyin').style.transform = 'none'; $('lyin').replaceChildren(...[0, 1, 2, 3, 4, 5].map(i => el('div', 'lyl on', 'linha da letra ' + i))); 1`);
+    await ev(`(() => { const q = ${scr === 'home'} ? '#nbtitle, #nbartist, main h1, .hbig, .posters .t, .posters .a, .hsec h3' : '#nptitle, #npartist, #npcur, #npdur, .npctl .ib .ic, .npctl .playbtn .ic, .npbar .ib .ic, .lyl.on';
+      window.__t = [...document.querySelectorAll(q)].filter(e => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.width && r.top >= 0 && r.bottom <= innerHeight - ${scr === 'home'} * 190 && r.right <= innerWidth; }).map(e => { let op = 1; for (let p = e; p; p = p.parentElement) op *= +getComputedStyle(p).opacity; const c = getComputedStyle(e).color.match(/[\\d.]+/g).map(Number); return { e, r: e.getBoundingClientRect(), c, a: (c[3] ?? 1) * op, n: e.id || e.className.baseVal || e.className || e.tagName }; }).filter(t => t.a > .1); // as legendas da parede só aparecem com o mouse em cima
+     
+      __t.forEach(t => t.e.style.visibility = 'hidden'); document.querySelectorAll('#toast, .harr').forEach(e => e.style.visibility = 'hidden'); document.querySelectorAll('.posters .mini').forEach(e => e.style.transition = 'none'); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 60)))); })()`); // só fotografa depois de redesenhar sem o texto
+    const png = (await send('Page.captureScreenshot')).data;
+    const bad = await ev(`(async () => { const im = new Image(); im.src = 'data:image/png;base64,${png}'; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const lum = p => { const [r, g, b] = p.map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+      const out = __t.map(t => { const d = x.getImageData(t.r.left, t.r.top, Math.max(1, t.r.width), Math.max(1, t.r.height)).data; let min = 99; for (let i = 0; i < d.length; i += 4 * 37) { const b = [d[i], d[i + 1], d[i + 2]], f = b.map((v, k) => t.c[k] * t.a + v * (1 - t.a)), A = lum(f), B = lum(b); min = Math.min(min, (Math.max(A, B) + .05) / (Math.min(A, B) + .05)); } return [t.n, min]; }).filter(([, m]) => m < 3).map(([n, m]) => n + ' ' + m.toFixed(1)); __t.forEach(t => t.e.style.visibility = ''); return [__t.length, [...new Set(out)]]; })()`);
+    assert(bad[0] > (scr === 'home' ? 0 : 2), 'nada medido em ' + [w, p, scr]); if (scr === 'home') assert.strictEqual(await ev('scrollY'), 0, 'a Home abriu rolada em ' + [w, p]); if (bad[1].length) seen.push([w, p, scr].join(' ') + ': ' + bad[1].join(', '));
+    if (process.env.FOTOS) { await ev('1'); fs.writeFileSync(path.join(process.env.FOTOS, [w, p, scr].join('-').replace(' ', '') + '.png'), Buffer.from((await send('Page.captureScreenshot')).data, 'base64')); }
+  }
+  await ev(`closeNp(); set.lyrics = true; applyLyOn()`); await send('Emulation.clearDeviceMetricsOverride'); assert.deepStrictEqual(seen, []); ok('texto legível sobre capa branca (30 telas)');
+  // todo menu, painel e janela anima ao abrir e ao fechar, é quase opaco e não fica cortado
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await ev(`Object.assign(set, LOOK_DEF, PRESETS.prRail, { anim: 'full' }); saveSet(); show('home'); window.__n = e => { getComputedStyle(e).opacity; return document.getAnimations().filter(a => a.effect.target === e).length; }; 1`); await sleep(700);
+  const still = [], pop = async (sel, open, close) => {
+    const a = await ev(`(() => { const e = () => document.querySelector('${sel}'); ${open}; return e() ? __n(e()) : -1; })()`); await sleep(450);
+    const [alpha, cut] = await ev(`(() => { const e = document.querySelector('${sel}'), c = getComputedStyle(e).backgroundColor, m = c.match(/(?:\\/\\s*|rgba\\([^)]*,\\s*)([\\d.]+)\\)/); return [m ? +m[1] : 1, e.matches('.trmenu') && e.scrollHeight > e.clientHeight + 1]; })()`);
+    const b = await ev(`(() => { const e = document.querySelector('${sel}'); ${close}; return __n(e); })()`); await sleep(350);
+    if (a < 1 || b < 1 || alpha < .95 || cut) still.push(`${sel}: abrir ${a}, fechar ${b}, opacidade ${alpha}${cut ? ', cortado' : ''}`);
+  };
+  await pop('#memenu', `meOpen(true)`, `meOpen(false)`); await pop('#notep', `$('bellbtn').click()`, `closeNotes()`); await pop('#djp', `$('djorb').click()`, `$('djp').hidden = true`); await pop('#qp', `qpOpen(true)`, `qpOpen(false)`);
+  await pop('#ctxmenu', `show('search'); $('q').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 300, clientY: 200 }))`, `e.hidePopover()`);
+  for (const [id, open] of Object.entries({ settings: `$('setbtn').click()`, addto: `openAddTo(queue[0])`, devs: `$('devbtn').click()`, editdlg: `openEdit(queue[0])`, alarmdlg: `openAlarm()`, ftdlg: `openFt()`, fcdlg: `openFocus()`, sndlg: `openNight()`, quizdlg: `openQuiz()`, badges: `openBadges()`, sync: `openSync()`, ytwiz: `openWiz()`, recdlg: `openRec()` })) await pop('#' + id, open, `e.close()`);
+  await ev('tryOpenNp()'); await sleep(700); await ev(`$('trmenu').replaceChildren(el('small', null, 'Letra'), el('button', null, 'Traduzir')); $('trbtn').hidden = false; 1`);
+  await pop('#slmenu', `slMenu(true)`, `slMenu(false)`); await pop('#spmenu', `spMenu(true)`, `spMenu(false)`); await pop('#trmenu', `$('trmenu').hidden = false`, `$('trmenu').hidden = true`); await ev('closeNp()'); await sleep(500);
+  await ev(`$('setbtn').click(); setCatShow('help', true)`); await sleep(400);
+  const det = await ev(`(async () => { const d = document.querySelector('#setbody details'), h0 = d.offsetHeight; d.open = true; await new Promise(r => setTimeout(r, 90)); const h1 = d.offsetHeight; await new Promise(r => setTimeout(r, 400)); const h2 = d.offsetHeight; $('settings').close(); return h0 < h1 && h1 < h2; })()`);
+  await send('Emulation.clearDeviceMetricsOverride'); assert.deepStrictEqual(still, []); assert(det, 'as perguntas de Como usar abrem de uma vez'); ok('todo menu anima ao abrir e fechar');
   // quem vem da 2.7: aparência de fábrica abre no Imersivo; quem escolheu tema, cor ou fonte fica com a escolha
   for (const [o, want] of [[{}, ['immersive', '#ffffff', 'dark', 'inter']], [{ theme: 'light' }, ['glass', '#ff5a1f', 'light', 'inter']], [{ accent: '#3d8bff' }, ['glass', '#3d8bff', 'dark', 'inter']], [{ font: 'syne' }, ['glass', '#ff5a1f', 'dark', 'syne']]]) {
     await ev(`localStorage.setItem('ghm-set', JSON.stringify(${JSON.stringify({ theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', bg: 'plain', animV: 2, lang: 'pt', langAuto: false, ...o })}))`);

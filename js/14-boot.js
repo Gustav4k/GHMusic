@@ -166,7 +166,7 @@ if (window.Capacitor) {
   setInterval(() => {
     const t = queue[idx];
     if (!t || switching) return;
-    const q = [t, ...upNext, ...queue.slice(idx + 1)].slice(0, 300), key = playSeq + '|' + q.length;
+    const q = [t, ...upNext, ...queue.slice(idx + 1)].slice(0, 300), key = playSeq + '|' + q.length + '|' + qpMoves;
     if (key !== rqKey) { rqKey = key; localStorage.setItem('ghm-rq', JSON.stringify(q, (k, v) => k === 'cover' && typeof v === 'string' && v.startsWith('blob:') ? '' : v)); }
     localStorage.setItem('ghm-rp', JSON.stringify({ p: curTime() || 0, at: Date.now(), want: !!wantPlay, from: qFrom }));
   }, 2000);
@@ -269,7 +269,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '3.0.0', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '3.0.1', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
