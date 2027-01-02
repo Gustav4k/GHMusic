@@ -350,10 +350,17 @@ const SPEEDS = [.5, .65, .75, .85, .9, 1, 1.15, 1.25, 1.5, 2];
 const speedName = v => v === 1 ? 'spNormal' : v < .8 ? 'spSlower' : v < 1 ? 'spSlow' : v <= 1.2 ? 'spFast' : 'spFaster';
 audio.preservesPitch = false;
 audio.defaultPlaybackRate = audio.playbackRate = speed;
+// a velocidade escolhida vale até a pessoa mudar: se o sistema ou o player voltar a 1× (sair do app, apagar a tela, outra música), corrige
+const speedKeep = () => {
+  if (audio.playbackRate !== speed) audio.defaultPlaybackRate = audio.playbackRate = speed;
+  if (mode === 'yt') ytRate(); else if (mode === 'sc' && scw.hooked) scw.rate(speed);
+};
+for (const n of ['ratechange', 'loadedmetadata', 'playing']) audio.addEventListener(n, () => { if (audio.playbackRate !== speed) speedKeep(); });
+document.addEventListener('visibilitychange', speedKeep); setInterval(() => { if (speed !== 1 && idx >= 0 && !isPaused()) speedKeep(); }, 2000);
 function speedSet(v) {
   speed = v; localStorage.setItem('ghm-speed', v);
   audio.defaultPlaybackRate = audio.playbackRate = v;
-  if (mode === 'yt') yt?.setPlaybackRate?.(v);
+  if (mode === 'yt') ytRate();
   if (mode === 'sc') scw.rate(v);
   if (v !== 1) { syncStop(); liveStop(); } // a sincronia da letra e a letra ao vivo contam o tempo em 1×
   else { // voltou a 1×: a sincronia volta sozinha (setInterval); a letra ao vivo recomeça de onde parou

@@ -104,6 +104,9 @@ const scw = {
   getDuration() { return this.dur; },
   getPlayerState() { return this.st; }, // mesmos números do YouTube: 0 fim, 1 tocando, 2 pausado, 3 carregando
 };
+// velocidade dentro do player do YouTube (o gancho do app mantém; o pedido normal da API fica como reserva)
+const ytRate = () => { if (!yt?.setPlaybackRate) return; if (!ytInAd() && yt.getPlaybackRate?.() !== speed) yt.setPlaybackRate(speed); yt.getIframe?.()?.contentWindow?.postMessage(JSON.stringify({ ghmRate: speed }), 'https://www.youtube.com'); };
+addEventListener('message', e => { if (e.origin === 'https://www.youtube.com' && e.source === yt?.getIframe?.()?.contentWindow && typeof e.data === 'string' && e.data.includes('ghmHook')) ytRate(); });
 addEventListener('message', e => {
   if (!scw.f || e.source !== scw.f.contentWindow || e.origin !== SC_ORIGIN) return;
   let m; try { m = JSON.parse(e.data); } catch { return; }
@@ -131,7 +134,7 @@ function cantPlay(msg) {
 function ytState(e) {
   if (mode !== 'yt' || switching) { if (e.data === 1) yt.pauseVideo(); return; } // vídeo antigo voltou a tocar: para
   if (e.data === 1 && !wantPlay && document.hidden) { yt.pauseVideo(); return; } // o sistema retomou sozinho depois de outro app tocar: continua pausado
-  if (e.data === 1) { cameBack(); wantPlay = true; playingUI(true); if (!ytInAd() && yt.getPlaybackRate?.() !== speed) yt.setPlaybackRate?.(speed); }
+  if (e.data === 1) { cameBack(); wantPlay = true; playingUI(true); ytRate(); }
   if (e.data === 2) { playingUI(false); if (!ytInAd()) externalPause(); }
   if (e.data === 0) ended();
 }
@@ -492,7 +495,7 @@ for (const [a, f] of Object.entries(MEDIA_ACTIONS)) {
   else try { navigator.mediaSession?.setActionHandler(a, f); } catch {}
 }
 // trocar de aba pelo menu: com a transição nativa (a tela antiga sai e a nova entra); sem suporte ou sem animação, troca direto
-const goTab = v => { if (view !== v && set.anim === 'full' && document.startViewTransition && !document.hidden) document.startViewTransition(() => show(v)); else show(v); };
+const goTab = v => show(v); // sem foto da tela antiga por cima da nova: cada tela já tem a própria entrada
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => goTab(b.dataset.view));
 $('srchbtn').onclick = () => goTab('search');
 

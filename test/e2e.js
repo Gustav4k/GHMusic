@@ -207,6 +207,15 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
     assert.deepStrictEqual(await ev(`(() => { $('onchip').hidden = false; $('onchip').textContent = 'Tocando em GHComputer'; nowPaint(); const q = e => e.getBoundingClientRect(), n = q($('nowbox')); return [q($('onchip')).top >= n.bottom, [...$('nowbox').children].every(e => q(e).bottom <= n.bottom + 1), q($('nbly')).height > 40]; })()`), [true, true, true], 'quadro com ' + h + ' de altura');
   }
   await ev(`toggle()`); await send('Emulation.clearDeviceMetricsOverride'); ok('letra do quadro acompanha a música e é clicável');
+  // velocidade: se o player voltar a 1× por conta própria, o app corrige; e ela vale na música seguinte
+  await ev(`speedSet(1.25); playFrom(localPlaylist().tracks, 0)`); await until(playing, 'tocar acelerada');
+  await ev(`audio.defaultPlaybackRate = audio.playbackRate = 1`); await until(`audio.playbackRate === 1.25`, 'manter a velocidade', 4000);
+  await ev('next()'); await until(`queue[idx].title === 'Teste Dois' && ${playing} && audio.playbackRate === 1.25`, 'velocidade na próxima música');
+  await ev(`speedSet(1); toggle(); closeNp()`); await sleep(500); assert.strictEqual(await ev('audio.playbackRate'), 1); ok('a velocidade escolhida se mantém');
+  // trocar de aba: nada da tela antiga fica por cima, e o player e o menu não saem do lugar
+  await ev(`set.anim = 'full'; saveSet(); window.__vt = 0; const o = document.startViewTransition; if (o) document.startViewTransition = function (...a) { __vt++; return o.apply(document, a); }; 1`);
+  for (const v of ['trend', 'playlists', 'offline', 'local', 'favs', 'home']) assert.deepStrictEqual(await ev(`(() => { const q = s => JSON.stringify(document.querySelector(s).getBoundingClientRect().toJSON()), a = q('footer') + q('nav'); document.querySelector('nav [data-view=${v}]').click(); return [__vt, a.split('"y"')[1] === (q('footer') + q('nav')).split('"y"')[1]]; })()`), [0, true], 'aba ' + v);
+  ok('troca de aba sem a tela antiga por cima');
   // capa toda branca: todo texto sobre ela continua legível (mede o que está atrás de cada um)
   const seen = [];
   await ev(`window.__w = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="#fff" d="M0 0h9v9H0z"/></svg>'); queue = [0, 1, 2, 3, 4, 5].map(i => ({ id: 'w' + i, title: 'Música ' + i, artist: 'Alguém', duration: 60, src: '', cover: __w })); idx = 0; recent = [...queue]; favs = [...queue]; hist = queue.map(t => ({ id: t.id, at: Date.now() })); 1`);
@@ -231,7 +240,7 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   await ev(`Object.assign(set, LOOK_DEF, PRESETS.prRail, { anim: 'full' }); saveSet(); show('home'); window.__n = e => { getComputedStyle(e).opacity; return document.getAnimations().filter(a => a.effect.target === e).length; }; 1`); await sleep(700);
   const still = [], pop = async (sel, open, close) => {
     const a = await ev(`(() => { const e = () => document.querySelector('${sel}'); ${open}; return e() ? __n(e()) : -1; })()`); await sleep(450);
-    const [alpha, cut] = await ev(`(() => { const e = document.querySelector('${sel}'), c = getComputedStyle(e).backgroundColor, m = c.match(/(?:\\/\\s*|rgba\\([^)]*,\\s*)([\\d.]+)\\)/); return [m ? +m[1] : 1, e.matches('.trmenu') && e.scrollHeight > e.clientHeight + 1]; })()`);
+    const [alpha, cut] = await ev(`(() => { const e = document.querySelector('${sel}'), c = getComputedStyle(e).backgroundColor, m = c.match(/(?:\\/\\s*|rgba\\([^)]*,\\s*)([\\d.]+)\\)/); const r = e.querySelector('.sprow'); return [m ? +m[1] : 1, e.matches('.trmenu') && (e.scrollHeight > e.clientHeight + 1 || (!!r && e.getBoundingClientRect().bottom - [...r.children].at(-1).getBoundingClientRect().bottom < 8))]; })()`);
     const b = await ev(`(() => { const e = document.querySelector('${sel}'); ${close}; return __n(e); })()`); await sleep(350);
     if (a < 1 || b < 1 || alpha < .95 || cut) still.push(`${sel}: abrir ${a}, fechar ${b}, opacidade ${alpha}${cut ? ', cortado' : ''}`);
   };

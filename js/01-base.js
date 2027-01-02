@@ -134,8 +134,7 @@ function navBack() {
   let p; do p = navStack.pop(); while (p && (p.key === navAt.key || p.gone?.())); // pula playlist apagada
   if (!p && navAt.key === 'home') return; // no começo: não faz nada (nunca fecha o app)
   navAt = p || NAV_HOME;
-  const to = navAt, go = () => { to.open(); }; // chaves: a transição não espera a busca na internet
-  if (set.anim === 'full' && document.startViewTransition && !document.hidden) document.startViewTransition(go); else go();
+  navAt.open();
 }
 let favs = JSON.parse(localStorage.getItem('ghm-favs') || '[]');
 const canFetch = () => !!(window.ghm || window.Capacitor); // ler o Spotify precisa do app (PC ou celular)

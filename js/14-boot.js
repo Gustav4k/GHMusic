@@ -269,7 +269,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '3.0.1', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '3.0.2', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
@@ -304,9 +304,9 @@ let relP = null; // novidades da última versão, mostradas em Configurações �
 const relNotes = () => relP ||= latestRelease().then(r => ({ ver: (r.tag_name || '').replace(/^v/, ''), body: r.body })).catch(() => relP = null);
 function updNotes(body, ver) {
   $('updnotes').replaceChildren(...noteLines(body));
-  const img = $('updimg'); img.hidden = true; // imagem da versão (docs/img/novidades.jpg); versão sem imagem fica só com o texto
-  img.onload = () => img.hidden = false;
-  img.src = `https://raw.githubusercontent.com/${UPDATE_REPO}/v${ver}/docs/img/novidades.jpg`;
+  const img = $('updimg'), base = `https://raw.githubusercontent.com/${UPDATE_REPO}/v${ver}/docs/img/novidades-${ver}`; img.hidden = true; // cada versão tem a própria imagem, com o que há de novo nela; sem imagem fica só o texto
+  img.onload = () => img.hidden = false; img.onerror = () => { img.onerror = null; img.src = base + '.jpg'; };
+  img.src = base + (set.lang === 'pt' ? '' : '-en') + '.jpg';
 }
 // ask = pergunta · load = baixando (dá para cancelar) · done = instalando (não dá mais)
 function updState(st, msg) {
@@ -324,7 +324,7 @@ const updFail = (msg = T('updErr')) => { updRun = 0; updState('ask', msg); };
 window.ghm?.onUpdateProgress?.(p => updSay(p, 'updInstalling'));
 const updListen = async () => {
   await nativeOn(GHN, 'updProgress', ({ p }) => updSay(p, 'updInstallingA'));
-  await nativeOn(GHN, 'updFailed', () => updFail());
+  await nativeOn(GHN, 'updFailed', () => updFail(T('updErrI')));
 };
 updListen();
 async function installUpdate() {
@@ -336,10 +336,12 @@ async function installUpdate() {
   } else if (GHN?.installApk) { // Android: baixa e instala por cima, sem passar pelo navegador nem desinstalar
     await updListen();
     if (!mine()) return;
-    try { const r = await GHN.installApk({ url: updInfo.url, digest: updInfo.digest }); if (r?.needPermission && mine()) updFail(T('updPerm')); } catch { if (mine()) updFail(); }
+    try { const r = await GHN.installApk({ url: updInfo.url, digest: updInfo.digest }); if (r?.needPermission && mine()) { updFail(T('updPerm')); updBack = true; } } catch { if (mine()) updFail(); }
   } else { updFail(T('updOpen')); location.href = updInfo.url; }
 }
 $('updgo').onclick = installUpdate;
+let updBack = false; // foi dar a permissão: ao voltar, continua sozinho
+document.addEventListener('visibilitychange', () => { if (!document.hidden && updBack) { updBack = false; setTimeout(installUpdate, 400); } });
 // Procura sozinho: ao abrir, a cada 15 minutos e quando o app (ou a janela do PC) volta para a frente; no máximo a cada 10 minutos.
 let updAt = 0;
 const updTick = () => { if (Date.now() - updAt > 10 * 60e3) { updAt = Date.now(); checkUpdate(false); } };

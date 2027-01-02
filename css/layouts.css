@@ -92,6 +92,7 @@ dialog, #notep, #djp, #qp, #ctxmenu, #memenu { background:color-mix(in srgb,var(
 /* menu aberto na tela da música: a letra sai de trás dele */
 .ly { transition:opacity .18s; } .npbar:has(.trmenu:not([hidden])) ~ .npgrid .ly { opacity:0; pointer-events:none; }
 .trmenu .sprow { padding-bottom:16px; border-bottom:0; }
+@media (max-width:760px) { .nphead { transition:opacity .18s; } .npbar:has(.trmenu:not([hidden])) ~ .npgrid .nphead { opacity:0; } } /* no celular o menu também cai sobre o nome da música */
 
 /* ---------- Tela da música: texto branco legível com qualquer capa, até toda branca ---------- */
 html:not(.nplight) #np .npbar::before { content:''; position:absolute; z-index:-1; inset:-20px 0 auto; height:130px; background:linear-gradient(#000b,#0006 60%,transparent); pointer-events:none; }

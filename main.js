@@ -265,8 +265,8 @@ function registerLinks() { // o Windows passa a abrir links ghmusic:// com este 
 // Acelerada/desacelerada no YouTube: esticar o áudio para manter o tom é o que deixa algumas músicas "borbulhando".
 // Com o tom acompanhando a velocidade (como nos arquivos) o som fica limpo; em 1× não muda nada. Texto fixo.
 // Mesma ideia no SoundCloud: o player deles não tem velocidade, então o gancho muda o áudio de dentro dele. Só aceita pedido da página do app.
-const SC_RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 1; const seen = new Set(); const fix = a => { if (a.playbackRate !== rate) a.playbackRate = rate; a.preservesPitch = false; }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!seen.has(this)) { seen.add(this); this.addEventListener('ratechange', () => fix(this)); } fix(this); return play.apply(this, arguments); }; addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
-const PITCH_JS = "(() => { const fix = v => { v.preservesPitch = false }; document.querySelectorAll('video').forEach(fix); for (const n of ['play', 'ratechange']) document.addEventListener(n, e => fix(e.target), true); })()";
+// E mantém a velocidade: o player pode trocar o áudio por dentro (outra faixa, outra qualidade, segundo plano) e voltar a 1×. Anúncio fica em 1×.
+const RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 0; const seen = new Set(); const fix = a => { a.preservesPitch = false; if (rate && a.playbackRate !== rate && !document.querySelector('.ad-showing')) a.playbackRate = rate; }; const watch = a => { if (!seen.has(a)) { seen.add(a); for (const n of ['ratechange', 'loadeddata', 'playing', 'timeupdate']) a.addEventListener(n, () => fix(a)); } fix(a); }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { watch(this); return play.apply(this, arguments); }; const scan = () => document.querySelectorAll('video, audio').forEach(watch); scan(); document.addEventListener('play', e => watch(e.target), true); addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; scan(); seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
 app.whenReady().then(() => {
   if (!gotLock) return;
   // Menu (escondido) com Editar: garante Ctrl+C / Ctrl+V / Ctrl+A nos campos.
@@ -304,8 +304,7 @@ app.whenReady().then(() => {
   });
   win.webContents.on('did-frame-finish-load', (ev, isMain, pid, rid) => {
     const f = !isMain && webFrameMain.fromId(pid, rid);
-    if (f && f.url.startsWith('https://www.youtube.com/')) f.executeJavaScript(PITCH_JS).catch(() => {});
-    else if (f && f.url.startsWith('https://w.soundcloud.com/')) f.executeJavaScript(SC_RATE_JS).catch(() => {});
+    if (f && /^https:\/\/(www\.youtube|w\.soundcloud)\.com\//.test(f.url)) f.executeJavaScript(RATE_JS).catch(() => {});
   });
   const reveal = () => bg ? win.showInactive() : win.show();
   win.once('ready-to-show', reveal);

@@ -145,12 +145,6 @@
   [data-anim=full] img.swap { animation:fadeIn .5s ease-out; }
   @keyframes swapIn { from { opacity:0; transform:translateY(8px); filter:blur(4px); } }
   /* saída de aba: a tela antiga sai enquanto a nova entra (transição nativa do navegador; só movimento e transparência) */
-  main { view-transition-name:page; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation:none; }
-  ::view-transition-old(page) { animation:vtOut .22s cubic-bezier(.4,0,1,1) both; }
-  ::view-transition-new(page) { animation:vtIn .28s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes vtOut { to { opacity:0; transform:translateY(-14px) scale(.985); } }
-  @keyframes vtIn { from { opacity:0; transform:translateY(10px); } }
   /* player: capa nova entra, play pulsa */
   @keyframes coverIn { from { opacity:0; transform:scale(.86) rotate(-4deg); } }
   [data-anim=full] .cswap { animation:coverIn .5s cubic-bezier(.2,.9,.3,1.2) both; }
@@ -355,7 +349,7 @@
   /* timer para dormir, gestos do player e volume do outro aparelho */
   #slbtn, #spbtn { position:relative; }
   html:not(.desk) .pconly { display:none; }
-  #spmenu .sprow { border-bottom:0; padding-bottom:0; }
+  #spmenu .sprow { border-bottom:0; }
   .slmin { position:absolute; right:-1px; bottom:2px; min-width:16px; padding:0 3px; border-radius:999px; background:var(--hot); color:var(--onhot); font:800 9px/14px var(--sans); letter-spacing:0; text-align:center; }
   footer { touch-action:none; }
   .nphead { touch-action:pan-y; position:relative; }

@@ -12,7 +12,8 @@ import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
     static MainActivity current;
-    private static final String SC_RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 1; const seen = new Set(); const fix = a => { if (a.playbackRate !== rate) a.playbackRate = rate; a.preservesPitch = false; }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (!seen.has(this)) { seen.add(this); this.addEventListener('ratechange', () => fix(this)); } fix(this); return play.apply(this, arguments); }; addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
+    // mesmo texto do RATE_JS do main.js
+    private static final String RATE_JS = "(() => { if (window.__ghmRate) return; window.__ghmRate = 1; let rate = 0; const seen = new Set(); const fix = a => { a.preservesPitch = false; if (rate && a.playbackRate !== rate && !document.querySelector('.ad-showing')) a.playbackRate = rate; }; const watch = a => { if (!seen.has(a)) { seen.add(a); for (const n of ['ratechange', 'loadeddata', 'playing', 'timeupdate']) a.addEventListener(n, () => fix(a)); } fix(a); }; const play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { watch(this); return play.apply(this, arguments); }; const scan = () => document.querySelectorAll('video, audio').forEach(watch); scan(); document.addEventListener('play', e => watch(e.target), true); addEventListener('message', e => { if (e.source !== parent) return; try { const m = JSON.parse(e.data); if (m.ghmRate >= .25 && m.ghmRate <= 4) { rate = +m.ghmRate; scan(); seen.forEach(fix); } } catch {} }); parent.postMessage(JSON.stringify({ ghmHook: 1 }), '*'); })()";
     private boolean stopped = false;
     private static long rebuiltAt = 0;
 
@@ -23,15 +24,10 @@ public class MainActivity extends BridgeActivity {
         current = this;
         if (getBridge() != null) getBridge().getWebView().getSettings().setUseWideViewPort(true); // a página muda o tamanho do texto pelo meta viewport
         wakeFor(getIntent());
-        // Acelerada/desacelerada no YouTube: o tom acompanha a velocidade (como nos arquivos), em vez de esticar o áudio,
-        // que deixa algumas músicas "borbulhando". Em 1x não muda nada. Roda só dentro das páginas do YouTube.
+        // Acelerada/desacelerada no YouTube e no SoundCloud: o tom acompanha a velocidade (como nos arquivos), e a velocidade não volta a 1×
+        // quando o player troca o áudio por dentro, por exemplo com a tela apagada. Roda só dentro das páginas deles e só aceita pedido da página do app.
         if (getBridge() != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(),
-                "for (const n of ['play', 'ratechange']) document.addEventListener(n, e => { e.target.preservesPitch = false; }, true);",
-                java.util.Collections.singleton("https://www.youtube.com"));
-        // O mesmo no SoundCloud: o player deles não tem velocidade; o gancho muda o áudio de dentro dele e só aceita pedido da página do app.
-        if (getBridge() != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT))
-            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(), SC_RATE_JS, java.util.Collections.singleton("https://w.soundcloud.com"));
+            WebViewCompat.addDocumentStartJavaScript(getBridge().getWebView(), RATE_JS, new java.util.HashSet<>(java.util.Arrays.asList("https://www.youtube.com", "https://w.soundcloud.com")));
         // O sistema pode encerrar só a parte que desenha a página (comum em segundo plano no Xiaomi). O padrão seria fechar o app:
         // recria a tela, e a página retoma a música (ghm-rp). Uma vez a cada 30 s, para não entrar em ciclo se a página travar sempre.
         if (getBridge() != null) getBridge().addWebViewListener(new WebViewListener() {

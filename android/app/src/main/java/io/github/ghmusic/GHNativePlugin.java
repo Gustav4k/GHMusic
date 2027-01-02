@@ -409,48 +409,104 @@ public class GHNativePlugin extends Plugin {
         final int run = updRun.incrementAndGet();
         new Thread(() -> {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
-                long total = c.getContentLengthLong();
-                PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
-                PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-                p.setAppPackageName(ctx.getPackageName());
-                if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
-                if (total > 0) p.setSize(total);
-                int id = pi.createSession(p);
-                try (PackageInstaller.Session s = pi.openSession(id)) {
-                    long got = 0;
-                    java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-                    try (InputStream in = c.getInputStream(); OutputStream out = s.openWrite("ghmusic.apk", 0, total > 0 ? total : -1)) {
-                        byte[] b = new byte[65536];
-                        int n, last = -1;
-                        while ((n = in.read(b)) > 0) {
-                            if (updRun.get() != run) break;
-                            out.write(b, 0, n);
-                            md.update(b, 0, n);
-                            got += n;
-                            int pct = total > 0 ? (int) (got * 100 / total) : 0;
-                            if (pct != last) { last = pct; JSObject o = new JSObject(); o.put("p", pct); notifyListeners("updProgress", o); }
-                        }
-                        s.fsync(out);
-                    }
-                    if (updRun.get() != run) { s.abandon(); throw new IOException("cancelado"); }
-                    if (total > 0 && got != total) { s.abandon(); throw new IOException("download incompleto"); }
-                    StringBuilder hex = new StringBuilder("sha256:"); for (byte x : md.digest()) hex.append(String.format("%02x", x));
-                    if (!hex.toString().equals(digest)) { s.abandon(); throw new IOException("arquivo não confere com o publicado"); }
-                    Intent cb = new Intent(ctx, UpdateReceiver.class);
-                    int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-                    s.commit(PendingIntent.getBroadcast(ctx, id, cb, fl).getIntentSender());
-                }
+                java.io.File f = fetchApk(url, digest, run);
+                updFile = f; updAsked = false;
+                commitApk(f, true);
                 call.resolve(new JSObject());
             } catch (Exception e) {
                 call.reject(String.valueOf(e.getMessage()));
             }
         }).start();
     }
+    private volatile java.io.File updFile;
+    private volatile boolean updAsked; // já pediu a confirmação normal do Android
+
+    // Baixa para o cache, com novas tentativas que continuam de onde parou. O arquivo já conferido não é baixado outra vez.
+    private java.io.File fetchApk(String url, String digest, int run) throws Exception {
+        java.io.File dir = new java.io.File(getContext().getCacheDir(), "update"), f = new java.io.File(dir, digest.substring(7, 23) + ".apk");
+        dir.mkdirs();
+        java.io.File[] old = dir.listFiles();
+        if (old != null) for (java.io.File o : old) if (!o.equals(f)) o.delete();
+        IOException last = new IOException("sem resposta");
+        for (int tries = 0; tries < 6; tries++) {
+            if (updRun.get() != run) throw new IOException("cancelado");
+            if (f.length() > 0 && digest.equals(sha(f))) { progress(100); return f; }
+            if (tries > 0) Thread.sleep(Math.min(8000, 1000L << (tries - 1)));
+            HttpURLConnection c = null;
+            try {
+                long have = f.length();
+                c = (HttpURLConnection) new URL(url).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(20000);
+                c.setRequestProperty("Accept-Encoding", "identity");
+                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
+                int code = c.getResponseCode();
+                if (code == 416) { f.delete(); throw new IOException("HTTP 416"); } // pedaço guardado não serve: recomeça
+                if (code != 200 && code != 206) throw new IOException("HTTP " + code);
+                if (code == 200) have = 0;
+                long len = c.getContentLengthLong(), total = len > 0 ? have + len : 0;
+                try (InputStream in = c.getInputStream(); OutputStream out = new java.io.FileOutputStream(f, have > 0)) {
+                    byte[] b = new byte[65536];
+                    int n, shown = -1;
+                    while ((n = in.read(b)) > 0) {
+                        if (updRun.get() != run) throw new IOException("cancelado");
+                        out.write(b, 0, n);
+                        have += n;
+                        int pct = total > 0 ? (int) Math.min(99, have * 100 / total) : 0;
+                        if (pct != shown) { shown = pct; progress(pct); }
+                    }
+                }
+                if (total > 0 && have >= total && !digest.equals(sha(f))) { f.delete(); throw new IOException("arquivo não confere com o publicado"); }
+            } catch (IOException e) {
+                last = e;
+            } finally {
+                if (c != null) c.disconnect();
+            }
+        }
+        if (f.length() > 0 && digest.equals(sha(f))) { progress(100); return f; }
+        throw last;
+    }
+    private void progress(int pct) { JSObject o = new JSObject(); o.put("p", pct); notifyListeners("updProgress", o); }
+    private static String sha(java.io.File f) throws Exception {
+        java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new java.io.FileInputStream(f)) { byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) md.update(b, 0, n); }
+        StringBuilder hex = new StringBuilder("sha256:"); for (byte x : md.digest()) hex.append(String.format("%02x", x));
+        return hex.toString();
+    }
+    private void commitApk(java.io.File f, boolean silent) throws Exception {
+        Context ctx = getContext();
+        PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        p.setAppPackageName(ctx.getPackageName());
+        p.setSize(f.length());
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(silent ? PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED : PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+        int id = pi.createSession(p);
+        try (PackageInstaller.Session s = pi.openSession(id)) {
+            try (InputStream in = new java.io.FileInputStream(f); OutputStream out = s.openWrite("ghmusic.apk", 0, f.length())) {
+                byte[] b = new byte[65536]; int n;
+                while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                s.fsync(out);
+            }
+            int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            s.commit(PendingIntent.getBroadcast(ctx, id, new Intent(ctx, UpdateReceiver.class), fl).getIntentSender());
+        } catch (Exception e) {
+            try { pi.abandonSession(id); } catch (Exception ignored) {}
+            throw e;
+        }
+    }
+    void installAsked() { updAsked = true; }
+    // O Android recusou. Sem ter mostrado a confirmação (alguns aparelhos barram a instalação silenciosa), tenta de novo do jeito normal.
+    void installFailed(String msg) {
+        java.io.File f = updFile;
+        if (!updAsked && f != null && f.exists()) {
+            updAsked = true;
+            new Thread(() -> { try { commitApk(f, false); } catch (Exception e) { failed(e.getMessage()); } }).start();
+            return;
+        }
+        failed(msg);
+    }
+    private void failed(String msg) { JSObject o = new JSObject(); o.put("message", msg == null ? "" : msg); notifyListeners("updFailed", o); }
 
     // ---------- Voz do DJ ----------
     // Usa a voz de melhor qualidade instalada no aparelho para o idioma (no Google, as vozes neurais).
@@ -746,9 +802,4 @@ public class GHNativePlugin extends Plugin {
         notifyListeners("syncState", o);
     }
 
-    void installFailed(String msg) {
-        JSObject o = new JSObject();
-        o.put("message", msg == null ? "" : msg);
-        notifyListeners("updFailed", o);
-    }
 }

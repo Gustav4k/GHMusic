@@ -1,5 +1,13 @@
 # O que mudou em cada versão
 
+## 3.0.2 (2027-01-02)
+
+- A velocidade escolhida não volta mais ao normal ao sair do app, apagar a tela ou trocar de música, também no YouTube e no SoundCloud.
+- Trocar de aba não mostra mais a tela antiga por cima da nova, nem esconde o player.
+- Android: a atualização tenta de novo sozinha e continua de onde parou se a internet cair; se o aparelho barrar a instalação silenciosa, pede a confirmação normal; e continua sozinha depois que você dá a permissão.
+- A janela de atualização mostra uma imagem própria de cada versão, com o que há de novo nela.
+- Corrigido: o menu de velocidade ficava encostado na borda de baixo.
+
 ## 3.0.1 (2027-01-02)
 
 - A fila pode ser reorganizada: arraste pela alça à esquerda de cada música, ou use as setas do teclado nela. Se o aleatório estiver ligado, ele é desligado para valer a sua ordem.
