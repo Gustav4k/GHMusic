@@ -106,23 +106,30 @@ function pickField(btn, onPick) {
   const text = el('span');
   btn.type = 'button'; btn.classList.add('field', 'pick'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.innerHTML = ic('down'); btn.prepend(text);
-  btn.set = (list, v) => { opts = list; btn.value = v; text.textContent = (opts.find(o => o[0] === v) || [, ''])[1]; btn.setAttribute('aria-label', `${btn.dataset.title}: ${text.textContent}`); };
+  btn.set = (list, v) => { opts = list; btn.value = v; text.textContent = (opts.find(o => o[0] === v) || [, ''])[1]; btn.setAttribute('aria-label', `${btn.dataset.title}: ${text.textContent}`); if (btn.thumbs) peek(btn); };
   btn.onclick = () => {
     $('pickt').textContent = btn.dataset.title;
     let sel = null;
     $('picklist').replaceChildren(...opts.map(([v, label]) => {
       const o = el('button'); o.type = 'button'; o.setAttribute('role', 'option'); o.setAttribute('aria-selected', v === btn.value);
-      o.append(el('i'), el('span', null, label));
+      o.append(el('i'), el('span', null, label)); const th = btn.thumbs?.(v); if (th?.length) o.append(mosaic(th));
       o.onclick = () => { btn.set(opts, v); $('pickdlg').close(); onPick?.(v); };
       if (v === btn.value) sel = o;
       return o;
     }));
-    $('pickdlg').showModal();
+    const D = $('pickdlg'), drop = innerWidth > 760;
+    D.classList.toggle('drop', drop); D.style.cssText = '';
+    D.showModal();
+    if (drop) { // menu suspenso colado no botão; sem espaço embaixo, abre para cima
+      const r = btn.getBoundingClientRect(), w = Math.max(r.width, 260), below = innerHeight - r.bottom - 16, up = below < 220 && r.top > below, h = Math.min(D.scrollHeight, up ? r.top - 16 : below, 420);
+      D.style.cssText = `width:${w}px;max-height:${h}px;left:${Math.max(8, Math.min(r.right - w, innerWidth - w - 8))}px;top:${up ? r.top - h - 6 : r.bottom + 6}px;transform-origin:${up ? 'bottom' : 'top'}`;
+    }
     (sel || $('picklist').firstElementChild)?.focus({ preventScroll: true });
     sel?.scrollIntoView({ block: 'center', behavior: 'instant' });
   };
   return btn;
 }
+$('pickdlg').addEventListener('click', e => { if (e.target === $('pickdlg')) $('pickdlg').close(); }); // toque fora fecha
 $('picklist').onkeydown = e => {
   const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return;
   e.preventDefault();

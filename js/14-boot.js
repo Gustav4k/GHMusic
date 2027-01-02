@@ -269,7 +269,7 @@ if (!localStorage.getItem('ghm-intro')) {
 
 // ---------- Atualizações ----------
 // Cada versão nova é publicada no GitHub (Releases). O app compara com a sua versão e oferece baixar, com as novidades.
-const APP_VERSION = '2.7.4', UPDATE_REPO = 'Gustav4k/GHMusic';
+const APP_VERSION = '3.0.0', UPDATE_REPO = 'Gustav4k/GHMusic';
 const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 console.assert(newer('1.2.0', '1.1.9') && !newer('1.1.0', '1.1.0') && newer('1.10.0', '1.9.3') && newer('2.6.4.1', '2.6.4') && !newer('2.6.4', '2.6.4.1') && !newer('2.6.4.1', '2.6.4.1'), 'newer');
 let updInfo = null;
@@ -289,35 +289,55 @@ async function checkUpdate(manual) {
     const want = window.Capacitor ? /\.apk$/i : /\.exe$/i;
     const asset = (rel.assets || []).find(a => want.test(a.name));
     if (!asset) return;
+    if (updRun) { if (manual && !$('upd').open) $('upd').showModal(); return; } // já está baixando: não recomeça
     addNote('upd', [ver], relText(rel.body).split('\n').filter(Boolean).slice(0, 6).join('\n')); // fica no sino mesmo se tocar em "Agora não"
     if (!manual && localStorage.getItem('ghm-upd-skip') === ver) return;
     updInfo = { ver, url: asset.browser_download_url, size: asset.size, digest: asset.digest || '' };
-    $('updt').textContent = T('updTitle');
-    $('updver').textContent = T('updVer', ver, APP_VERSION);
-    $('updnotes').textContent = relText(rel.body);
-    $('updmsg').textContent = ''; $('updgo').disabled = false;
+    updNotes(rel.body, ver); updState('ask', T('updVer', ver, APP_VERSION));
     if (!$('upd').open) $('upd').showModal();
     if (!manual && set.autoUpd) installUpdate();
   } catch { if (manual) toast(T('updErr')); }
 }
-$('updlater').onclick = () => { if (updInfo) localStorage.setItem('ghm-upd-skip', updInfo.ver); $('upd').close(); };
-const updSay = (p, done) => $('updmsg').textContent = p < 100 ? T('updDl', p) : T(done);
+// Novidades: as linhas "## …" viram título; o resto é texto comum (nada do GitHub vira HTML).
+const noteLines = body => relLang(body).split(/\r?\n/).filter(l => l.trim()).map(l => el(/^#+\s/.test(l) ? 'h3' : 'p', null, mdText(l).replace(/^- /, '• ')));
+let relP = null; // novidades da última versão, mostradas em Configurações → Atualizações (uma busca por abertura do app)
+const relNotes = () => relP ||= latestRelease().then(r => ({ ver: (r.tag_name || '').replace(/^v/, ''), body: r.body })).catch(() => relP = null);
+function updNotes(body, ver) {
+  $('updnotes').replaceChildren(...noteLines(body));
+  const img = $('updimg'); img.hidden = true; // imagem da versão (docs/img/novidades.jpg); versão sem imagem fica só com o texto
+  img.onload = () => img.hidden = false;
+  img.src = `https://raw.githubusercontent.com/${UPDATE_REPO}/v${ver}/docs/img/novidades.jpg`;
+}
+// ask = pergunta · load = baixando (dá para cancelar) · done = instalando (não dá mais)
+function updState(st, msg) {
+  $('updmsg').textContent = msg;
+  $('updbar').hidden = st === 'ask'; if (st !== 'load') $('updbar').value = st === 'done' ? 100 : 0;
+  $('updlater').hidden = $('updgo').hidden = st !== 'ask'; $('updstop').hidden = st !== 'load';
+  if (st === 'load' && $('upd').open) $('updstop').focus();
+}
+let updRun = 0, updSeq = 0; // updRun = download em andamento (0 = nenhum)
+const updSkip = () => { if (updInfo) localStorage.setItem('ghm-upd-skip', updInfo.ver); $('upd').close(); };
+$('updlater').onclick = updSkip;
+$('updstop').onclick = () => { updRun = 0; window.ghm?.updateCancel?.(); GHN?.installCancel?.().catch(() => {}); updSkip(); };
+const updSay = (p, done) => { if (!updRun) return; if (p < 100) $('updbar').value = p; else updState('done', T(done)); };
+const updFail = (msg = T('updErr')) => { updRun = 0; updState('ask', msg); };
 window.ghm?.onUpdateProgress?.(p => updSay(p, 'updInstalling'));
 const updListen = async () => {
   await nativeOn(GHN, 'updProgress', ({ p }) => updSay(p, 'updInstallingA'));
-  await nativeOn(GHN, 'updFailed', () => { $('updmsg').textContent = T('updErr'); $('updgo').disabled = false; });
+  await nativeOn(GHN, 'updFailed', () => updFail());
 };
 updListen();
 async function installUpdate() {
-  if (!updInfo || $('updgo').disabled) return;
-  $('updgo').disabled = true; updSay(0);
-  const fail = () => { $('updmsg').textContent = T('updErr'); $('updgo').disabled = false; };
+  if (!updInfo || updRun) return;
+  const run = updRun = ++updSeq, mine = () => updRun === run; // cancelado: a resposta do download antigo não mexe mais na tela
+  updState('load', T('updGet', updInfo.ver));
   if (window.ghm?.update) { // PC: baixa, troca o .exe antigo pelo novo e reabre
-    try { await window.ghm.update(updInfo.url, updInfo.ver, updInfo.digest); } catch { fail(); }
+    try { await window.ghm.update(updInfo.url, updInfo.ver, updInfo.digest); } catch { if (mine()) updFail(); }
   } else if (GHN?.installApk) { // Android: baixa e instala por cima, sem passar pelo navegador nem desinstalar
     await updListen();
-    try { const r = await GHN.installApk({ url: updInfo.url, digest: updInfo.digest }); if (r?.needPermission) { $('updmsg').textContent = T('updPerm'); $('updgo').disabled = false; } } catch { fail(); }
-  } else { $('updmsg').textContent = T('updOpen'); location.href = updInfo.url; }
+    if (!mine()) return;
+    try { const r = await GHN.installApk({ url: updInfo.url, digest: updInfo.digest }); if (r?.needPermission && mine()) updFail(T('updPerm')); } catch { if (mine()) updFail(); }
+  } else { updFail(T('updOpen')); location.href = updInfo.url; }
 }
 $('updgo').onclick = installUpdate;
 // Procura sozinho: ao abrir, a cada 15 minutos e quando o app (ou a janela do PC) volta para a frente; no máximo a cada 10 minutos.

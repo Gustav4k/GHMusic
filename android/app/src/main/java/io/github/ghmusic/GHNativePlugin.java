@@ -385,6 +385,11 @@ public class GHNativePlugin extends Plugin {
 
     // Baixa o APK novo e instala por cima. No Android 12+ a atualização do próprio app não pede confirmação
     // (só a permissão "instalar apps desconhecidos" na primeira vez).
+    private final java.util.concurrent.atomic.AtomicInteger updRun = new java.util.concurrent.atomic.AtomicInteger(); // muda = o download anterior para
+
+    @PluginMethod
+    public void installCancel(PluginCall call) { updRun.incrementAndGet(); call.resolve(); }
+
     @PluginMethod
     public void installApk(PluginCall call) {
         String url = call.getString("url", ""), digest = call.getString("digest", "");
@@ -401,6 +406,7 @@ public class GHNativePlugin extends Plugin {
             call.resolve(o);
             return;
         }
+        final int run = updRun.incrementAndGet();
         new Thread(() -> {
             try {
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
@@ -422,6 +428,7 @@ public class GHNativePlugin extends Plugin {
                         byte[] b = new byte[65536];
                         int n, last = -1;
                         while ((n = in.read(b)) > 0) {
+                            if (updRun.get() != run) break;
                             out.write(b, 0, n);
                             md.update(b, 0, n);
                             got += n;
@@ -430,6 +437,7 @@ public class GHNativePlugin extends Plugin {
                         }
                         s.fsync(out);
                     }
+                    if (updRun.get() != run) { s.abandon(); throw new IOException("cancelado"); }
                     if (total > 0 && got != total) { s.abandon(); throw new IOException("download incompleto"); }
                     StringBuilder hex = new StringBuilder("sha256:"); for (byte x : md.digest()) hex.append(String.format("%02x", x));
                     if (!hex.toString().equals(digest)) { s.abandon(); throw new IOException("arquivo não confere com o publicado"); }

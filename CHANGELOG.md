@@ -1,5 +1,23 @@
 # O que mudou em cada versão
 
+## 3.0.0 (2027-01-02)
+
+- Visual todo novo, aberto no estilo Imersivo; o estilo Vidro traz os menus embaixo, ao lado do player.
+- Home, Playlists, Favoritas, Buscar e as outras telas ganharam listas feitas com o que você ouve, seus artistas, sua semana em gráfico, gêneros para explorar e músicas liberadas para baixar.
+- O DJ mostra o que está tocando, o que vem a seguir e rádios dos seus artistas.
+- Configurações em duas colunas no PC, com todos os idiomas à vista e as novidades da versão.
+- Seis estilos novos da família Galeria, com o player ao lado e as capas numa parede: Galeria, Galeria noturna, Museu, Polaroid, Cor viva e Jornal. Ficam em Configurações → Aparência, com miniaturas.
+- Estilo Trilho: menu fino na lateral e o que toca num painel, com letra e próximas da fila.
+- Estilo Imersivo (padrão): a capa toma a tela e o que toca vira o destaque da Home.
+- A tela da música mostra a capa gigante, sumindo no fundo.
+- Menos memória no PC: cerca de 60 MB a menos logo ao abrir.
+- Menu do perfil no topo, botão de voltar ao topo e setas nas fileiras de capas.
+- No celular, a barra do player ficou só com o essencial; os outros controles estão na tela da música, a um toque.
+- Nada fica por cima de nada: o DJ e o botão de voltar ao topo foram para o cabeçalho, os botões da janela têm lugar reservado e o tamanho do texto reorganiza a tela inteira.
+- Janela de atualização com barra de progresso, e agora dá para cancelar o download.
+- Quem nunca mexeu na aparência passa para o visual novo; quem escolheu tema, cor, fonte ou fundo fica com a escolha, no estilo Vidro. O estilo "Clássico" traz de volta a fonte e o fundo antigos.
+- Corrigido: trocar de tela enquanto "Em alta" carregava podia misturar as listas.
+
 ## 2.7.4 (2027-01-01)
 
 - Dá para trocar o áudio de uma música pelo arquivo que você preferir: no menu da música, **Editar música → Trocar o áudio**. O nome, a capa e o lugar nas playlists continuam os mesmos.

@@ -95,6 +95,8 @@ function updateUrl(u) {
   try { const x = new URL(u); return x.origin === 'https://github.com' && !x.username && !x.search && UPDATE_PATH.test(x.pathname) ? x.href : ''; } catch { return ''; }
 }
 // O GitHub publica a impressão digital (SHA-256) de cada arquivo: o .exe baixado só é usado se bater com ela.
+let updating = null; // download em andamento
+ipcMain.on('updateCancel', e => { if (fromApp(e)) updating?.abort(); });
 ipcMain.handle('update', async (e, url, ver, digest) => {
   const safe = fromApp(e) && UPDATE_REPO && typeof url === 'string' ? updateUrl(url) : '';
   if (!safe || !/^\d+(\.\d+){2,3}$/.test(ver) || !/^sha256:[0-9a-f]{64}$/.test(digest || '')) throw new Error('endereço de atualização não permitido');
@@ -104,17 +106,20 @@ ipcMain.handle('update', async (e, url, ver, digest) => {
   const dir = isInstalled() ? path.join(INSTALL_ROOT, 'updates') : path.dirname(process.env.PORTABLE_EXECUTABLE_FILE || app.getPath('exe'));
   fs.mkdirSync(dir, { recursive: true });
   const dest = path.join(dir, `GHMusic-${ver}.exe`), tmp = dest + '.part';
-  const r = await net.fetch(safe);
+  const stop = updating = new AbortController(), r = await net.fetch(safe, { signal: stop.signal });
   if (!r.ok) throw new Error(String(r.status));
   const total = +r.headers.get('content-length') || 0, out = fs.createWriteStream(tmp), reader = r.body.getReader();
   let got = 0, last = -1;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    out.write(Buffer.from(value)); hash.update(value); got += value.length;
-    const p = total ? Math.floor(got / total * 100) : 0;
-    if (p !== last) { last = p; e.sender.send('updProgress', p); }
-  }
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      stop.signal.throwIfAborted();
+      if (done) break;
+      out.write(Buffer.from(value)); hash.update(value); got += value.length;
+      const p = total ? Math.floor(got / total * 100) : 0;
+      if (p !== last) { last = p; e.sender.send('updProgress', p); }
+    }
+  } catch (err) { await new Promise(res => out.once('close', res).destroy()); fs.rmSync(tmp, { force: true }); throw err; } // cancelado ou sem rede: não deixa arquivo pela metade
   await new Promise((res, rej) => out.end(err => err ? rej(err) : res()));
   if (total && got !== total) { fs.rmSync(tmp, { force: true }); throw new Error('download incompleto'); }
   if ('sha256:' + hash.digest('hex') !== digest) { fs.rmSync(tmp, { force: true }); throw new Error('arquivo não confere com o publicado'); }
@@ -239,6 +244,7 @@ ipcMain.handle('ttsVoice', async (e, key) => {
 });
 
 app.setAppUserModelId('io.github.ghmusic');
+app.commandLine?.appendSwitch('js-flags', '--optimize-for-size'); // o motor de JavaScript guarda menos memória (de 50 a 90 MB a menos)
 // ---------- Links do GHMusic (ghmusic://open?d=…) ----------
 // Um GHMusic só: clicar num link com o app aberto entrega o link para a janela que já existe.
 const LINK_RE = /^ghmusic:\/\/open\/?\?d=(z\.)?[A-Za-z0-9_-]{4,20000}$/;
@@ -270,7 +276,9 @@ app.whenReady().then(() => {
     if (!d.requestHeaders.Referer) d.requestHeaders.Referer = 'https://ghmusic.app/';
     cb({ requestHeaders: d.requestHeaders });
   });
+  const bg = !!process.env.GHM_BG; // testes automáticos: janela fora da tela, invisível e sem foco, para não atrapalhar quem usa o PC
   const win = new BrowserWindow({
+    ...(bg && { x: -5000, y: -5000, opacity: 0, skipTaskbar: true }),
     width: 1280, height: 820, minWidth: 380, minHeight: 500,
     title: 'GHMusic', icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#0b0b0b', autoHideMenuBar: true, show: false, // aparece já desenhada (sem a tela preta)
@@ -299,8 +307,9 @@ app.whenReady().then(() => {
     if (f && f.url.startsWith('https://www.youtube.com/')) f.executeJavaScript(PITCH_JS).catch(() => {});
     else if (f && f.url.startsWith('https://w.soundcloud.com/')) f.executeJavaScript(SC_RATE_JS).catch(() => {});
   });
-  win.once('ready-to-show', () => win.show());
-  setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) win.show(); }, 4000);
+  const reveal = () => bg ? win.showInactive() : win.show();
+  win.once('ready-to-show', reveal);
+  setTimeout(() => { if (!win.isDestroyed() && !win.isVisible()) reveal(); }, 4000);
   win.webContents.on('will-navigate', (ev, u) => { if (!isAppUrl(u)) { ev.preventDefault(); if (/^https:\/\//.test(u)) shell.openExternal(u); } });
   // Sem isto o Electron libera qualquer permissão. A página do app usa microfone, captura do próprio som, copiar, manter a tela ligada e tela cheia;
   // os quadros do YouTube e do SoundCloud só podem tela cheia.
@@ -313,7 +322,7 @@ app.whenReady().then(() => {
   selfInstall(win);
   registerLinks();
   watchOtherMedia(win);
-  setupMini(win);
+  if (!bg) setupMini(win); // o mini player fica sempre por cima
 });
 
 // ---------- Dispositivos: nome do computador e Bluetooth conectado ----------
@@ -411,7 +420,7 @@ function setupMini(win) {
       ...place(), frame: false, transparent: true, resizable: false, maximizable: false, minimizable: false,
       fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, show: false, hasShadow: false, title: 'GHMusic',
       icon: path.join(__dirname, 'icon.png'), backgroundColor: '#00000000',
-      webPreferences: { preload: path.join(__dirname, 'mini-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+      webPreferences: { preload: path.join(__dirname, 'mini-preload.js'), partition: 'mini', /* sessão à parte: o tamanho do texto do app não muda o mini */ sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
     });
     mini.setAlwaysOnTop(true, 'floating');
     mini.setOpacity(prefs.op);

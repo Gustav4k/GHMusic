@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(GHNativePlugin.class);
         super.onCreate(savedInstanceState);
         current = this;
+        if (getBridge() != null) getBridge().getWebView().getSettings().setUseWideViewPort(true); // a página muda o tamanho do texto pelo meta viewport
         wakeFor(getIntent());
         // Acelerada/desacelerada no YouTube: o tom acompanha a velocidade (como nos arquivos), em vez de esticar o áudio,
         // que deixa algumas músicas "borbulhando". Em 1x não muda nada. Roda só dentro das páginas do YouTube.

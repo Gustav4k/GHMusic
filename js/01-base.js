@@ -2,11 +2,22 @@ console.assert(Object.keys(I18N.en).length === Object.keys(I18N.pt).length && Ob
 
 // ---------- Configurações ----------
 const ACCENTS = ['#ff5a1f', '#1ed760', '#3d8bff', '#ff4f9a', '#9b6bff', '#ffc21a', '#ff3b3b', '#14c8b4', '#a3e635', '#00b7ff', '#e2b07a', '#ffffff'];
-const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'plain', h1: 'solid', ly: 'm', pfx: 'rise', lyfx: 'fill', cfx: 'breathe', eq: 'on' };
-const SET_DEF = { ...LOOK_DEF, lyrics: true, lySync: true, lySyncA: false, aiLive: true, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, blk: [], rest: 120, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, hNew: true, noteMile: true, prof: null };
+const LOOK_DEF = { theme: 'dark', accent: '#ff5a1f', font: 'inter', body: 'inter', size: 'm', anim: 'full', grid: 'big', bar: 'float', corners: 'round', covers: 'square', bg: 'glow', h1: 'solid', ly: 'm', pfx: 'rise', lyfx: 'fill', cfx: 'breathe', eq: 'on', shell: 'glass', wall: 'mosaic' };
+const LOOK_START = { shell: 'immersive', accent: '#ffffff' }; // com que o app abre: o estilo Imersivo (LOOK_DEF é a base de todos os estilos)
+const SET_DEF = { ...LOOK_DEF, ...LOOK_START, lyrics: true, lySync: true, lySyncA: false, aiLive: true, mini: 'bg', trTo: '', autoLy: true, lang: 'pt', dj: true, djAuto: true, djVoice: false, autoUpd: false, blk: [], rest: 120, hRecent: true, hAlbums: true, hArtists: true, hTrend: true, hNew: true, noteMile: true, prof: null };
 // Estilos prontos: combinam tema, fontes e layout de uma vez
 const PRESETS = {
-  prClassic: {},
+  prGlass: {},
+  prRail: { shell: 'rail', accent: '#d7ff3f', bg: 'plain' }, // menu em trilho na lateral e o que toca num painel à direita
+  prImmersive: LOOK_START, // a capa toma a tela e o que toca vira o destaque da Home
+  // família Galeria: player à esquerda, menu em texto e as capas numa parede
+  prGallery: { shell: 'gallery', theme: 'light', bg: 'plain' },
+  prNight: { shell: 'gallery', theme: 'amoled', bg: 'plain' },
+  prMuseum: { shell: 'gallery', wall: 'frame', theme: 'sepia', font: 'fraunces', accent: '#8c2f1b', bg: 'plain' },
+  prPolaroid: { shell: 'gallery', wall: 'polaroid', theme: 'rose', accent: '#d6336c', bg: 'plain' },
+  prColor: { shell: 'gallery', wall: 'color', accent: 'cover', bg: 'plain' },
+  prPaper: { shell: 'gallery', theme: 'wb', font: 'fraunces', corners: 'sharp', bg: 'plain' },
+  prClassic: { font: 'serif', body: 'system', bg: 'plain' },
   prVinyl: { theme: 'sepia', accent: '#c2410c', font: 'fraunces', covers: 'round', bg: 'grain', h1: 'solid', pfx: 'fade', cfx: 'spin' },
   prNeon: { theme: 'midnight', accent: '#ff4f9a', font: 'syne', body: 'grotesk', bg: 'aurora', h1: 'grad', pfx: 'zoom', lyfx: 'glow', cfx: 'breathe', eq: 'on' },
   prBrutal: { theme: 'light', accent: '#ff3b3b', font: 'bebas', body: 'mono', corners: 'sharp', grid: 'list', bar: 'dock', h1: 'outline', pfx: 'slide', lyfx: 'pop' },
@@ -39,6 +50,10 @@ if (!localStorage.getItem('ghm-set')) { set.lang = navLang(); set.langAuto = tru
 if (!LANGS.includes(set.lang)) set.lang = 'en';
 // 1.8.8: animações mais completas vêm ligadas uma vez (dá para desligar em Configurações → Animações)
 if ((set.animV || 0) < 2) { if (set.pfx === 'none') set.pfx = 'rise'; if (set.cfx === 'still') set.cfx = 'breathe'; if (set.eq === 'off') set.eq = 'on'; set.animV = 2; if (localStorage.getItem('ghm-set')) localStorage.setItem('ghm-set', JSON.stringify(set)); }
+// 3.0: quem nunca mexeu na aparência passa para a nova; quem escolheu fonte ou fundo fica com a escolha
+if ((set.lookV || 0) < 3) { const old = set.font === 'serif' && set.body === 'system' && set.bg === 'plain'; if (old) Object.assign(set, { font: LOOK_DEF.font, body: LOOK_DEF.body, bg: LOOK_DEF.bg });
+  if (localStorage.getItem('ghm-set')) Object.assign(set, old && set.theme === 'dark' && set.accent === LOOK_DEF.accent ? LOOK_START : { shell: 'glass', accent: savedSet.accent || LOOK_DEF.accent }); // tema ou cor escolhidos ficam, no Vidro
+  set.lookV = 3; if (localStorage.getItem('ghm-set')) localStorage.setItem('ghm-set', JSON.stringify(set)); }
 const I18N_AUTO = {}; // idioma -> { textos traduzidos automaticamente }
 try { const c = JSON.parse(localStorage.getItem('ghm-i18n-' + set.lang) || 'null'); if (c?.d) I18N_AUTO[set.lang] = c.d; } catch {}
 const T = (k, ...a) => { let s = I18N[set.lang]?.[k] ?? I18N_AUTO[set.lang]?.[k] ?? I18N.en[k] ?? I18N.pt[k] ?? k; a.forEach((v, i) => s = s.replaceAll(`{${i}}`, v)); return s; };
@@ -49,17 +64,28 @@ const isLight = () => LIGHT.includes(document.documentElement.dataset.theme);
 const onColor = hex => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b > .4 ? '#000' : '#fff'; };
 console.assert(onColor('#ffffff') === '#000' && onColor('#ff5a1f') === '#fff' && onColor('#a3e635') === '#000', 'onColor');
 let coverHot = ''; // cor tirada da capa (opção "Cor da capa")
+// Android: a largura da página vira a da tela dividida pelo zoom (e muda de novo ao girar o aparelho)
+function viewZoom(z) {
+  const w = Math.round(innerWidth * (window.visualViewport?.scale || 1) / z), c = (z === 1 ? 'width=device-width,initial-scale=1' : `width=${w},initial-scale=${z},minimum-scale=${z},maximum-scale=${z}`) + ',viewport-fit=cover', m = document.querySelector('meta[name=viewport]');
+  if (m.content !== c) m.content = c;
+}
+if (!window.ghm) addEventListener('resize', () => viewZoom(+document.documentElement.style.getPropertyValue('--z') || 1));
 function applySettings() {
   const h = document.documentElement;
   h.dataset.theme = set.theme === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : set.theme;
-  for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1', 'pfx', 'lyfx', 'cfx', 'eq']) h.dataset[k] = set[k];
-  const hot = MONO[h.dataset.theme] || (set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f');
+  for (const k of ['font', 'body', 'anim', 'grid', 'bar', 'corners', 'covers', 'bg', 'h1', 'pfx', 'lyfx', 'cfx', 'eq', 'shell', 'wall']) h.dataset[k] = set[k];
+  if (set.shell !== 'gallery') h.dataset.wall = 'mosaic'; // as paredes são só da Galeria
+  h.classList.toggle('npfull', set.covers !== 'round' && set.cfx !== 'spin'); h.classList.toggle('nplight', set.shell === 'gallery' && isLight());
+  let hot = MONO[h.dataset.theme] || (set.accent === 'cover' ? coverHot || '#ff5a1f' : /^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f');
+  if (isLight()) hot = { '#ffffff': '#111111', '#d7ff3f': '#5c7a00' }[hot] || hot; // o branco do Imersivo e o verde do Trilho sumiriam no tema claro
   h.style.setProperty('--hot', hot);
   h.style.setProperty('--onhot', onColor(hot));
   h.style.setProperty('--lys', { s: .82, m: 1, l: 1.2, xl: 1.4 }[set.ly] || 1);
-  h.style.zoom = { s: .9, m: 1, l: 1.12, xl: 1.25 }[set.size] || 1;
+  // tamanho do texto: zoom da página inteira, para o layout se reorganizar como numa tela menor em vez de as coisas se atropelarem
+  const z = { s: .9, m: 1, l: 1.12, xl: 1.25 }[set.size] || 1; h.style.setProperty('--z', z); // --z: os botões da janela não acompanham
+  if (window.ghm) window.ghm.zoom(z); else viewZoom(z);
   h.lang = locale();
-  if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(isLight() && !h.classList.contains('npopen')); }
+  if (window.ghm) { h.classList.add('desk'); window.ghm.titleBar?.(isLight() && (!h.classList.contains('npopen') || h.classList.contains('nplight'))); }
   document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = T(e.dataset.i18n));
   document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
   document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = T(e.dataset.i18nPh));
@@ -68,7 +94,7 @@ function applySettings() {
 
 // ---------- Perfil (aba Conta): foto, nome e @usuário. Fica em set.prof, então vai junto na sincronização entre aparelhos ----------
 const prof = () => ({ name: '', user: '', photo: '', ...(set.prof || {}) });
-const profSet = p => { set.prof = { ...prof(), ...p }; saveSet(); };
+const profSet = p => { set.prof = { ...prof(), ...p }; saveSet(); mePaint(); };
 const profUser = s => String(s || '').toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_.]/g, '').slice(0, 20);
 const profFirst = () => (prof().name || '').trim().split(/\s+/)[0].slice(0, 14);
 const PHOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;

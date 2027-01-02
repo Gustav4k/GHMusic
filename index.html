@@ -11,26 +11,44 @@
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/features.css">
+<link rel="stylesheet" href="css/vidro.css">
+<link rel="stylesheet" href="css/effects.css">
+<link rel="stylesheet" href="css/gallery.css">
+<link rel="stylesheet" href="css/layouts.css">
 </head>
 <body>
 <header>
   <div class="logo">GH<span>Music</span></div>
-  <nav aria-label="Menu">
-    <button data-view="home" data-i18n="navStart" aria-current="true"></button>
-    <button data-view="trend" data-i18n="navHome"></button>
-    <button data-view="playlists" data-i18n="navPlaylists"></button>
-    <button data-view="offline" data-i18n="navOffline"></button>
-    <button data-view="local" data-i18n="navLocal"></button>
-    <button data-view="favs" data-i18n="navFavs"></button>
-  </nav>
-  <button class="ib" id="srchbtn" data-i18n-al="navSearch" data-icon="search" aria-pressed="false"></button>
-  <button class="ib" id="bellbtn" data-i18n-al="notes" data-icon="bell" aria-expanded="false"></button>
-  <button class="ib" id="setbtn" data-i18n-al="settings" data-icon="gear"></button>
+  <button id="totop" data-i18n-al="toTop" hidden><span data-icon="down"></span><b id="stitle"></b></button>
+  <div class="hact">
+    <button class="ib" id="djorb" hidden data-i18n-al="djOpen" data-icon="spark"></button>
+    <button class="ib" id="srchbtn" data-i18n-al="navSearch" data-icon="search" aria-pressed="false"></button>
+    <button class="ib" id="bellbtn" data-i18n-al="notes" data-icon="bell" aria-expanded="false"></button>
+    <button class="ib" id="setbtn" data-i18n-al="settings" data-icon="gear"></button>
+    <button id="mebtn" data-i18n-al="mnMe" aria-haspopup="menu" aria-expanded="false"></button>
+  </div>
 </header>
+<div id="memenu" role="menu" data-i18n-al="mnMe" hidden></div>
+<nav aria-label="Menu">
+  <button data-view="home" data-i18n-al="navStart" aria-current="true"><span data-icon="home"></span><span data-i18n="navStart"></span></button>
+  <button data-view="trend" data-i18n-al="navHome"><span data-icon="flameF"></span><span data-i18n="navHome"></span></button>
+  <button data-view="playlists" data-i18n-al="navPlaylists"><span data-icon="lib"></span><span data-i18n="navPlaylists"></span></button>
+  <button data-view="offline" data-i18n-al="navOffline"><span data-icon="dlF"></span><span data-i18n="navOffline"></span></button>
+  <button data-view="local" data-i18n-al="navLocal"><span data-icon="phoneF"></span><span data-i18n="navLocal"></span></button>
+  <button data-view="favs" data-i18n-al="navFavs"><span data-icon="heartF"></span><span data-i18n="navFavs"></span></button>
+</nav>
 <div id="bgfx" aria-hidden="true"><img alt=""></div>
+<aside id="nowbox" hidden>
+  <img id="nbart" alt="">
+  <div class="nbtxt"><small data-i18n="qpNow"></small><h2 id="nbtitle"></h2><p id="nbartist"></p></div>
+  <div class="nbbtns"><button id="nbplay" data-i18n-al="play" data-icon="play"></button><button class="btn" id="nbqueue" data-i18n="navQueue"></button><button class="btn" id="nbrec" data-i18n-al="recTitle" data-icon="listen"></button></div>
+  <div id="nbly"></div>
+  <div id="nbnextbox"><small data-i18n="qpNext"></small><div id="nbnext"></div></div>
+</aside>
 <section id="notep" hidden aria-labelledby="notet">
   <div class="nhead"><h2 id="notet" data-i18n="notes"></h2><button id="noteall" data-i18n="notesRead"></button></div>
   <div id="notelist" role="list"></div>
+  <div id="noteweek"></div>
 </section>
 <section id="rw" hidden role="dialog" aria-modal="true" aria-labelledby="rwt"></section>
 
@@ -77,7 +95,7 @@
   <p class="a wizsafe" data-i18n="wizSafe"></p>
 </dialog>
 
-<dialog id="intro" aria-labelledby="introt">
+<dialog id="intro" aria-labelledby="introt" autofocus tabindex="-1">
   <span class="introic" id="introic" aria-hidden="true"></span>
   <h2 id="introt"></h2>
   <p class="a" id="introp"></p>
@@ -248,17 +266,21 @@
   </form>
 </dialog>
 
-<dialog id="upd" aria-labelledby="updt">
-  <form method="dialog" class="x"><button data-i18n-al="close" data-icon="close"></button></form>
-  <h2 id="updt"></h2>
-  <p class="a" id="updver"></p>
-  <h3 data-i18n="updNew"></h3>
-  <div id="updnotes" class="help" style="white-space:pre-line;font-size:14px;color:var(--ink)"></div>
-  <p class="a" id="updmsg" role="status" style="margin-top:12px"></p>
-  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn hot" id="updgo" data-i18n="updDownload"></button><button class="btn" id="updlater" data-i18n="updLater"></button></div>
+<dialog id="upd" aria-labelledby="updt" autofocus tabindex="-1">
+  <div class="uphead">
+    <h2 id="updt" data-i18n="updSoft"></h2>
+    <p id="updmsg" role="status"></p>
+    <progress id="updbar" max="100" value="0" aria-labelledby="updt" hidden></progress>
+  </div>
+  <div class="upbody" tabindex="0" aria-labelledby="updnews">
+    <p class="uplbl" id="updnews" data-i18n="updNews"></p>
+    <img id="updimg" alt="" hidden>
+    <div id="updnotes"></div>
+  </div>
+  <div class="upfoot"><button id="updlater" data-i18n="updLater"></button><button id="updgo" data-i18n="updDownload"></button><button id="updstop" data-i18n="cancel" hidden></button></div>
 </dialog>
 <div id="ytbox" class="off" hidden><div id="yt"></div></div>
-<button id="djorb" hidden data-i18n-al="djOpen" data-icon="spark"></button>
+<div id="dockfade" aria-hidden="true"></div>
 <div id="djsay" role="status" aria-live="polite"></div>
 <section id="djp" hidden aria-labelledby="djt">
   <button class="x" id="djx" data-i18n-al="close" data-icon="close"></button>
@@ -266,6 +288,7 @@
   <p id="djline"></p>
   <div class="djchips" id="djchips"></div>
   <form id="djask" hidden><input id="djq" maxlength="200" data-i18n-ph="djAskPh" data-i18n-al="djAskPh"><button class="btn hot" data-i18n="djAskGo"></button></form>
+  <div id="djmore"></div>
   <div class="set"><span><b data-i18n="djAuto"></b><small data-i18n="djAutoHint"></small></span><button class="sw" id="djauto" role="switch"></button></div>
   <div id="djdna"></div>
 </section>

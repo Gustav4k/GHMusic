@@ -9,7 +9,7 @@ Player de música grátis para Windows e Android, com o código público. Sem co
 
 ### [⬇ Baixar para Windows](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.exe) · [⬇ Baixar para Android](https://github.com/Gustav4k/GHMusic/releases/latest/download/GHMusic.apk)
 
-![Buscar, tocar e acompanhar a letra](docs/img/demo.gif)
+![A tela inicial, uma playlist, a letra e o estilo Galeria](docs/img/demo.gif)
 
 | Tocando agora, com a letra | Sua playlist | No celular |
 |---|---|---|
@@ -35,7 +35,7 @@ Player de música grátis para Windows e Android, com o código público. Sem co
 - **Playlists e fila:** cole o link de uma playlist pública do Spotify ou do SoundCloud para importar; o ＋ de cada disco põe a música na fila.
 - **Letras:** acompanhando o tempo ([LRCLIB](https://lrclib.net) e outras bases), com ajuste de atraso e tradução.
 - **Offline:** baixe músicas do Audius (quando o artista libera) e toque arquivos MP3, FLAC, M4A, OGG e WAV. Músicas comerciais não podem ser baixadas.
-- **Sua cara:** temas, cores, fontes, tamanho do texto, português, inglês, espanhol e outros idiomas.
+- **Sua cara:** 14 estilos prontos (Vidro, Galeria, Museu, Polaroid…), temas, cores, fontes, tamanho do texto, português, inglês, espanhol e outros idiomas.
 - **Extras:** despertador, timer para dormir, reconhecimento de música, widgets no Android e mini player no PC.
 
 ## Como criar a chave do YouTube (grátis, uma vez)

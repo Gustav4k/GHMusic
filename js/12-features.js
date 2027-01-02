@@ -87,7 +87,7 @@ function qzScreen({ info = '', msg = '', go = '', stage = false, opts = [] }) {
 function openQuiz() {
   qz = null; qzSilence();
   const any = qzMine().length;
-  qzScreen(!any ? { info: T('qzFew') } : { info: T('qzIntro', QZ_ROUNDS), msg: qzBest() ? T('qzBest', qzBest()) : '', go: T('qzStart') });
+  qzScreen(!any ? { info: T('qzFew') } : { info: T('qzIntro', QZ_ROUNDS), msg: qzBest() ? T('qzBest', qzBest()) : '', go: T('qzStart'), opts: [coverFan(qzMine())] });
   $('quizdlg').showModal();
 }
 const qzWait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, []))]); // internet lenta não prende o jogo

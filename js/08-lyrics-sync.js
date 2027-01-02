@@ -163,7 +163,7 @@ function openNp() {
   np.hidden = false;
   np.offsetHeight; // aplica a posição inicial antes de animar a subida
   np.classList.add('open'); lySynced();
-  document.documentElement.classList.add('npopen'); window.ghm?.titleBar?.(false); // fundo da letra é escuro: botões da janela brancos
+  document.documentElement.classList.add('npopen'); window.ghm?.titleBar?.(document.documentElement.classList.contains('nplight')); // fundo escuro (menos na Galeria clara): botões da janela brancos
   if (!history.state?.np) history.pushState({ np: 1 }, ''); // botão voltar do Android fecha a tela
   if (!lyRaf) lyRaf = requestAnimationFrame(lyFrame);
 }
@@ -182,6 +182,7 @@ window.ghmBack = () => {
   if (!$('trmenu').hidden) { trMenu(false); return true; }
   if (!$('slmenu').hidden) { slMenu(false); return true; }
   if (!$('spmenu').hidden) { spMenu(false); return true; }
+  if (!meMenu.hidden) { meOpen(false); return true; }
   if (!$('notep').hidden) { closeNotes(); return true; }
   if (!$('djp').hidden) { $('djp').hidden = true; return true; }
   if (!$('rw').hidden) { closeRw(); return true; }

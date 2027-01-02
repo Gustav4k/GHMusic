@@ -386,6 +386,7 @@ function renderDj() {
   if (djKey) { chip('djChill', () => djSet('chill')); chip('djEnergy', () => djSet('energy')); chip('djFocus', () => djSet('focus')); }
   if (idx >= 0) chip('djQueue', () => djSet('mix', '', 'queue'));
   $('djask').hidden = !djKey;
+  djMore();
   const a = $('djauto'); a.setAttribute('aria-checked', !!set.djAuto); a.onclick = () => { set.djAuto = !set.djAuto; saveSet(); renderDj(); };
   $('djdna').textContent = djDna();
   if (!$('djline').textContent) $('djline').textContent = T('djHello', T('djG' + period(new Date().getHours())));

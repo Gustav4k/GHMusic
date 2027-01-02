@@ -6,7 +6,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ghm-test-')), port = 9200
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const app = spawn(require('electron'), ['.', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--mute-audio',
   '--autoplay-policy=no-user-gesture-required', '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
-  { cwd: path.join(__dirname, '..'), stdio: 'ignore' });
+  { cwd: path.join(__dirname, '..'), stdio: 'ignore', env: { ...process.env, GHM_BG: '1' } });
 const gone = new Promise(r => app.on('exit', r));
 
 let ws, seq = 0;
@@ -54,6 +54,7 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
 (async () => {
   await connect();
   for (const d of ['Runtime', 'Page', 'Log']) await send(d + '.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // a janela de teste nunca recebe o foco de verdade
   await until('typeof mergeDoc === "function"', 'abrir o app');
   const ok = name => console.log('  ok', name);
   await until(`$('intro').open`, 'apresentação na primeira abertura');
@@ -109,6 +110,75 @@ const playing = '!audio.paused && audio.currentTime > 0.2';
   assert.deepStrictEqual(await ev('[isOff(tr), edits.dz_9.d]'), [true, 7]); ok('troca o áudio da música');
   await ev(`openEdit(tr); $('edreset').click(); $('edsave').click()`); await until(`!edits.dz_9 && audio.src === tr.src`, 'voltar ao áudio original');
   assert.strictEqual(await ev(`(async () => !!(await idb.kvGet('ea:dz_9')))()`), false); ok('volta ao áudio original');
+  // janela de atualização: pergunta, baixa com barra, cancela e volta a perguntar se der erro
+  await ev(`(() => { window.__f = window.fetch; window.fetch = async u => new Response(JSON.stringify({ tag_name: 'v99.0.0', body: '## O que mudou\\n\\n- **Tela** <b>nova</b>\\n\\n## English\\n\\n## New\\n\\n- Screen', assets: ['GHMusic.exe', 'GHMusic.apk'].map(name => ({ name, browser_download_url: 'https://example.invalid/' + name })) })); return checkUpdate(true); })()`);
+  assert.deepStrictEqual(await ev(`[$('upd').open, $('updgo').hidden, $('updstop').hidden, $('updbar').hidden, $('updnotes').innerText.includes('<b>nova</b>')]`), [true, false, true, true, true]);
+  await ev(`updRun = ++updSeq; updState('load', T('updGet', '99.0.0')); updSay(43, 'updInstalling')`);
+  assert.deepStrictEqual(await ev(`[$('updbar').value, $('updbar').hidden, $('updgo').hidden, $('updstop').hidden]`), [43, false, true, false]);
+  await ev(`checkUpdate(true)`); assert.strictEqual(await ev(`$('updbar').value`), 43, 'procurar de novo reiniciou o download');
+  await ev(`$('updstop').click(); updSay(60, 'updInstalling')`);
+  assert.deepStrictEqual(await ev(`[$('upd').open, updRun, $('updbar').value, localStorage.getItem('ghm-upd-skip')]`), [false, 0, 43, '99.0.0']);
+  await ev(`checkUpdate(true)`); await ev(`installUpdate()`); // endereço inválido: o main.js recusa
+  assert.deepStrictEqual(await ev(`[$('updmsg').textContent === T('updErr'), $('updgo').hidden, updRun]`), [true, false, 0]);
+  await ev(`$('updlater').click(); window.fetch = __f; localStorage.removeItem('ghm-upd-skip')`); ok('janela de atualização: baixar, cancelar e erro');
+  // menus e efeitos: menu do perfil (teclado), voltar ao topo, prateleiras, botão magnético e cartão que inclina
+  const mouse = (type, x, y) => send('Input.dispatchMouseEvent', { type, x, y, ...(type === 'mouseMoved' ? {} : { button: 'left', clickCount: 1 }) });
+  const mid = async (sel, fx = .5, fy = .5) => JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return JSON.stringify([r.left + r.width * ${fx}, r.top + r.height * ${fy}]); })()`));
+  await ev(`document.querySelectorAll('dialog[open]').forEach(d => d.close()); closeNp(); show('playlists'); $('mebtn').click()`);
+  assert.deepStrictEqual(await ev(`[$('memenu').hidden, document.activeElement.textContent, $('memenu').querySelectorAll('button').length >= 7]`), [false, 'Conta', true]);
+  await ev(`document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  assert.deepStrictEqual(await ev(`[$('memenu').hidden, document.activeElement.id]`), [true, 'mebtn']); ok('menu do perfil abre, anda e fecha pelo teclado');
+  assert.strictEqual(await ev(`document.querySelectorAll('.gtiles button').length`), 12);
+  await ev(`document.body.style.minHeight = '4000px'; scrollTo({ top: 1500, behavior: 'instant' })`); await until(`!$('totop').hidden && document.documentElement.classList.contains('scrolled')`, 'botão de voltar ao topo');
+  for (let k = 0, done = false; !done; k++) { // o mouse de verdade passando pela janela pode interromper o arraste: até 3 tentativas
+    await ev(`scrollTo({ top: 1500, behavior: 'instant' })`); await sleep(200);
+    const [x, y] = await mid('#sbar i'); await mouse('mousePressed', x, y); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: y + 80, button: 'left', buttons: 1 });
+    done = await until('scrollY > 1600', 'arrastar a barra de rolagem', 2000).then(() => true, e => { if (k === 2) throw e; }); await mouse('mouseReleased', x, y + 80);
+  }
+  ok('barra de rolagem arrasta');
+  await ev(`$('totop').click()`); await until('scrollY === 0', 'voltar ao topo'); await until(`$('totop').hidden && !document.documentElement.classList.contains('scrolled')`, 'esconder o botão no topo');
+  await ev(`document.body.style.minHeight = ''`); ok('voltar ao topo');
+  await until(`![...document.querySelectorAll('.rv')].some(e => { const r = e.getBoundingClientRect(); return r.top < innerHeight * .9 && r.bottom > 0; })`, 'nada escondido dentro da tela'); ok('nada fica escondido na tela');
+  if (await ev('fxOn()')) {
+    await ev(`closeNp(); show('playlists')`); await sleep(1100);
+    const [bx, by] = await mid('#plgo', .9, .5); await mouse('mouseMoved', bx, by); await until(`parseFloat(document.querySelector('#plgo').style.translate) > 1`, 'botão magnético');
+    await ev(`document.querySelector('.gtiles button').scrollIntoView({ block: 'center', behavior: 'instant' })`); await sleep(700);
+    const [cx, cy] = await mid('.gtiles button', .9, .5); await mouse('mouseMoved', cx, cy); await until(`/rotateY\\([1-9]/.test(document.querySelector('.gtiles button').style.transform) && !document.querySelector('#plgo').style.translate`, 'cartão que inclina');
+    await mouse('mouseMoved', 3, 300); await until(`!document.querySelector('.tilting')`, 'cartão volta ao lugar'); ok('botão magnético e cartão que inclina');
+  }
+  // estilos prontos: em todos, o menu, o play e a busca continuam clicáveis (nada por cima)
+  await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await ev(`closeNp(); show('home'); scrollTo({ top: 0, behavior: 'instant' })`); await sleep(700);
+  for (const p of await ev('Object.keys(PRESETS)')) {
+    await ev(`Object.assign(set, LOOK_DEF, PRESETS.${p}); saveSet()`); await sleep(120);
+    assert.deepStrictEqual(await ev(`['nav [data-view=playlists]', 'footer [data-ctl=play]', '#srchbtn', '#mebtn', '#djorb'].filter(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })`), [], 'coberto no estilo ' + p);
+  }
+  await ev(`Object.assign(set, LOOK_DEF); saveSet()`); await send('Emulation.clearDeviceMetricsOverride'); ok('todos os estilos deixam o menu e o player à mão');
+  // nada por cima de nada: telas x tamanhos de janela x estilos x tamanho do texto x idioma
+  const OVER = require('./overlap.js'), over = [];
+  await ev(`set.anim = 'off'; document.querySelectorAll('dialog[open]').forEach(d => d.close()); show('home')`);
+  await ev(`window.__x = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'position:fixed;left:0;top:0' })); $('mebtn').style.translate = '-30px 0'`); await sleep(400);
+  assert((await ev(OVER)).length, 'o verificador precisa acusar dois botões sobrepostos'); await ev(`__x.remove(); $('mebtn').style.translate = ''`);
+  for (const [w, h] of [[1440, 900], [1280, 800], [900, 700], [380, 640], [844, 390]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    for (const [p, size, lang] of [['prGlass', 'xl', 'es'], ['prGallery', 'm', 'pt'], ['prPolaroid', 'l', 'en'], ['prRail', 'm', 'pt'], ['prRail', 'xl', 'es'], ['prImmersive', 'm', 'pt'], ['prImmersive', 'l', 'en']]) {
+      await ev(`Object.assign(set, LOOK_DEF, PRESETS.${p}, { size: '${size}', lang: '${lang}', anim: 'off' }); saveSet()`); await sleep(150);
+      for (const go of [`show('home')`, `show('home'); document.body.style.minHeight = '3000px'; scrollTo({ top: 900, behavior: 'instant' })`, `show('playlists'); $('djorb').click()`, `show('search'); $('mebtn').click()`, `$('setbtn').click()`, `tryOpenNp()`]) {
+        await ev(`meOpen(false); $('djp').hidden = true; document.body.style.minHeight = ''; document.querySelectorAll('dialog[open]').forEach(d => d.close()); if ($('np').classList.contains('open')) closeNp()`);
+        await ev(go); await sleep(go === 'tryOpenNp()' ? 400 : 120);
+        for (const x of await ev(OVER)) over.push(`${w}x${h} ${p} ${size} ${lang} ${go}: ${x}`);
+      }
+    }
+  }
+  assert.deepStrictEqual(over, []); ok('nada fica por cima de nada (210 telas)');
+  await ev(`closeNp(); Object.assign(set, LOOK_DEF, { size: 'm', lang: 'pt', anim: 'full' }); saveSet(); show('home')`); await send('Emulation.clearDeviceMetricsOverride');
+  await ev(`favs = [tr, { ...tr, id: 'dz_10', title: 'B' }, { ...tr, id: 'dz_11', title: 'C' }]; openMade('favs')`); assert.strictEqual(await ev(`document.querySelectorAll('#list .row').length`), 3); ok('listas prontas abrem');
+  // quem vem da 2.7: aparência de fábrica abre no Imersivo; quem escolheu tema, cor ou fonte fica com a escolha
+  for (const [o, want] of [[{}, ['immersive', '#ffffff', 'dark', 'inter']], [{ theme: 'light' }, ['glass', '#ff5a1f', 'light', 'inter']], [{ accent: '#3d8bff' }, ['glass', '#3d8bff', 'dark', 'inter']], [{ font: 'syne' }, ['glass', '#ff5a1f', 'dark', 'syne']]]) {
+    await ev(`localStorage.setItem('ghm-set', JSON.stringify(${JSON.stringify({ theme: 'dark', accent: '#ff5a1f', font: 'serif', body: 'system', bg: 'plain', animV: 2, lang: 'pt', langAuto: false, ...o })}))`);
+    await reload(); assert.deepStrictEqual(await ev('[set.shell, set.accent, set.theme, set.font]'), want);
+  }
+  ok('a aparência escolhida sobrevive à atualização');
   assert.deepStrictEqual(errors, []); ok('nenhum erro na página');
 })().then(() => console.log('e2e: tudo certo'), e => { console.error('e2e FALHOU:', e.message, errors.length ? '\n' + errors.join('\n') : ''); process.exitCode = 1; })
   .finally(async () => {

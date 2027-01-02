@@ -140,6 +140,22 @@ test('atualização: só o .exe das releases deste repositório', async () => {
   }
 });
 
+test('atualização: cancelar para o download, apaga o arquivo e estranho não cancela', async () => {
+  const url = 'https://github.com/Gustav4k/GHMusic/releases/download/v9.9.9/GHMusic.exe', part = path.join(path.dirname(tmp), 'GHMusic-9.9.9.exe.part'), old = reply;
+  let signal;
+  reply = (_u, opt) => { signal = opt.signal; let n = 0; return { ok: true, status: 200, headers: new Map([['content-length', '100']]), body: { getReader: () => ({
+    read: () => n++ ? new Promise((_, rej) => signal.addEventListener('abort', () => rej(signal.reason))) : Promise.resolve({ done: false, value: new Uint8Array(40) }) }) } }; };
+  try {
+    const before = spawned.length, going = call('update', fromPage, url, '9.9.9', 'sha256:' + 'a'.repeat(64)); going.catch(() => {});
+    for (let i = 0; i < 400 && !fs.existsSync(part); i++) await new Promise(r => setTimeout(r, 5));
+    assert(fs.existsSync(part), 'o download não começou');
+    for (const e of strangers) call('updateCancel', e);
+    assert.strictEqual(signal.aborted, false, 'um estranho cancelou a atualização');
+    call('updateCancel', fromPage);
+    await assert.rejects(going); assert.strictEqual(fs.existsSync(part), false, 'sobrou arquivo pela metade'); assert.strictEqual(spawned.length, before);
+  } finally { reply = old; }
+});
+
 test('getText: só as páginas da lista, sem travessia', async () => {
   for (const url of ['https://example.com/', 'http://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC', 'file:///C:/Windows/win.ini', 'https://localhost/',
     'https://soundcloud.com/../x/y', 'https://genius.com/../../etc-lyrics', 'https://open.spotify.com.evil.example/embed/track/4uLU6hMCjMI75M1A2tKUQC',

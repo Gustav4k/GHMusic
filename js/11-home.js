@@ -176,7 +176,7 @@ function paintBell() {
 }
 const ago = at => { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? T('agoNow') : m < 60 ? T('agoMin', m) : m < 1440 ? T('agoH', Math.round(m / 60)) : T('agoD', Math.round(m / 1440)); };
 function renderNotes() {
-  const list = $('notelist');
+  const list = $('notelist'); $('noteweek').replaceChildren(weekChart());
   if (!notes.length) { list.replaceChildren(el('p', 'help', T('notesEmpty'))); return; }
   list.replaceChildren(...notes.map(n => {
     const [icn, tk, bk] = NOTE[n.k] || NOTE.upd;
@@ -208,7 +208,8 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#notep, #
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotes(); });
 const mdText = s => String(s || '').replace(/\r/g, '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
 // Novidades: em português primeiro e, depois do título "English", em inglês
-const relText = s => { const [pt, en] = String(s || '').split(/^## English\s*$/m); return mdText(set.lang === 'pt' || !en ? pt : en); };
+const relLang = s => { const [pt, en] = String(s || '').split(/^## English\s*$/m); return set.lang === 'pt' || !en ? pt : en; };
+const relText = s => mdText(relLang(s));
 
 // ---------- Capa: cor de destaque e fundo ----------
 function coverAccent(src) {
@@ -277,6 +278,7 @@ function paintCount(anim) {
 function hSection(k, more, content) {
   const s = el('section', 'hsec'), h = el('h3', null, T(k));
   if (more) { const b = el('button', null, T(more[0])); b.onclick = more[1]; h.append(b); }
+  { const a = el('span', 'harr'); for (const [d, i, k2] of [[-1, 'back', 'shBack'], [1, 'fwd', 'shFwd']]) { const b = el('button'); b.type = 'button'; b.dataset.d = d; b.innerHTML = ic(i); b.setAttribute('aria-label', T(k2)); b.title = T(k2); a.append(b); } h.append(a); }
   s.append(h, content); return s;
 }
 function scroller(list) {
@@ -580,8 +582,11 @@ function showHome() {
       mk('snbtn', 'moon', T('shNight'), T('snTitle'), openNight), mk('wkbtn', 'alarm', alarmShort(alarmCfg()), T('alMenu'), openAlarm));
     c.append(btns); }
   wrap.append(c, rwBanner());
-  if (set.hRecent) { const r = recentTracks(); if (r.length) wrap.append(hSection('hRecent', null, scroller(r))); }
-  if (set.hArtists) {
+  if (set.hRecent) { const r = recentTracks(); if (r.length) { const s = hSection('hRecent', null, scroller(set.shell === 'gallery' && r.length < 12 ? uniqBy([...r, ...topPlayed(), ...libTracks()], sameKey).slice(0, 12) : r)); // Galeria: completa a parede com o que é seu
+     s.classList.add('posters'); { const h = s.querySelector('.hscroll'); h.dataset.w = [12, 9, 6, 3].find(n => h.childElementCount >= n) || 1; } // quantas capas fecham a parede sem buraco
+     wrap.append(s); } }
+  if (!newbie) { wrap.append(homeCards()); const m = madeTiles(), pl = plTiles(); if (m.length) wrap.append(shelf('svMade', tileRow(m))); if (pl.length) wrap.append(hSection('navPlaylists', ['hAll', () => show('playlists')], tileRow(pl))); }
+  if (set.hArtists && newbie) { // com gosto conhecido, os artistas aparecem no cartão ao lado das mais ouvidas
     let arts = yearArtists(new Date().getFullYear()).slice(0, 10);
     if (arts.length < 4) arts = [...arts, ...djProfile().top.filter(n => !arts.some(a => a[0] === n)).slice(0, 8 - arts.length).map(n => [n, 0])];
     if (arts.length) {

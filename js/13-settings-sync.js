@@ -1,4 +1,5 @@
 // ---------- Tela de configurações ----------
+const THUMB = { dark: ['#161616', '#fff'], light: ['#fff', '#111'], amoled: ['#000', '#fff'], midnight: ['#0a0f1f', '#eef1ff'], forest: ['#0c1411', '#eaf4ee'], sepia: ['#f2e8d5', '#2b2117'], rose: ['#fff3f5', '#2a0f17'], bw: ['#000', '#fff'], wb: ['#fff', '#000'] }; // fundo e texto da miniatura
 function renderSettings() {
   $('sett').textContent = T('settings');
   const body = $('setbody');
@@ -28,8 +29,10 @@ function renderSettings() {
   if (window.ghm || SYA) row('sAiLive', sw(set.aiLive, on => { set.aiLive = on; saveSet(); if (!on) liveStop(); }), 'sAiLiveHint');
   row('sAutoLy', sw(set.autoLy, on => { set.autoLy = on; saveSet(); }), 'sAutoLyHint');
   h3('sAppearance');
-  const pr = el('div', 'djchips');
-  for (const k of Object.keys(PRESETS)) { const b = el('button', null, T(k)); b.onclick = () => { Object.assign(set, LOOK_DEF, PRESETS[k]); saveSet(); coverLook(); renderSettings(); }; pr.append(b); }
+  const pr = el('div', 'styles');
+  for (const k of Object.keys(PRESETS)) { const P = { ...LOOK_DEF, ...PRESETS[k] }, b = el('button'), th = el('span', `sthumb ${P.shell === 'gallery' ? 'gal' : ''} ${P.wall}`), [bg, fg] = THUMB[P.theme] || THUMB.dark;
+    th.style.cssText = `--bg:${bg};--fg:${fg};--ac:${MONO[P.theme] || (P.accent === 'cover' ? coverHot || '#c98a1b' : P.accent)}`; th.append(...Array.from({ length: 5 }, () => el('i'))); b.append(th, T(k));
+    b.setAttribute('aria-pressed', Object.keys(LOOK_DEF).every(x => set[x] === P[x])); b.onclick = () => { Object.assign(set, LOOK_DEF, PRESETS[k]); saveSet(); coverLook(); renderSettings(); if (view === 'home') show('home'); }; pr.append(b); }
   row('sPresets', pr, 'sPresetsHint');
   const thr = row('sTheme', seg('theme', [['dark', 'thDark'], ['light', 'thLight'], ['amoled', 'thAmoled'], ['midnight', 'thMidnight'], ['forest', 'thForest'], ['sepia', 'thSepia'], ['rose', 'thRose'], ['bw', 'thBW'], ['wb', 'thWB'], ['auto', 'thAuto']]));
   if (MONO[document.documentElement.dataset.theme]) thr.querySelector('span').append(el('small', null, T('thMonoHint')));
@@ -43,18 +46,20 @@ function renderSettings() {
   pick.onclick = () => openColor(/^#[0-9a-f]{6}$/i.test(set.accent) ? set.accent : '#ff5a1f', c => { set.accent = c; saveSet(); renderSettings(); });
   sws.append(cov, pick);
   row('sAccent', sws);
-  row('sFont', seg('font', [['serif', 'fSerif', 'Georgia,serif'], ['sans', 'fSans', '"Segoe UI",system-ui'], ['fraunces', 'fFraunces', 'Fraunces'], ['grotesk', 'fGrotesk', '"Space Grotesk"'], ['bebas', 'fBebas', '"Bebas Neue"'], ['syne', 'fSyne', 'Syne'], ['caveat', 'fCaveat', 'Caveat'], ['mono', 'fMono', '"JetBrains Mono"']]));
+  row('sFont', seg('font', [['inter', 'bInter', 'Inter'], ['serif', 'fSerif', 'Georgia,serif'], ['sans', 'fSans', '"Segoe UI",system-ui'], ['fraunces', 'fFraunces', 'Fraunces'], ['grotesk', 'fGrotesk', '"Space Grotesk"'], ['bebas', 'fBebas', '"Bebas Neue"'], ['syne', 'fSyne', 'Syne'], ['caveat', 'fCaveat', 'Caveat'], ['mono', 'fMono', '"JetBrains Mono"']]));
   row('sBody', seg('body', [['system', 'bSystem', 'system-ui'], ['inter', 'bInter', 'Inter'], ['atkinson', 'bAtk', 'Atkinson'], ['grotesk', 'fGrotesk', '"Space Grotesk"'], ['mono', 'fMono', '"JetBrains Mono"']]));
   row('sH1', seg('h1', [['solid', 'h1Solid'], ['outline', 'h1Outline'], ['grad', 'h1Grad']]));
   row('sSize', seg('size', [['s', 'szS'], ['m', 'szM'], ['l', 'szL'], ['xl', 'szXL']]));
   h3('sLayout');
   row('sGrid', seg('grid', [['big', 'grBig'], ['compact', 'grCompact'], ['list', 'grList']]));
+  row('sShell', seg('shell', [['glass', 'shGlass'], ['rail', 'shRail'], ['immersive', 'shImmersive'], ['gallery', 'shGallery']], homeAgain));
+  if (set.shell === 'gallery') row('sWall', seg('wall', [['mosaic', 'wlMosaic'], ['frame', 'wlFrame'], ['polaroid', 'wlPolaroid'], ['color', 'wlColor']]));
   row('sBar', seg('bar', [['float', 'barFloat'], ['dock', 'barDock'], ['mini', 'barMini']]));
   row('sCovers', seg('covers', [['square', 'cvSquare'], ['round', 'cvRound']]));
   row('sCorners', seg('corners', [['round', 'cnRound'], ['sharp', 'cnSharp']]));
   row('sBg', seg('bg', [['plain', 'bgPlain'], ['glow', 'bgGlow'], ['aurora', 'bgAurora'], ['grain', 'bgGrain']], coverLook));
   row('sLySize', seg('ly', [['s', 'szS'], ['m', 'szM'], ['l', 'szL'], ['xl', 'szXL']]));
-  const rs = el('button', 'btn'); rs.innerHTML = ic('refresh'); rs.append(T('sReset')); rs.onclick = () => { Object.assign(set, LOOK_DEF); saveSet(); renderSettings(); };
+  const rs = el('button', 'btn'); rs.innerHTML = ic('refresh'); rs.append(T('sReset')); rs.onclick = () => { Object.assign(set, LOOK_DEF, LOOK_START); saveSet(); renderSettings(); };
   row('sReset', rs);
   h3('sHomeSec');
   row('sHomeRecent', sw(set.hRecent, on => { set.hRecent = on; saveSet(); homeAgain(); }));
@@ -121,6 +126,7 @@ function renderSettings() {
     for (const [k, n] of [['bdHours', v.bdHours], ['bdSongs', v.bdSongs], ['bdArtists', v.bdArtists], ['bdStreak', v.bdStreak]]) { const b = el('button', null, T(k, n)); b.onclick = () => { $('settings').close(); openBadges(); }; chips.append(b); }
     const bg = el('button', null, T('bdCount', got, badgeList().length)); bg.onclick = () => { $('settings').close(); openBadges(); }; chips.append(bg);
     card.append(head, form, chips); cur.append(card);
+    const two = el('div', 'acctwo'), best = topPlayed(4); two.append(hCard(T('svWeekT'), weekChart())); if (best.length) two.append(hCard(T('svTop'), miniList(best, 4))); cur.append(two);
     cur.append(el('small', 'profnote', T('profNote')));
   }
   h3('sAccount');
@@ -181,13 +187,12 @@ function renderSettings() {
     const b = el('button', null, langOwn(l)); b.lang = l; b.append(el('small', null, sub)); b.setAttribute('aria-pressed', !set.langAuto && set.lang === l); b.onclick = () => setLang(l); lb.append(b);
   }
   cur.append(lb);
-  const ls = pickField(el('button', 'langsel'), v => setLang(v, true)); ls.dataset.title = T('sLang');
-  const geo = localStorage.getItem('ghm-geo') ? JSON.parse(localStorage.getItem('ghm-geo')).c : '';
-  const opts = [], op = (v, label) => opts.push([v, label]);
-  op('auto', T('langAuto') + (set.langAuto ? ` · ${langOwn(set.lang)}` + (geo ? ` (${geo})` : '') : ''));
-  for (const l of LANGS) op(l, langOwn(l));
-  ls.set(opts, set.langAuto ? 'auto' : set.lang);
-  row('sLang', ls, langBusy ? 'langPrep' : 'sLangHint');
+  const geo = localStorage.getItem('ghm-geo') ? JSON.parse(localStorage.getItem('ghm-geo')).c : '', lg = el('div', 'langgrid');
+  for (const l of ['auto', ...LANGS]) { // todos à vista, cada um no próprio idioma
+    const auto = l === 'auto', b = el('button', auto ? 'auto' : null, auto ? T('langAuto') + (set.langAuto ? ` · ${langOwn(set.lang)}` + (geo ? ` (${geo})` : '') : '') : langOwn(l));
+    if (!auto) b.lang = l; b.setAttribute('aria-pressed', auto ? !!set.langAuto : !set.langAuto && set.lang === l); b.onclick = () => setLang(l, true); lg.append(b);
+  }
+  cur.append(el('p', 'help langhint', T(langBusy ? 'langPrep' : 'sLangHint')), lg);
   h3('sData');
   const sb = el('button', 'btn'); sb.innerHTML = ic('sync') + T('open'); sb.onclick = () => { $('settings').close(); openSync(); };
   row('sSync', sb, 'sSyncHint');
@@ -202,6 +207,7 @@ function renderSettings() {
   const ub = el('button', 'btn'); ub.innerHTML = ic('refresh') + T('updCheck'); ub.onclick = () => { $('settings').close(); checkUpdate(true); };
   row('sAutoUpd', sw(set.autoUpd, on => { set.autoUpd = on; saveSet(); }), 'sAutoUpdHint');
   const vr = row('updCheck', ub); vr.querySelector('span').textContent = 'GHMusic'; vr.querySelector('span').append(el('small', null, T('sVersion', APP_VERSION)));
+  { const nw = el('div', 'relnotes'); cur.append(nw); relNotes().then(r => r && nw.append(el('h3', null, `${T('updNews')} · ${r.ver}`), ...noteLines(r.body))).catch(() => {}); }
   // como usar: um assunto por <details>, fechado até tocar
   box.help.append(el('p', 'a', T('hlIntro')), ...HELP.map(([k, n]) => {
     const d = el('details', 'howto'), ul = el('ul');
@@ -211,12 +217,17 @@ function renderSettings() {
   }));
   const cats = SET_CATS.filter(([c]) => box[c].childElementCount);
   if (!cats.some(([c]) => c === setCat)) setCat = cats[0][0];
+  for (const c of Object.values(box)) { // linhas seguidas do mesmo assunto formam um cartão
+    let g = null;
+    for (const n of [...c.children]) { if (!n.matches('.set, .howto')) { g = null; continue; } if (!g) n.before(g = el('div', 'sgroup')); g.append(n); }
+  }
   const tabs = $('settabs');
-  tabs.replaceChildren(...cats.map(([c, k]) => { const b = el('button', null, T(k) + (c === 'lang' && set.lang !== 'en' ? ' · Language' : '')); b.setAttribute('role', 'tab'); b.dataset.cat = c; b.onclick = () => setCatShow(c, true); return b; }));
+  tabs.replaceChildren(...cats.map(([c, k]) => { const b = el('button'); b.innerHTML = ic(SET_IC[c]); b.append(T(k) + (c === 'lang' && set.lang !== 'en' ? ' · Language' : '')); b.setAttribute('role', 'tab'); b.dataset.cat = c; b.onclick = () => setCatShow(c, true); return b; }));
   body.replaceChildren(...cats.map(([c]) => box[c]));
   setCatShow(setCat);
 }
 const SET_CATS = [['acc', 'scAccount'], ['lang', 'sLang'], ['help', 'scHelp'], ['look', 'scLook'], ['anim', 'scAnim'], ['ly', 'scLyrics'], ['play', 'scPlay'], ['dj', 'scDj'], ['gen', 'scGeneral'], ['upd', 'scUpdates']];
+const SET_IC = { acc: 'user', lang: 'globe', help: 'quiz', look: 'brush', anim: 'motion', ly: 'mic', play: 'play', dj: 'spark', gen: 'gear', upd: 'refresh' };
 const SET_OF = { sProfile: 'acc', sAccount: 'acc', sData: 'acc', sAppearance: 'look', sLayout: 'look', sHomeSec: 'look', sMotion: 'anim', sLyrics: 'ly', sPlayback: 'play', sWidget: 'play', sDj: 'dj', sLang: 'lang', sNotes: 'gen', sAbout: 'upd' };
 const HELP = [['hlPlay', 3], ['hlGest', 4], ['hlLib', 4], ['hlOff', 2], ['hlSleep', 2], ['hlLyr', 3], ['hlSyn', 2], ['hlRem', 3], ['hlDj', 2], ['hlBg', 2], ['hlRec', 4], ['hlQuiz', 2], ['hlRadio', 2], ['hlTime', 2], ['hlFocus', 2], ['hlNight', 2], ['hlSpeed', 2], ['hlDup', 2], ['hlFind', 2], ['hlOrg', 3], ['hlBlk', 2], ['hlRest', 2], ['hlAlm', 3], ['hlBd', 2], ['hlMore', 3]]; // [chave, quantos itens]
 console.assert(HELP.every(([k, n]) => ['pt', 'en', 'es'].every(l => I18N[l][k + 'T'] && I18N[l][k + n] && !I18N[l][k + (n + 1)])), 'ajuda: textos');
@@ -225,7 +236,7 @@ function setCatShow(c, byUser) {
   setCat = c;
   document.querySelectorAll('#setbody .setcat').forEach(d => { const on = d.dataset.cat === c; d.hidden = !on; if (on && byUser) { d.classList.remove('in'); void d.offsetWidth; d.classList.add('in'); setTimeout(() => d.classList.remove('in'), 400); } });
   document.querySelectorAll('#settabs button').forEach(b => { const on = b.dataset.cat === c; b.setAttribute('aria-selected', on); if (on && byUser) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-  if (byUser) $('settings').scrollTop = 0;
+  if (byUser) $('settings').scrollTop = $('setbody').scrollTop = 0; // celular rola a janela; PC, só o lado direito
 }
 const dlgOpening = d => { d.classList.add('opening'); setTimeout(() => d.classList.remove('opening'), 900); };
 $('setbtn').onclick = () => { renderSettings(); dlgOpening($('settings')); $('settings').showModal(); };
@@ -244,7 +255,7 @@ function openSettingsAt(id) { renderSettings(); $('settings').showModal(); const
 // Mescla: playlist/favorita/configuração/ajuste de letra = a mudança mais recente ganha (apagar também conta);
 // histórico e gosto = união; tempo ouvido = soma dos aparelhos. Chaves (YouTube/IA) não sincronizam.
 const SYNC_URL = 'https://ghmusic-sync.ghmusic.workers.dev/v1/';
-var SYNC_SKIP = new Set(['mini', 'lySync', 'lySyncA', 'aiProv', 'aiModel', 'animV']); // só fazem sentido em um aparelho
+var SYNC_SKIP = new Set(['mini', 'lySync', 'lySyncA', 'aiProv', 'aiModel', 'animV', 'lookV']); // só fazem sentido em um aparelho
 const syncDev = localStorage.getItem('ghm-dev') || (() => { const d = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ghm-dev', d); return d; })();
 var syncMeta = (() => { try { const m = JSON.parse(localStorage.getItem('ghm-meta') || '{}'); return { pl: {}, plDel: {}, fav: {}, set: {}, off: {}, ...m }; } catch { return { pl: {}, plDel: {}, fav: {}, set: {}, off: {} }; } })();
 const saveMeta = () => { try { localStorage.setItem('ghm-meta', JSON.stringify(syncMeta)); } catch {} };
@@ -369,8 +380,8 @@ function applyDoc(d) { // põe o resultado da mescla no app (sem marcar como mud
   if (!changed || document.querySelector('dialog[open]')) return;
   const y = scrollY;
   if (view === 'pl' && !playlists.some(p => p.id === openPl)) show('playlists'); // apagada no outro aparelho
-  else if (['pl', 'playlists', 'offline', 'local'].includes(view)) { refreshView(); scrollTo(0, y); }
-  else if (view === 'favs') { show(view); scrollTo(0, y); }
+  else if (['pl', 'playlists', 'offline', 'local'].includes(view)) { refreshView(); scrollTo({ top: y, behavior: 'instant' }); }
+  else if (view === 'favs') { show(view); scrollTo({ top: y, behavior: 'instant' }); }
 }
 // mesma informação, em qualquer ordem de chaves
 const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
@@ -704,7 +715,7 @@ function devRender() {
     return b;
   };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-  const kids = [row(DEV_KIND, devName, here && track ? T('devPlaying', track.title) : r ? T('devHere') : T('devThis'), here, r ? () => moveTo(syncDev) : null, syncDev)];
+  const kids = [...(track ? [trackLine(track)] : []), row(DEV_KIND, devName, here && track ? T('devPlaying', track.title) : r ? T('devHere') : T('devThis'), here, r ? () => moveTo(syncDev) : null, syncDev)];
   if (follow) {
     if (follow.rc) {
       const lab = el('label', 'devvol'), rg = el('input');
@@ -738,11 +749,13 @@ function devLayout() {
   else { $('lybtn').after(qb); side.insertBefore(d, side.querySelector('.vol')); }
 }
 // DJ, balão dele e vídeo ficam sempre acima do player, seja qual for a altura dele (formato, tela, área segura)
-function footRoom() { const f = document.querySelector('footer'); document.documentElement.style.setProperty('--foot', Math.round(f.offsetHeight + (parseFloat(getComputedStyle(f).bottom) || 0)) + 'px'); }
+const footSide = () => getComputedStyle(document.querySelector('footer')).flexDirection === 'column' && innerWidth >= 1180 && document.documentElement.dataset.shell === 'gallery'; // Galeria no PC: o player é um painel à esquerda, não ocupa a parte de baixo
+function footRoom() { const f = document.querySelector('footer'); if (footSide()) return document.documentElement.style.setProperty('--foot', '10px'); document.documentElement.style.setProperty('--foot', Math.round(f.offsetHeight + (parseFloat(getComputedStyle(f).bottom) || 0)) + 'px'); }
 new ResizeObserver(footRoom).observe(document.querySelector('footer'), { box: 'border-box' });
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--navw', Math.ceil(e.target.offsetWidth) + 'px')).observe(document.querySelector('nav'), { box: 'border-box' }); // na janela larga o player ocupa o que sobra ao lado
 addEventListener('resize', footRoom);
 phoneMq.addEventListener('change', devLayout);
-new MutationObserver(() => { devLayout(); footRoom(); }).observe(document.documentElement, { attributeFilter: ['data-bar'] });
+new MutationObserver(() => { devLayout(); footRoom(); }).observe(document.documentElement, { attributeFilter: ['data-bar', 'data-shell'] });
 devLayout();
 
 let devScanAt = 0;

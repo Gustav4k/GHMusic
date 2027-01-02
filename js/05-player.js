@@ -181,6 +181,7 @@ function paintNow() {
   $('npcover').src = cv || letterArt(t); if (cv) { setNpBg(cv); coverLook(); }
   const nf = $('nfav'); nf._t = t; favBtn(nf, t);
   $('nadd').hidden = $('npadd').hidden = false;
+  nowPaint();
 }
 async function start(i, byUser) {
   if (!queue.length) return;
@@ -358,6 +359,7 @@ function playingUI(on) {
 function playingIcons(on) {
   document.querySelectorAll('[data-ctl=play]').forEach(b => { b.innerHTML = ic(on ? 'pause' : 'play'); b.setAttribute('aria-label', T(on ? 'pause' : 'play')); });
   document.querySelector('footer').classList.toggle('playing', on);
+  $('nbplay').innerHTML = ic(on ? 'pause' : 'play');
   $('np').classList.toggle('paused', !on);
 }
 const ended = () => {

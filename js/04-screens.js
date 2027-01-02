@@ -62,6 +62,7 @@ function qpRow(t, play, on, remove) {
   return r;
 }
 function qpPaint() {
+  nowPaint();
   const p = $('qp'); if (!p || p.hidden) return;
   $('qptq').setAttribute('aria-selected', qpTab === 'q'); $('qptr').setAttribute('aria-selected', qpTab === 'r');
   const out = [], h = txt => el('h3', null, txt), cur = queue[idx];
@@ -87,7 +88,7 @@ function qpPaint() {
 let qpSeq = 0;
 let qpTimer = 0;
 // o painel termina logo acima da barra do player (a altura muda com o estilo da barra)
-function qpFit() { const f = document.querySelector('footer').getBoundingClientRect(); $('qp').style.setProperty('--qpb', Math.max(16, Math.round(innerHeight - f.top + 12)) + 'px'); }
+function qpFit() { if (footSide()) return $('qp').style.setProperty('--qpb', '16px'); const f = document.querySelector('footer').getBoundingClientRect(); $('qp').style.setProperty('--qpb', Math.max(16, Math.round(innerHeight - f.top + 12)) + 'px'); }
 addEventListener('resize', () => { if (!$('qp').hidden) qpFit(); });
 function qpOpen(on = $('qp').hidden, fromHistory) {
   const p = $('qp'); clearTimeout(qpTimer); if (on) qpFit();
@@ -172,7 +173,7 @@ const isSameTrack = (a, b) => a.id === b.id || (!!a.title && simTitle(a.title) =
 function openAddTo(t, inPl) {
   if (!t) return;
   $('addtot').textContent = T('add');
-  $('addtoname').textContent = `${t.title} · ${t.artist}`;
+  $('addtoname').replaceChildren(trackLine(t, [t.artist, t.duration ? fmt(t.duration) : ''].filter(Boolean).join(' · ')));
   const has = playlists.filter(p => p !== inPl && p.tracks.some(x => isSameTrack(x, t)));
   $('addtoin').hidden = !has.length; $('addtoin').textContent = has.length ? '✓ ' + T('inPls', has.map(p => p.name).join(', ')) : '';
   const item = (icon, label, sub, fn, on) => { const b = el('button', on ? 'on' : null); b.innerHTML = ic(icon); b.append(label); if (sub) b.append(el('span', null, sub)); b.onclick = () => { $('addto').close(); fn(); }; return b; };
@@ -213,16 +214,19 @@ function toast(msg) {
 }
 
 // ---------- Telas ----------
+let loadSeq = 0;
 async function load(path, emptyKey) {
+  const seq = ++loadSeq, stale = () => seq !== loadSeq || view !== 'trend'; // trocou de gênero ou de tela antes de chegar
   $('list').className = 'grid';
   $('list').innerHTML = `<p class="msg">${T('loading')}</p>`;
-  try { render(await audius(path), T(emptyKey)); }
-  catch { $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
+  try { const l = await audius(path); if (!stale()) render(l, T(emptyKey)); }
+  catch { if (!stale()) $('list').innerHTML = `<p class="msg">${T('offlineNet')}</p>`; }
 }
 let searchSeq = 0;
 let lastQ = '';
 async function search(q) {
   lastQ = q;
+  $('below').replaceChildren();
   const seq = ++searchSeq; // ignora respostas de buscas antigas que chegam atrasadas
   $('list').className = 'grid';
   $('list').innerHTML = `<p class="msg">${T('searching')}</p>`;
@@ -269,7 +273,7 @@ function show(v) {
   const cur = document.querySelector('nav button[aria-current=true]'); if (cur) { cur.scrollIntoView({ block: 'nearest', inline: 'nearest' }); setTimeout(navEdges, 400); }
   $('head').hidden = ['pl', 'artist', 'album', 'folder'].includes(v); $('top').replaceChildren(); $('below').replaceChildren();
   const bar = $('bar'); bar.innerHTML = '';
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: 'instant' });
   if (v === 'home') showHome();
   if (v === 'trend') { setTitle('tHome'); load('/tracks/trending', 'noTrend'); }
   if (v === 'search') {
@@ -296,6 +300,9 @@ function show(v) {
     render(list, T('offEmpty'));
   }
   if (v === 'favs') { setTitle('tFavs'); render(favs, T('favsEmpty')); }
+  if (v === 'trend') $('top').append(genreChips());
+  if (['favs', 'offline', 'local'].includes(v) && shown.length) $('top').append(listHead(shown));
+  if (v !== 'search' || !lastQ) $('below').append(...shelvesFor(v));
 }
 
 // Campo de colar: link de playlist do Spotify, ou várias músicas copiadas (Ctrl+A, Ctrl+C no Spotify do PC).

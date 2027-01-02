@@ -1,9 +1,11 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 contextBridge.exposeInMainWorld('ghm', {
   getText: (url, token) => ipcRenderer.invoke('getText', url, token),
   readClipboard: () => ipcRenderer.invoke('readClipboard'),
+  zoom: z => webFrame.setZoomFactor(Math.min(2, Math.max(.5, +z || 1))),
   titleBar: light => ipcRenderer.send('titleBar', !!light),
   update: (url, ver, digest) => ipcRenderer.invoke('update', url, ver, digest),
+  updateCancel: () => ipcRenderer.send('updateCancel'),
   onOtherMedia: fn => ipcRenderer.on('otherMedia', () => fn()),
   onUpdateProgress: fn => ipcRenderer.on('updProgress', (_e, p) => fn(p)),
   ttsAsset: name => ipcRenderer.invoke('ttsAsset', name),
